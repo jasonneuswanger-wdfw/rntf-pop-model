@@ -180,7 +180,7 @@ Each group follows one displayed equation of the [projection law](projection-spe
 - $k$ — **Destination size class.** This index identifies a fork-length band after recruitment or growth.
 - $O_{i x}$ — **Live emigrants.** Older surviving fish from this starting size and sex that leave the resident unit.
 - $U_{i x}^{+}$ — **Surviving fish in a class.** Residents in the indicated size and sex class after the pre-spawn or post-spawn mortality window.
-- $e_{i x}$ — **Probability of emigration.** Chance that a surviving fish of the specified class leaves the resident unit alive.
+- $e_{i x}$ — **Probability of emigration.** Annual probability that a resident of this length and sex, alive after the fisheries, leaves the focal unit alive and remains outside at autumn accounting.
 - $G_{i k x}$ — **Growth transition probability.** Chance that a resident survivor moves from its starting length class to the indicated destination class.
 
 ## Next resident population {#terms-census}
@@ -203,12 +203,12 @@ Each group follows one displayed equation of the [projection law](projection-spe
 - $\gamma$, $\gamma_{k x}$ — **Survival of a population disturbance.** Survival at the additional environmental disturbance, equal to one in years without that event.
 - $i$ — **Source size class.** The sum or product runs over the indicated starting size classes.
 - $s_{i x}^{-}$, $s_{i x}^{+}$ — **Survival through a fishing window.** The probability a starting fish survives all fishing and background hazards in the indicated window.
-- $e_{i x}$ — **Probability of emigration.** Chance that a surviving fish of the specified class leaves the resident unit alive.
+- $e_{i x}$ — **Probability of emigration.** Annual probability that a resident of this length and sex, alive after the fisheries, leaves the focal unit alive and remains outside at autumn accounting.
 - $G_{i k x}$ — **Growth transition probability.** Chance that a resident survivor moves from its starting length class to the indicated destination class.
 - $\pi_{k x}$ — **Recruit class probability.** Probability that a newly entered fish belongs to the indicated joint fork-length and sex class.
 - $\mu_{R}$ — **Mean recruitment at an egg count.** Expected local recruits at the given number of fertilized eggs and the specified early survival and density feedback.
 - $B_{e}$ — **Fertilized eggs.** Number of fertilized eggs contributed by the local breeding females in the brood year after any disturbance effect.
-- $\nu_{k x}$ — **Mean external arrivals.** Expected number of fish arriving in this class from outside during the interval.
+- $\nu_{k x}$ — **Mean external arrivals.** Expected number of outside-origin residents in this class entering at autumn, in fish per whole focal unit per year.
 
 ## Age comparator {#terms-age}
 

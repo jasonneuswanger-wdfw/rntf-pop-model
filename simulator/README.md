@@ -1,6 +1,6 @@
 # Explore a resident trout population
 
-The explorer projects one resident population under two fishing policies. It pairs the starting fish, biological assumptions and environmental conditions across policies. You supply fishing effort, timing, gear, legal sizes and retention behavior for each policy. The opening headwater example uses artificial values throughout. It illustrates a management comparison in a 2.4 km stream.
+The explorer projects the residents of a stream reach or an entire isolated population under two fishing policies. It pairs the starting fish, biological assumptions and environmental conditions across policies. You supply fishing effort, timing, gear, legal sizes and retention behavior for each policy. The opening example follows 144 fish in a connected 2.4 km reach. The example rates of immigration and live emigration are adjustable assumptions.
 
 ## Open the explorer
 
@@ -18,7 +18,7 @@ Open the local address printed by Vite. It reloads the interface when you edit t
 
 ## Try a fishing rule
 
-1. Open **Projection**. The headwater example compares catch and release in the standard Washington stream season with catch and release year-round. The opening result estimates local extinction over ten years. Change the horizon to any whole number from one through 100.
+1. Open **Projection**. The connected-reach example compares catch and release in the standard Washington stream season with catch and release year-round. Read the ten-year probability of a first empty autumn, the chance the reach ends empty and the chance residents return after absence. In **Resident movement**, adjust whole-reach arrivals per year and annual live departure by fork length. The **Isolated population** example gives local extinction risk when outside exchange is zero. Change the horizon to any whole number from one through 100.
 2. Under **Fishing policies**, give the alternative the same season as the reference and run the projection. If all other settings match, the paired difference is zero. Choose **Closed to fishing** to see the effect of removing angling.
 3. Open **All inputs** to change fishing hours, warm-water advice or seasonal egg deposition. The egg-deposition control starts at zero loss. Increasing it allows disturbed spawning females to deposit fewer eggs even when they survive. The graphs and numbered references describe the measurements behind these inputs.
 4. Open **Detailed trajectories and annual tables** and choose **Annual table** or **Size structure** to inspect outcomes by year. Catchable abundance uses the selected fork-length threshold and denominator. Landings per hour uses hours actually fished. The annual distribution band, where shown, covers the 10th through 90th percentiles of trajectories. The 95% Monte Carlo intervals on risk estimates measure numerical uncertainty at the chosen run size.
@@ -47,16 +47,18 @@ You can cancel an ongoing run and save the last complete block. **Resume saved r
 From this directory, create an example, edit it, and run the commands below. Each command writes a new output file. The browser can open each output. Use `--overwrite` to replace an existing output deliberately.
 
 ```sh
-npm run simulate -- example --out headwater.json
-npm run simulate -- run headwater.json --out result.json
-npm run simulate -- sweep headwater.json --axis effort --levels 0,0.5,1,2 --out effort.json
-npm run simulate -- sweep headwater.json --axis structure --out age-and-length.json
-npm run simulate -- run headwater.json --resume partial.json --out resumed.json
+npm run simulate -- example --out resident-reach.json
+npm run simulate -- run resident-reach.json --out result.json
+npm run simulate -- sweep resident-reach.json --axis effort --levels 0,0.5,1,2 --out effort.json
+npm run simulate -- sweep resident-reach.json --axis structure --out age-and-length.json
+npm run simulate -- run resident-reach.json --resume partial.json --out resumed.json
 ```
 
 The axes are `effort`, `release`, `deposition`, `adherence`, `compensation`, `exposure`, `structure`. Effort and release mortality take multipliers. Seasonal deposition loss and advisory adherence take fractions between zero and one. For a fresh run, `run.outer` gives the number of independent draws and `run.inner` the number of paired trajectories per draw. To extend a saved run in Node, increase only `run.outer` in the scenario. Use the result file from the original run with `--resume`. Run `npm test` for the numerical reference cases and file and command checks.
 
 To check a changed interface against the Node engine, serve the current build, then run `python tests/browser_smoke.py` from this directory using a Python environment with Playwright and Chromium. Use `--browser PATH` for an installed Microsoft Edge executable and `--url ADDRESS` for a different local port. This check compares saved fields, edits policy sliders and reopens a result without recomputing it. For a build containing the scientific reader, add `--reader` to exercise hover, keyboard and touch on the mathematical notation and check the immutable code links.
+
+See [Deferred model expansions](../design/deferred-expansions.md) for movement among successive stream segments and questions about donor populations and life histories.
 
 ## Using field evidence
 

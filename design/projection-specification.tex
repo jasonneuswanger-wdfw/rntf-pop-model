@@ -27,7 +27,9 @@ any design weights.
 
 \section{Unit, calendar and conditional inputs}\label{sec:inputs}
 For population $p$, let $L_p>0$ be the kilometres of accessible resident
-habitat. Index autumns by $t=0,\ldots,T$, and intervals by $t=0,\ldots,T-1$.
+habitat. The declared outer boundary can enclose a connected focal reach
+or an entire isolated tributary. Its length is independent of the kilometres
+surveyed or fished. Index autumns by $t=0,\ldots,T$, and intervals by $t=0,\ldots,T-1$.
 The spring in interval $t$ follows autumn $t$. A superscript $-$ denotes the
 window from autumn to spawning and $+$ the window from spawning to the next
 autumn.
@@ -319,7 +321,8 @@ a surviving resident in band $i$ of sex $x$ who remains in the unit.
 $G_{ikx}\ge0$, $\sum_kG_{ikx}=1$, and $G_{ikx}=0$ for $k<i$ in the
 proposed growth model. Stasis and jumps are possible, and the largest class
 retains its surviving residents. Given post-spawn survivors of each cell, let
-$e_{ix}\in[0,1]$ be the probability of leaving the unit. Allocate older fish
+$e_{ix}\in[0,1]$ be the annual probability that a fish alive after both fisheries leaves the unit alive
+and remains outside at autumn accounting. Allocate older fish
 among within-unit destinations $A_{ikx}$ and live emigrants $O_{ix}$.
 \begin{equation}
  ((A_{ikx})_k,O_{ix})\mid U^+_{ix}
@@ -328,7 +331,11 @@ among within-unit destinations $A_{ikx}$ and live emigrants $O_{ix}$.
 \end{equation}
 A closed unit has $e_{ix}=0$ and no arrivals. In the open comparison,
 $I_{kx}\sim\Pois(\nu_{kx})$ counts external arrivals per interval and
-destination cell with $\nu_{kx}\ge0$. Cells are conditionally independent
+destination cell with $\nu_{kx}\ge0$. Each mean counts fish present on entry
+per whole modeled unit per autumn, irrespective of habitat length. A fish
+that departs and returns within the interval contributes no change in autumn
+residence. Repeated antenna detections do not constitute additional fish.
+Cells are conditionally independent
 given exogenous source conditions. A specified series of integer arrivals can
 alternatively be conditioned on directly. Couple realized external supply
 across rules while the source is assumed unaffected by them. Local production
@@ -495,9 +502,9 @@ effort $H_t$ in angler-hours, report
  U_t=\frac{\E[A_t]}{\E[H_t]}. \label{eq:resident-outcomes}
 \end{equation}
 In a closed resident population $P_T$ is extinction risk, and in an open
-population it is the probability of first local absence. Probability of an
-empty population in the final year and subsequent recolonization are separate
-outputs. The unfished denominator retains trajectories that go extinct and
+population it is the probability of first local absence. The probability of
+an empty final autumn and the probability of an occupied autumn after an
+empty one use all trajectories, including those that start empty. The unfished denominator retains trajectories that go extinct and
 can give $F_t>100$. An unknown or zero denominator gives an unavailable
 ratio. Use a paired difference in percentage points for probabilities.
 For a single dated survey at the autumn census, let $h_{ix}$ be the probability
