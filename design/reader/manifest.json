@@ -1,0 +1,218 @@
+{
+  "source_root": "../..",
+  "project": "Washington resident native trout population model",
+  "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+  "source_revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+  "repository_url": "https://github.com/jasonneuswanger-wdfw/rntf-pop-model",
+  "verify_git_sources": true,
+  "definitions": "design/reader/definitions.json",
+  "documents": [
+    {
+      "id": "biological-intent",
+      "title": "Fishing and persistence in small resident trout populations",
+      "role": "intent",
+      "path": "design/biological-intent.md",
+      "subjects": ["resident trout", "population boundaries", "fishing effort", "spawning"],
+      "links": ["projection-law", "implementation", "design-review"]
+    },
+    {
+      "id": "projection-law",
+      "title": "A conditional projection law for resident trout",
+      "role": "mathematics",
+      "path": "design/projection-specification.tex",
+      "subjects": ["projection", "fishing mortality", "recruitment", "age and length", "first-passage risk"],
+      "links": ["biological-intent", "implementation", "design-review"],
+      "section_numbers": {
+        "sec:inputs": "1",
+        "sec:fishing": "2",
+        "sec:spawn": "3",
+        "sec:transition": "4",
+        "sec:rivals": "5",
+        "sec:outputs": "6"
+      },
+      "equation_roles": {
+        "eq:environment": "process",
+        "eq:encounter": "process",
+        "eq:lethal": [
+          "definition",
+          "process"
+        ],
+        "eq:fates": "process",
+        "eq:catch-mean": "computation",
+        "eq:catch-events": "process",
+        "eq:spawn": [
+          "process",
+          "definition"
+        ],
+        "eq:spawner-mean": "computation",
+        "eq:recruit": "process",
+        "eq:entry": "process",
+        "eq:growth": "process",
+        "eq:census": [
+          "process",
+          "definition"
+        ],
+        "eq:step-mean": "computation",
+        "eq:age": "process",
+        "eq:saturated": "process",
+        "eq:growth-density": "process",
+        "eq:reach-exchange": "process",
+        "eq:observation": "observation",
+        "eq:contrast": "definition"
+      }
+    },
+    {
+      "id": "implementation",
+      "title": "Implementing and testing the resident trout projection",
+      "role": "guidance",
+      "path": "design/implementation-guidelines.md",
+      "subjects": ["TypeScript", "browser", "Node.js", "benchmark", "Monte Carlo precision"],
+      "links": ["biological-intent", "projection-law", "benchmark"]
+    },
+    {
+      "id": "model-plan",
+      "title": "Model thread handoff",
+      "role": "guide",
+      "path": "coordination/model.md",
+      "subjects": ["age or stage", "evidence questions", "source review"],
+      "links": ["biological-intent", "projection-law", "implementation"]
+    },
+    {
+      "id": "project-brief",
+      "title": "Scientific and implementation brief",
+      "role": "guide",
+      "path": "planning/brief.md",
+      "subjects": ["Washington", "scope", "management scenarios"],
+      "links": ["biological-intent", "model-plan"]
+    },
+    {
+      "id": "literature",
+      "title": "Literature thread handoff",
+      "role": "guide",
+      "path": "coordination/literature.md",
+      "subjects": ["literature", "release mortality", "field evidence", "stream comparisons"],
+      "links": ["evidence-methods", "discovery", "model-plan"]
+    },
+    {
+      "id": "evidence-methods",
+      "title": "Evidence, provenance and Zotero",
+      "role": "guide",
+      "path": "evidence/README.md",
+      "subjects": ["field observations", "evidence sources", "synthesis"],
+      "links": ["literature", "discovery"]
+    },
+    {
+      "id": "discovery",
+      "title": "Literature discovery log",
+      "role": "guide",
+      "path": "evidence/discovery.md",
+      "subjects": ["literature search", "field studies", "source records"],
+      "links": ["literature", "evidence-methods"]
+    }
+  ],
+  "views": [
+    {
+      "id": "design-review",
+      "title": "Age or length stages? Choices and field checks",
+      "role": "guide",
+      "source": "model-plan",
+      "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+      "sections": ["which-fish-to-follow", "focused-review-of-release-mortality", "priorities-after-review", "response-to-the-washington-growth-and-kelly-creek-evidence"],
+      "subjects": ["age or stage", "release mortality", "recommendation", "field comparison"],
+      "links": ["projection-law", "biological-intent", "benchmark"]
+    },
+    {
+      "id": "benchmark",
+      "title": "Benchmark on an agency laptop",
+      "role": "guidance",
+      "source": "implementation",
+      "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+      "sections": ["benchmark-on-an-agency-laptop"],
+      "subjects": ["benchmark", "precision", "browser", "Node.js"],
+      "links": ["design-review", "implementation"]
+    },
+    {
+      "id": "evidence-review",
+      "title": "Field evidence for the model",
+      "role": "guide",
+      "source": "literature",
+      "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+      "sections": ["first-evidence-checkpoint", "washington-growth-and-a-matched-reach-creel-series", "university-library-access-results"],
+      "subjects": ["field observations", "fishing exposure", "growth", "literature"],
+      "links": ["design-review", "literature", "evidence-methods"]
+    }
+  ],
+  "reader": {
+    "brand": "Washington resident native trout",
+    "subtitle": "Population model · Draft documentation",
+    "home": "biological-intent",
+    "outline_depth": 4,
+    "topics": [
+      {
+        "id": "model",
+        "label": "Population model",
+        "entry": "biological-intent",
+        "documents": ["biological-intent", "projection-law", "implementation"]
+      },
+      {
+        "id": "review",
+        "label": "Design review",
+        "entry": "design-review",
+        "documents": ["design-review", "benchmark", "project-brief"]
+      },
+      {
+        "id": "evidence",
+        "label": "Field evidence",
+        "entry": "evidence-review",
+        "documents": ["evidence-review", "evidence-methods", "discovery"]
+      },
+      {
+        "id": "notation",
+        "label": "Definitions & symbols",
+        "entry": "definitions",
+        "documents": ["definitions"]
+      }
+    ],
+    "references": [
+      "model-plan",
+      "implementation",
+      "projection-law",
+      "biological-intent",
+      "literature"
+    ],
+    "document_labels": {
+      "biological-intent": "Biological intent",
+      "projection-law": "Projection law",
+      "implementation": "Implementation guidelines",
+      "model-plan": "Model handoff",
+      "design-review": "Age versus length stages",
+      "project-brief": "Project brief",
+      "benchmark": "Laptop benchmark",
+      "literature": "Literature handoff",
+      "evidence-review": "Field findings",
+      "evidence-methods": "Evidence guide",
+      "discovery": "Discovery log"
+    },
+    "role_help": {
+      "guidance": "How the proposed law would run in a browser and in Node.js, and how the shared engine would be checked against independent calculations."
+    },
+    "equation_key": {
+      "process": [
+        "Population or fishing process",
+        "How fish encounter anglers, survive, grow, reproduce, or move between censuses."
+      ],
+      "definition": [
+        "Definition or accounting identity",
+        "How quantities, census totals, and management contrasts are defined."
+      ],
+      "computation": [
+        "Expected value",
+        "A conditional mean that can be checked against simulated outcomes."
+      ],
+      "observation": [
+        "Field observation",
+        "How an underlying population gives rise to a survey count."
+      ]
+    }
+  }
+}

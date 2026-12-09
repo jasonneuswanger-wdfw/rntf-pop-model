@@ -1,0 +1,392 @@
+{
+  "entries": [
+    {
+      "id": "habitat-length",
+      "label": "Accessible habitat length",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:inputs",
+        "quote": "For population p, let L_p>0 be the kilometres of accessible resident habitat."
+      },
+      "bindings": [
+        {
+          "tex": "L_p",
+          "scope": {
+            "document": "projection-law"
+          }
+        }
+      ],
+      "subjects": [
+        "population",
+        "units"
+      ],
+      "units": "kilometres",
+      "aliases": [
+        "habitat length",
+        "resident habitat"
+      ],
+      "terms": [
+        {
+          "text": "habitat length",
+          "scope": {
+            "document": "biological-intent",
+            "section": "the-population-and-the-pair"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spawner-threshold",
+      "label": "Spawner threshold",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:outputs",
+        "quote": "At a fixed population or justified input distribution, let b_\\star be a positive integer spawner threshold and T\\ge1 the number of future spawning seasons."
+      },
+      "bindings": [
+        {
+          "tex": "b_\\star",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:contrast"
+          }
+        }
+      ],
+      "subjects": [
+        "spawning",
+        "endpoints"
+      ],
+      "units": "spawning females",
+      "support": "Positive integer",
+      "aliases": [
+        "threshold",
+        "low spawning run"
+      ],
+      "terms": [
+        {
+          "text": "spawner threshold",
+          "scope": {
+            "document": "biological-intent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gear-index",
+      "label": "Gear or fishing-area stratum",
+      "kind": "index",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:inputs",
+        "quote": "Gear or fishing-area strata are indexed by g. Each angler-hour is assigned to one stratum and window."
+      },
+      "bindings": [],
+      "subjects": [
+        "fishing",
+        "indices"
+      ],
+      "aliases": [
+        "g",
+        "gear"
+      ]
+    },
+    {
+      "id": "size-index",
+      "label": "Length band",
+      "kind": "index",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:inputs",
+        "quote": "Management scenarios are indexed by c, fish sex by x\\in\\{F,M\\}, and fork-length bands in millimetres by i,k=1,\\ldots,J."
+      },
+      "bindings": [],
+      "subjects": [
+        "population",
+        "indices"
+      ],
+      "aliases": [
+        "i",
+        "k",
+        "fork length",
+        "stage"
+      ]
+    },
+    {
+      "id": "sex-index",
+      "label": "Sex",
+      "kind": "index",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:inputs",
+        "quote": "Management scenarios are indexed by c, fish sex by x\\in\\{F,M\\}, and fork-length bands in millimetres by i,k=1,\\ldots,J."
+      },
+      "bindings": [],
+      "subjects": [
+        "population",
+        "indices"
+      ],
+      "aliases": [
+        "x",
+        "female",
+        "male"
+      ]
+    },
+    {
+      "id": "effort",
+      "label": "Angler effort",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:fishing",
+        "quote": "For each stratum supply E_g\\ge0 angler-hours over the window, L_g^f>0 fished kilometres when active, overlap a_{ixg}\\in[0,1] (fraction of fish time available), and relative capture vulnerability v_{ixg}\\in[0,1]."
+      },
+      "bindings": [
+        {
+          "tex": "E_g",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:encounter"
+          },
+          "indices": [
+            "gear-index"
+          ]
+        }
+      ],
+      "subjects": [
+        "fishing",
+        "scenario"
+      ],
+      "units": "angler-hours in the fishing window",
+      "aliases": [
+        "hours fished",
+        "effort"
+      ]
+    },
+    {
+      "id": "overlap",
+      "label": "Fishery overlap",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:fishing",
+        "quote": "For each stratum supply E_g\\ge0 angler-hours over the window, L_g^f>0 fished kilometres when active, overlap a_{ixg}\\in[0,1] (fraction of fish time available), and relative capture vulnerability v_{ixg}\\in[0,1]."
+      },
+      "bindings": [
+        {
+          "tex": "a_{ixg}",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:encounter"
+          },
+          "indices": [
+            "size-index",
+            "sex-index",
+            "gear-index"
+          ]
+        },
+        {
+          "tex": "a_{ixg}",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:saturated"
+          },
+          "indices": [
+            "size-index",
+            "sex-index",
+            "gear-index"
+          ]
+        }
+      ],
+      "subjects": [
+        "fishing"
+      ],
+      "support": "Fraction from zero to one",
+      "aliases": [
+        "availability",
+        "overlap"
+      ]
+    },
+    {
+      "id": "catchability",
+      "label": "Reference-fish catchability",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:fishing",
+        "quote": "q_g\\ge0 is landed captures per reference fish per unit effort density (angler-hours per fished kilometre). A capture is a landing, including a recapture."
+      },
+      "bindings": [
+        {
+          "tex": "q_g",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:encounter"
+          },
+          "indices": [
+            "gear-index"
+          ]
+        }
+      ],
+      "subjects": [
+        "fishing",
+        "units"
+      ],
+      "aliases": [
+        "capture rate",
+        "landings",
+        "catchability"
+      ]
+    },
+    {
+      "id": "release-mortality",
+      "label": "Mortality per release",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:fishing",
+        "quote": "Supply b^L_{ixg} and b^U_{ixg}, probabilities of retaining a legally retainable or protected fish conditional on landing, and d_{ixg}, the probability of a fishing-attributable lethal outcome conditional on release."
+      },
+      "bindings": [
+        {
+          "tex": "d_{ixg}",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:lethal"
+          },
+          "indices": [
+            "size-index",
+            "sex-index",
+            "gear-index"
+          ]
+        }
+      ],
+      "subjects": [
+        "fishing",
+        "mortality"
+      ],
+      "support": "Probability from zero to one",
+      "aliases": [
+        "hooking mortality",
+        "release death"
+      ],
+      "terms": [
+        {
+          "text": "mortality per release event",
+          "scope": {
+            "document": "biological-intent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spawn-participation",
+      "label": "Spawning participation",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:spawn",
+        "quote": "Let m_{ix}\\in[0,1] be the probability of participating this spring, including maturity and skipped spawning."
+      },
+      "bindings": [
+        {
+          "tex": "m_{ix}",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:spawn"
+          },
+          "indices": [
+            "size-index",
+            "sex-index"
+          ]
+        }
+      ],
+      "subjects": [
+        "spawning"
+      ],
+      "support": "Probability from zero to one"
+    },
+    {
+      "id": "spawning-count",
+      "label": "Spring spawning females",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:spawn",
+        "quote": "Define S_i to count female spawners with a participating male present, and S_t their total."
+      },
+      "bindings": [
+        {
+          "tex": "S_t",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:spawn"
+          }
+        },
+        {
+          "tex": "S_i",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:spawn"
+          },
+          "indices": [
+            "size-index"
+          ]
+        }
+      ],
+      "subjects": [
+        "spawning",
+        "endpoints"
+      ],
+      "units": "fish",
+      "aliases": [
+        "spawner count",
+        "breeders"
+      ]
+    },
+    {
+      "id": "early-survival",
+      "label": "Low-density egg-to-autumn survival",
+      "kind": "quantity",
+      "source": {
+        "document": "projection-law",
+        "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+        "section": "sec:spawn",
+        "quote": "Let f_i\\ge0 be mean fertilized eggs per spawning female, B_e the resulting integer egg count, \\alpha\\in[0,1] the low-density egg-to-autumn survival, and \\kappa>0 the saturating mean number of recruits per habitat kilometre for a cohort."
+      },
+      "bindings": [
+        {
+          "tex": "\\alpha",
+          "scope": {
+            "document": "projection-law",
+            "equation": "eq:recruit"
+          }
+        }
+      ],
+      "subjects": [
+        "recruitment"
+      ],
+      "support": "Probability from zero to one",
+      "aliases": [
+        "early survival",
+        "egg survival"
+      ]
+    }
+  ],
+  "exempt_kinds": {
+    "operator": "Generic mathematical operators and punctuation.",
+    "number": "Numeric literals."
+  }
+}

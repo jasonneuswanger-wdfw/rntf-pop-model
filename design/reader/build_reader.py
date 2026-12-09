@@ -1,0 +1,83 @@
+"""Build the portable trout documentation from the revision in manifest.json."""
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from evidence import add_evidence
+
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parent.parent
+EQUATION_REFERENCE = re.compile(r"<code>(eq:[a-z0-9-]+)</code>")
+
+
+def finish_pages(reader, manifest, toolkit):
+    law = next(doc for doc in manifest["documents"] if doc["id"] == "projection-law")
+    shutil.copyfile(toolkit / "site/favicon.svg", reader / "assets/favicon.svg")
+    for page in [reader / "index.html", *(reader / "docs").glob("*.html")]:
+        prefix = "docs/" if page.parent == reader else ""
+        assets = "assets/" if page.parent == reader else "../assets/"
+
+        def link(match):
+            label = match.group(1)
+            if label not in law["equation_roles"]:
+                raise ValueError(f"Unknown equation reference {label} in {page.name}")
+            return f'<a href="{prefix}projection-law.html#{label}">{match.group()}</a>'
+
+        content = page.read_text(encoding="utf-8")
+        updated = EQUATION_REFERENCE.sub(link, content)
+        icon = f'<link rel="icon" type="image/svg+xml" href="{assets}favicon.svg">'
+        page.write_text(
+            updated.replace("</head>", icon + "</head>", 1), encoding="utf-8"
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="New or empty build directory")
+    parser.add_argument(
+        "--toolkit", type=Path, default=PROJECT.parent / "rntf-skills-design"
+    )
+    parser.add_argument("--node", help="Path to the Node.js executable")
+    parser.add_argument("--pandoc", help="Path to the Pandoc executable")
+    args = parser.parse_args()
+
+    lock = PROJECT / ".agents/model-workflows/lock.json"
+    required = json.loads(lock.read_text(encoding="utf-8"))["revision"]
+    toolkit = args.toolkit.resolve()
+    revision = subprocess.check_output(
+        ["git", "-C", str(toolkit), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if revision != required:
+        parser.error(
+            f"Expected toolkit revision {required} at {toolkit}, found {revision}"
+        )
+
+    manifest_path = HERE / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    output = args.output.resolve()
+    command = [
+        sys.executable,
+        "-B",
+        str(toolkit / "tools/build.py"),
+        str(manifest_path),
+        str(output),
+        "--no-starlight",
+    ]
+    for option, value in [("--node", args.node), ("--pandoc", args.pandoc)]:
+        if value:
+            command.extend([option, value])
+    subprocess.run(command, check=True)
+    reader = output / "reader"
+    add_evidence(PROJECT, reader, manifest)
+    finish_pages(reader, manifest, toolkit)
+    print(reader / "index.html")
+
+
+if __name__ == "__main__":
+    main()
