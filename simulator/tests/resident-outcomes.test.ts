@@ -119,6 +119,7 @@ test('first loss, terminal absence and reoccupation have distinct denominators',
   const bad = structuredClone(run);
   bad.endpoints!.persistence!.occupiedPairs++;
   assert.throws(() => parseRunResult(bad), /first-loss denominator/);
+  assert.equal(empty.annual[0].catchableReferencePerKm, 0);
   assert.equal(empty.annual[0].arms[0].fishery!.catchablePercent, null);
 });
 test('fecundity and advice sweeps use physical fractions and preserve their paired exposure assumptions', () => {

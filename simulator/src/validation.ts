@@ -41,6 +41,7 @@ const reaches = rec({
 });
 const policy = rec({
   name: text,
+  concentration: probability.optional(),
   kind: z.enum(['closed', 'standard-wa-season', 'year-round', 'selective-gear']).optional(),
   opening: z.enum(['closed', 'standard-wa-season', 'year-round']).optional(),
   selectiveOnly: z.boolean().optional(),
@@ -153,6 +154,8 @@ const shape = rec({
     structure: z.enum(['length', 'age']),
     feedback: z.enum(['recruitment', 'growth', 'juvenile-survival']),
     exposure: z.enum(['proportional', 'saturating']),
+    recruitmentShape: z.enum(['beverton-holt', 'ricker']).optional(),
+    access: rec({ highUseFraction: value.gt(0).lt(1), fidelity: probability }).optional(),
   }),
   policies: z.tuple([policy, policy]),
   survey: rec({

@@ -1,6 +1,7 @@
 // Cells are length-major, then sex: female followed by male in each band.
 export type Pair<T> = [T, T];
 export type Feedback = 'recruitment' | 'growth' | 'juvenile-survival';
+export type RecruitmentShape = 'beverton-holt' | 'ricker';
 export type Structure = 'length' | 'age';
 export interface Gear {
   name: string;
@@ -32,6 +33,7 @@ export interface ReachNetwork {
 }
 export interface Policy {
   name: string;
+  concentration?: number; // Fraction of lower-use fishing hours redirected within each footprint.
   kind?: 'closed' | 'standard-wa-season' | 'year-round' | 'selective-gear';
   opening?: 'closed' | 'standard-wa-season' | 'year-round';
   selectiveOnly?: boolean;
@@ -126,7 +128,13 @@ export interface Scenario {
   outerBank: OuterDraw[];
   reaches?: ReachNetwork;
   arrivalHistory?: number[][]; // In the active state axis, one row per interval.
-  model: { structure: Structure; feedback: Feedback; exposure: 'proportional' | 'saturating' };
+  model: {
+    structure: Structure;
+    feedback: Feedback;
+    exposure: 'proportional' | 'saturating';
+    recruitmentShape?: RecruitmentShape;
+    access?: { highUseFraction: number; fidelity: number };
+  };
   policies: Pair<Policy>; // Current, alternative.
   survey: { coverage: number[]; detection: number[]; classification: number[][]; visits: boolean[] } | null;
   run: {

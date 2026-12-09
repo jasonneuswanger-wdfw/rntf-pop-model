@@ -326,13 +326,12 @@ class Summary {
       annual: n
         ? this.years[0].map((a, t) => {
             const ref = s.run.catchableReference;
-            const density =
+            const referencePerKm =
               ref?.kind === 'capacity'
                 ? ref.fishPerKm
                 : ref?.kind === 'unfished'
                   ? this.unfishedTotals[t] / (n * s.population.habitatKm)
-                  : 0;
-            const referencePerKm = density > 0 ? density : null;
+                  : null;
             return {
               year: t + 1,
               arms: [

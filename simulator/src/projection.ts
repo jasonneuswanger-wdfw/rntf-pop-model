@@ -1,9 +1,17 @@
-import { fishWindow } from './fishing.ts';
+import { accessAllocation, defaultAccess, fishWindow } from './fishing.ts';
 import { reachWindow } from './reaches.ts';
 import { stream } from './rng.ts';
 import { covarianceFactor } from './validation.ts';
 import { cacheRunSchedules, fishingSchedule } from './seasons.ts';
-import type { Environment, OuterDraw, Pair, Policy, Scenario, YearRecord } from './types.ts';
+import type {
+  Environment,
+  OuterDraw,
+  Pair,
+  Policy,
+  RecruitmentShape,
+  Scenario,
+  YearRecord,
+} from './types.ts';
 
 const sum = (row: readonly number[]) => row.reduce((a, b) => a + b, 0);
 const zeros = (n: number) => Array<number>(n).fill(0);
@@ -27,9 +35,19 @@ function shiftProbability(p: number, offset: number) {
   const z = Math.log(p) - Math.log1p(-p) + offset;
   return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
 }
-export function eggSurvival(alpha: number, eggs: number, capacity: number) {
+export function eggSurvival(
+  alpha: number,
+  eggs: number,
+  capacity: number,
+  shape: RecruitmentShape = 'beverton-holt',
+) {
   if (alpha === 0 || eggs === 0) return alpha;
+  if (shape === 'ricker') return alpha * Math.exp(-((alpha * eggs) / capacity) / Math.E);
   return alpha / (1 + alpha * (eggs / capacity));
+}
+export function juvenileHazard(base: number, density: number, reference: number, slope: number) {
+  if (base === 0) return 0;
+  return finite(base * Math.exp(slope * (density - reference)), 'Background hazard');
 }
 function rateMultiplier(loadings: number[], z: number[]) {
   return finite(Math.exp(dot(loadings, z)), 'Environmental response');
@@ -110,7 +128,7 @@ function collapse(state: number[], cells: number): number[] {
 function countsByBand(cells: number[]): number[] {
   return cells.filter((_, i) => i % 2 === 0).map((n, b) => n + cells[b * 2 + 1]);
 }
-function adjustedGrowth(row: number[], sourceBand: number, s: Scenario, density: number) {
+export function adjustedGrowth(row: number[], sourceBand: number, s: Scenario, density: number) {
   const b = s.biology;
   if (s.model.feedback !== 'growth' || !b.juvenileBands[sourceBand] || b.growthSlope === 0) return row;
   const factor = finite(
@@ -132,7 +150,34 @@ export function initialState(s: Scenario, draw: OuterDraw): number[] {
       : (draw.initial ?? s.population.initial).slice();
 }
 
-function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: AnnualForcing[]): YearRecord[] {
+/** The split is shared by both policies and the unfished reference in a paired experiment. */
+function usesAccessClasses(s: Scenario) {
+  return s.policies.some((p) => (p.concentration ?? 0) > 0);
+}
+function allocateAccess(counts: number[], fraction: number, rng: RngAt, process: number) {
+  const high = counts.map((n, c) => rng(process, c).binomial(n, fraction));
+  return high.concat(counts.map((n, c) => n - high[c]));
+}
+function mixAccess(older: number[], width: number, fraction: number, fidelity: number, rng: RngAt) {
+  if (fidelity === 1) return older;
+  const mixed = older.slice();
+  for (let c = 0; c < width; c++) {
+    const leaveHigh = rng(75, c).binomial(older[c], (1 - fidelity) * (1 - fraction));
+    const leaveLow = rng(76, c).binomial(older[width + c], (1 - fidelity) * fraction);
+    mixed[c] += leaveLow - leaveHigh;
+    mixed[width + c] += leaveHigh - leaveLow;
+  }
+  return mixed;
+}
+
+function one(
+  s: Scenario,
+  arm: 0 | 1,
+  outer: number,
+  inner: number,
+  years: AnnualForcing[],
+  grouped = usesAccessClasses(s),
+): YearRecord[] {
   const p = s.population,
     b = s.biology,
     cells = p.initial.length;
@@ -140,14 +185,31 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
     network = s.reaches,
     schedule = s.policies[arm];
   const draw = years[0].choice;
-  let state = initialState(s, draw);
+  const initial = initialState(s, draw),
+    width = initial.length,
+    groups = grouped ? 2 : 1;
+  const { highUseFraction, fidelity } = s.model.access ?? defaultAccess;
+  const access = grouped ? accessAllocation(highUseFraction, schedule.concentration ?? 0) : undefined;
+  const initialRng: RngAt = (process, cell = 0) =>
+    stream(s.run.seed, outer, inner, 0, 32, process, cell, 0, 3);
+  let state = grouped ? allocateAccess(initial, highUseFraction, initialRng, 70) : initial;
   const records: YearRecord[] = [];
   for (let t = 0; t < s.run.years; t++) {
     const f = years[t];
     const addressed =
-      (w: number): RngAt =>
+      (w: number, axisWidth = width): RngAt =>
       (process, cell = 0, sub = 0) =>
-        stream(s.run.seed, outer, inner, t, w, process, cell, sub, 3);
+        stream(
+          s.run.seed,
+          outer,
+          inner,
+          t,
+          w + 16 * Math.floor(cell / axisWidth),
+          process,
+          cell % axisWidth,
+          sub,
+          3,
+        );
     const annualRng = addressed(2);
     const fishing = fishingSchedule(s, schedule, t);
     const policy = fishing.policy;
@@ -161,15 +223,14 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
         const cell = c % cells;
         const hazard =
           ageModel && s.age.backgroundHazard
-            ? s.age.backgroundHazard[w][Math.floor(c / cells)][cell]
+            ? s.age.backgroundHazard[w][Math.floor((c % width) / cells)][cell]
             : b.backgroundHazard[w][cell];
         const base = hazard * backgroundScale;
-        if (base === 0) return 0;
-        const effect =
+        const slope =
           s.model.feedback === 'juvenile-survival' && w === 0 && b.juvenileBands[cell >> 1]
-            ? b.survivalSlope * (density - b.referenceDensity)
+            ? b.survivalSlope
             : 0;
-        return finite(base * Math.exp(effect), 'Background hazard');
+        return juvenileHazard(base, density, b.referenceDensity, slope);
       });
     const fish = (window: 0 | 1, startingState: number[]) => {
       if (network)
@@ -181,6 +242,8 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
           hazards(window),
           f.choice.effortMultiplier,
           (segment, process, cell, sub = 0) => addressed(3 + window * 3 + segment)(process, cell, sub),
+          access,
+          highUseFraction,
         );
       return {
         ...fishWindow(
@@ -191,6 +254,7 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
           hazards(window),
           f.choice.effortMultiplier,
           addressed(window),
+          access,
         ),
         immigrants: 0,
         emigrants: 0,
@@ -211,7 +275,7 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       if (n === 0) return;
       const cell = c % cells,
         band = cell >> 1,
-        age = Math.floor(c / cells);
+        age = Math.floor((c % width) / cells);
       const m = ageModel && s.age.participation ? s.age.participation[age][cell] : b.participation[cell];
       const spawning = annualRng(20, c).binomial(n, m);
       if (cell % 2 === 1) {
@@ -220,7 +284,9 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       }
       females += spawning;
       const contribution = ageModel && s.age.fecundity ? s.age.fecundity[age][band] : b.fecundity[band];
-      const overlapHours = spawnHours[network ? Math.floor(c / cells) : 0];
+      const overlapHours =
+        spawnHours[network ? Math.floor((c % width) / cells) : 0] *
+        (access ? (c < width ? access.highIntensity : access.lowIntensity) : 1);
       const exposure = -Math.expm1(-(season?.spawningExposureRate ?? 0) * overlapHours);
       const exposed = exposure > 0 ? annualRng(211, c).binomial(spawning, exposure) : 0;
       exposedFemales += exposed;
@@ -250,12 +316,15 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       alpha,
       s.model.feedback === 'recruitment' ? eggs : b.referenceEggs,
       capacity,
+      s.model.feedback === 'recruitment' ? s.model.recruitmentShape : 'beverton-holt',
     );
     const recruits = annualRng(22).binomial(eggs, recruitmentP);
     const post = fish(1, pre.survivors);
     const postDensity = smallDensity(post.survivors);
     const ages = s.age.initialAgeLength.length;
-    let next = zeros(ageModel ? ages * 2 : state.length);
+    const nextWidth = ageModel ? ages * 2 : width;
+    const nextRng = addressed(2, nextWidth);
+    let next = zeros(nextWidth * groups);
     let emigrants = pre.emigrants + post.emigrants,
       pulseDeaths = 0;
     post.survivors.forEach((n, c) => {
@@ -266,23 +335,25 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       const departing = annualRng(30, c).binomial(n, b.emigration[cell]);
       emigrants += departing;
       if (ageModel) {
-        const dest = Math.min(Math.floor(c / cells) + 1, ages - 1);
-        next[2 * dest + x] += n - departing;
+        const dest = Math.min(Math.floor((c % width) / cells) + 1, ages - 1);
+        next[Math.floor(c / width) * nextWidth + 2 * dest + x] += n - departing;
       } else {
         const destinations = annualRng(31, c).multinomial(
           n - departing,
           adjustedGrowth(b.growth[cell], band, s, postDensity),
         );
         destinations.forEach((v, k) => {
-          next[(network ? c - cell : 0) + 2 * k + x] += v;
+          next[c - cell + 2 * k + x] += v;
         });
       }
     });
+    if (grouped) next = mixAccess(next, nextWidth, highUseFraction, fidelity, nextRng);
     if (recruits > 0) {
+      const entrants = zeros(nextWidth);
       if (ageModel) {
         const nFemale = annualRng(23).binomial(recruits, sum(b.entry.filter((_, c) => c % 2 === 0)));
-        next[0] += nFemale;
-        next[1] += recruits - nFemale;
+        entrants[0] = nFemale;
+        entrants[1] = recruits - nFemale;
       } else {
         const entry = annualRng(23).multinomial(recruits, b.entry);
         entry.forEach((v, c) => {
@@ -290,25 +361,43 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
             annualRng(24, c)
               .multinomial(v, network.recruitmentShare[c])
               .forEach((n, r) => {
-                next[r * cells + c] += n;
+                entrants[r * cells + c] = n;
               });
-          else next[c] += v;
+          else entrants[c] = v;
         });
       }
+      const local = grouped ? allocateAccess(entrants, highUseFraction, nextRng, 71) : entrants;
+      local.forEach((n, c) => {
+        next[c] += n;
+      });
     }
     const pulse = ageModel ? s.age.disturbanceSurvival : b.disturbanceSurvival;
+    const arrivals = network
+      ? null
+      : grouped
+        ? allocateAccess(f.incoming, highUseFraction, nextRng, 72)
+        : f.incoming;
     next = next.map((n, c) => {
       count(n, 'Local autumn transition');
-      const survivors = f.event ? annualRng(40, c).binomial(n, pulse[network ? c % cells : c]) : n;
+      const survivors = f.event ? nextRng(40, c).binomial(n, pulse[network ? c % cells : c % nextWidth]) : n;
       pulseDeaths += n - survivors;
-      return count(survivors + (network ? 0 : f.incoming[c]), 'Autumn census');
+      return count(survivors + (arrivals?.[c] ?? 0), 'Autumn resident population');
     });
-    const byAge = ageModel ? countsByBand(next) : null;
-    state = ageModel ? lengthsFromAge(next, s, annualRng) : next;
+    const byAge = ageModel ? countsByBand(collapse(next, nextWidth)) : null;
+    state = ageModel
+      ? Array.from({ length: groups }, (_, group) =>
+          lengthsFromAge(
+            next.slice(group * nextWidth, (group + 1) * nextWidth),
+            s,
+            addressed(2 + group * 16),
+          ),
+        ).flat()
+      : next;
     const endCells = collapse(state, cells),
       byBand = countsByBand(endCells);
+    const reachState = network && grouped ? collapse(state, width) : state;
     const byReach = network
-      ? network.names.map((_, r) => sum(state.slice(r * cells, (r + 1) * cells)))
+      ? network.names.map((_, r) => sum(reachState.slice(r * cells, (r + 1) * cells)))
       : null;
     const total = count(sum(byBand), 'Autumn population');
     let observed: number | null = null;
@@ -400,5 +489,5 @@ export function projectUnfished(s: Scenario, outer: number, inner: number): Year
     cacheRunSchedules(reference);
     unfished.set(s, reference);
   }
-  return one(reference, 0, outer, inner, forcing(s, outer, inner));
+  return one(reference, 0, outer, inner, forcing(s, outer, inner), usesAccessClasses(s));
 }

@@ -5,10 +5,10 @@ import { parseArgs } from 'node:util';
 import { exampleScenario, prepareScenario } from './scenario.ts';
 import { runScenario } from './run.ts';
 import { parseRunResult } from './files.ts';
-import { sweepPoints, type SweepAxis } from './comparisons.ts';
+import { sweepAxes, numericSweepAxes, sweepPoints, type SweepAxis } from './comparisons.ts';
 
 const usage =
-  'simulate example --out scenario.json | run scenario.json --out result.json [--resume partial.json] | sweep scenario.json [--axis effort|release|compensation|exposure|structure|deposition|adherence] [--levels 0,0.5,1,2] --out sweep.json [--overwrite]';
+  'simulate example --out scenario.json | run scenario.json --out result.json [--resume partial.json] | sweep scenario.json [--axis effort|release|compensation|exposure|structure|deposition|adherence|concentration|fidelity|recruitment-shape] [--levels 0,0.5,1,2] --out sweep.json [--overwrite]';
 let interrupted = false;
 process.on('SIGINT', () => {
   interrupted = true;
@@ -74,15 +74,13 @@ async function main() {
   } else {
     const axis = values.axis ?? 'effort';
     if (
-      !['effort', 'release', 'compensation', 'exposure', 'structure', 'deposition', 'adherence'].includes(
-        axis,
-      )
+      !(sweepAxes as readonly string[]).includes(axis)
     )
       throw new Error('Unknown sensitivity axis. ' + usage);
     if (values.effort !== undefined && (axis !== 'effort' || values.levels !== undefined))
       throw new Error('--effort supplies levels for the effort axis only.');
     const raw = values.levels ?? values.effort;
-    if (raw !== undefined && !['effort', 'release', 'deposition', 'adherence'].includes(axis))
+    if (raw !== undefined && !numericSweepAxes.includes(axis))
       throw new Error(
         'Numeric levels apply to effort, release mortality, seasonal deposition loss and advisory adherence.',
       );

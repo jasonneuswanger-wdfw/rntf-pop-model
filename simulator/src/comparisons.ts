@@ -1,19 +1,31 @@
+import { defaultAccess } from './fishing.ts';
 import { prepareScenario } from './validation.ts';
 import type { Feedback, Scenario } from './types.ts';
-export type SweepAxis =
-  | 'effort'
-  | 'release'
-  | 'compensation'
-  | 'exposure'
-  | 'structure'
-  | 'deposition'
-  | 'adherence';
+export const sweepAxes = [
+  'effort','release','compensation','exposure','structure','deposition','adherence',
+  'concentration','fidelity','recruitment-shape',
+] as const;
+export type SweepAxis = typeof sweepAxes[number];
+export const numericSweepAxes: readonly string[] = ['effort','release','deposition','adherence','concentration','fidelity'];
 export function sweepPoints(base: Scenario, axis: SweepAxis, levels?: number[]) {
   const make = (label: string, edit: (s: Scenario) => void) => {
     const s = structuredClone(base);
     edit(s);
     return { label, scenario: prepareScenario(s) };
   };
+  if (axis === 'recruitment-shape') {
+    if (base.model.feedback !== 'recruitment') throw new Error('Select density feedback at egg-to-autumn recruitment to compare its two shapes.');
+    return (['beverton-holt','ricker'] as const).map(shape => make(shape === 'ricker' ? 'Ricker' : 'Beverton–Holt', s => {s.model.recruitmentShape=shape;}));
+  }
+  if (axis === 'concentration' || axis === 'fidelity') {
+    return (levels ?? [0,.25,.5,1]).map(fraction=>{
+      if (!(fraction>=0 && fraction<=1)) throw new Error('Supply pressure or annual fidelity fractions from zero through one.');
+      return make(100*fraction+'%', s=>{
+        if(axis==='concentration') s.policies[1].concentration=fraction;
+        else s.model.access={...(s.model.access??defaultAccess),fidelity:fraction};
+      });
+    });
+  }
   if (axis === 'deposition' || axis === 'adherence') {
     if (!base.population.season) throw new Error('This sweep requires a scenario with a fishing calendar.');
     return (levels ?? [0, 0.25, 0.5, 1]).map((fraction) => {

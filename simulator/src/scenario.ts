@@ -1,4 +1,5 @@
 import type { Gear, Policy, Scenario } from './types.ts';
+import { defaultAccess } from './fishing.ts';
 import { engineIdentity } from './version.ts';
 import { applyManagementPreset } from './seasons.ts';
 export { prepareScenario } from './validation.ts';
@@ -22,7 +23,7 @@ function gear(hours: number, legal: boolean[]): Gear {
 }
 
 function policy(name: string, legal: boolean[]): Policy {
-  return { name, windows: [[gear(40, legal)], [gear(100, legal)]] };
+  return { name, concentration: 0, windows: [[gear(40, legal)], [gear(100, legal)]] };
 }
 
 /** A new, independent copy of the same artificial reference every time. */
@@ -118,7 +119,13 @@ export function lengthLimitExample(): Scenario {
         effortMultiplier: 1,
       },
     ],
-    model: { structure: 'length', feedback: 'recruitment', exposure: 'proportional' },
+    model: {
+      structure: 'length',
+      feedback: 'recruitment',
+      exposure: 'proportional',
+      recruitmentShape: 'beverton-holt',
+      access: { ...defaultAccess },
+    },
     policies: [
       policy('Current rule', [false, true, true]),
       policy('Catch and release', [false, false, false]),
@@ -142,8 +149,19 @@ export function exampleScenario(): Scenario {
   s.assumptions =
     'Illustrative resident cutthroat stream. Spring disturbance starts at zero assumed egg loss. Temperatures, fishing effort and biological rates are editable scenarios.';
   s.evidence = {
-    revision: 'e817b445b1ff37e5b5d5f4c16079d352772e8097',
-    references: ['SYN-011', 'SYN-012', 'SYN-013', 'SYN-014', 'SYN-015', 'SYN-016', 'OBS-002', 'OBS-013'],
+    revision: '34e11a3736f00484da9ba27e8d5a64ea0dea6bb1',
+    references: [
+      'SYN-011',
+      'SYN-012',
+      'SYN-013',
+      'SYN-014',
+      'SYN-015',
+      'SYN-016',
+      'SYN-017',
+      'SYN-018',
+      'OBS-002',
+      'OBS-013',
+    ],
   };
   s.population.season = {
     initialAutumnYear: 2025,

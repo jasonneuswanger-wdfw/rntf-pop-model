@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { metricNames } from './types.ts';
 import type { RunResult } from './types.ts';
+import { sweepAxes } from './comparisons.ts';
 import { prepareScenario } from './validation.ts';
 
 const number = z.number().finite(),
@@ -156,7 +157,7 @@ const resultShape = z.object({
     z.object({
       year: count,
       arms: z.tuple([annualArm, annualArm]),
-      catchableReferencePerKm: number.positive().nullable().optional(),
+      catchableReferencePerKm: number.nonnegative().nullable().optional(),
     }),
   ),
   blocks: z.array(
@@ -306,7 +307,7 @@ export function parseSweep(input: unknown): SavedSweep {
   const payload = z
     .object({
       format: z.literal('rntf-sweep-v1'),
-      axis: z.enum(['effort', 'release', 'compensation', 'exposure', 'structure', 'deposition', 'adherence']),
+      axis: z.enum(sweepAxes),
       scenario: z.unknown(),
       points: z.array(z.object({ label: z.string().min(1), result: z.unknown() })),
     })

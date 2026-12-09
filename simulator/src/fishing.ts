@@ -17,6 +17,23 @@ export interface FishingResult {
 const psi = (h: number) => (h === 0 ? 1 : -Math.expm1(-h) / h);
 type RngAt = (process: number, cell: number, subdraw?: number) => CounterStream;
 
+/** Effort density relative to uniform use of the same gear footprint. */
+export function accessAllocation(highUseFraction: number, concentration: number) {
+  if (
+    !(highUseFraction > 0 && highUseFraction < 1) ||
+    !Number.isFinite(concentration) ||
+    concentration < 0 ||
+    concentration > 1
+  )
+    throw new Error('Access allocation requires 0 < highUseFraction < 1 and 0 <= concentration <= 1.');
+  return {
+    highHoursShare: highUseFraction + (1 - highUseFraction) * concentration,
+    highIntensity: 1 + (concentration * (1 - highUseFraction)) / highUseFraction,
+    lowIntensity: 1 - concentration,
+  };
+}
+export const defaultAccess = { highUseFraction: 0.2, fidelity: 1 } as const;
+
 export function emptyGearCatch(name: string, bands: number, draw: boolean): GearCatch {
   const empty = () => Array<number>(bands).fill(0);
   return {
@@ -52,10 +69,12 @@ export function fishWindow(
   background: number[],
   effortMultiplier: number,
   random: RngAt,
+  access?: ReturnType<typeof accessAllocation>,
 ): FishingResult {
   const cells = 2 * s.population.lengthEdges.length,
+    groupWidth = access ? counts.length / 2 : counts.length,
     gears = policy.windows[window];
-  if (background.length !== counts.length || counts.length % cells)
+  if (!counts.length || !Number.isInteger(groupWidth / cells) || background.length !== counts.length)
     throw new Error('Fishing window counts and background hazards must share the complete length-sex axis.');
   const live = Array<number>(cells).fill(0);
   counts.forEach((n, c) => {
@@ -86,14 +105,19 @@ export function fishWindow(
   };
   counts.forEach((n, source) => {
     if (!n) return;
-    const c = source % cells,
+    const group = Math.floor(source / groupWidth),
+      c = source % cells,
       band = c >> 1,
       bg = background[source];
     let intensity = 0,
       hk = 0,
       hd = 0;
     const perGear = gears.map((gear, g) => {
-      const lambda = rates[g] * gear.overlap[c] * gear.vulnerability[c];
+      const lambda =
+        rates[g] *
+        gear.overlap[c] *
+        gear.vulnerability[c] *
+        (access ? (group === 0 ? access.highIntensity : access.lowIntensity) : 1);
       const retain = gear.legal[band] ? gear.retainLegal[c] : gear.retainProtected[c];
       const kept = lambda * retain,
         released = lambda * (1 - retain),
