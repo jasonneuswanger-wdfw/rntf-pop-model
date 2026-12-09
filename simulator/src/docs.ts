@@ -1,6 +1,7 @@
 import { engineIdentity } from './version.ts';
 declare const __TROUT_READER__: string;
 const pages = {
+  plan: ['resident-fishery-stage-plan', 'design/resident-fishery-stage-plan.md'],
   guide: ['explorer-guide', 'simulator/README.md'],
   intent: ['biological-intent', 'design/biological-intent.md'],
   law: ['projection-law', 'design/projection-specification.tex'],

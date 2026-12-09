@@ -149,6 +149,26 @@
   gap: 12px;
   margin: 12px 0;
 }
+.fishery-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.fishery-summary-card {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  background: #f2f5ef;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.fishery-summary-card strong {
+  color: var(--ink);
+  font-size: 13px;
+}
 .fishery-table .compact-label {
   max-width: 220px;
 }
@@ -171,6 +191,24 @@
 .effects span,
 .effects strong {
   display: block;
+}
+.outcome-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.outcome-grid > div {
+  min-width: 0;
+}
+.outcome-grid .outcome-note {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.term-help {
+  cursor: help;
+  color: var(--green);
+  white-space: nowrap;
 }
 .effects span {
   font-size: 12px;
@@ -246,6 +284,9 @@ thead th {
   .risk-ci {
     font-size: 10px;
   }
+  .outcome-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 450px) {
   .risk-row {
@@ -285,10 +326,16 @@ thead th {
   .effects strong {
     font-size: 16px;
   }
+  .outcome-grid {
+    grid-template-columns: 1fr;
+  }
   .plot {
     min-height: 270px;
   }
   .line-key {
     gap: 5px 9px;
+  }
+  .fishery-summary {
+    grid-template-columns: 1fr;
   }
 }

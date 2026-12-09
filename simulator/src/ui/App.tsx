@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { exampleScenario, prepareScenario } from '../scenario';
+import { exampleScenario, preset, prepareScenario } from '../scenario';
 import { parseRunResult, parseSweep, type SavedSweep } from '../files';
 import { save } from './download';
 import type { RunResult, Scenario } from '../types';
 import { docLink } from '../docs';
 import Results from './Results';
 import ScenarioEditor from './ScenarioEditor';
+import { PolicyQuickControls, ParameterReferences } from './ManagementInputs';
 import Sensitivity from './Sensitivity';
 import './styles.css';
 
@@ -15,105 +16,9 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'trout';
-function preset(which: string): Scenario {
-  const s = exampleScenario();
-  if (which === 'open') {
-    s.name = 'Open tributary';
-    s.population.boundary = 'open';
-    s.biology.emigration = [0.08, 0.08, 0.05, 0.05, 0.02, 0.02];
-    s.biology.arrivals = [1, 1, 0.35, 0.35, 0.15, 0.15];
-    s.age.arrivals = [1, 1, 0.25, 0.25, 0.15, 0.15, 0.1, 0.1];
-  } else if (which === 'dense') {
-    s.name = 'Low effort, high density';
-    s.population.initial = s.population.initial.map((n) => n * 3);
-    s.age.initialAgeLength = s.age.initialAgeLength.map((row) => row.map((n) => n * 3));
-    s.policies.forEach((p) =>
-      p.windows.forEach((w) =>
-        w.forEach((g) => {
-          g.hours *= 0.12;
-        }),
-      ),
-    );
-  } else if (which === 'refuge') {
-    s.name = 'Fished reach and refuge';
-    const first = s.population.initial.map((n) => Math.floor((2 * n) / 3)),
-      second = s.population.initial.map((v, c) => v - first[c]);
-    const w = () => ({
-      firstHazardShare: 0.5,
-      transition: [
-        [0.8, 0.2, 0],
-        [0.3, 0.7, 0],
-      ].map((row) => s.population.initial.map(() => [...row])),
-      arrivals: [first.map(() => 0), second.map(() => 0)],
-    });
-    s.reaches = {
-      names: ['Fished reach', 'Unfished refuge'],
-      habitatKm: [1.6, 0.8],
-      initial: [first, second],
-      recruitmentShare: first.map(() => [2 / 3, 1 / 3]),
-      windows: [w(), w()],
-    };
-    s.policies.forEach((p) =>
-      p.windows.forEach((w) =>
-        w.forEach((g) => {
-          g.reach = 0;
-          g.firstEffortShare = 0.5;
-        }),
-      ),
-    );
-  } else if (which === 'zero') {
-    s.name = 'No-angling comparison';
-    s.policies[1].name = 'Zero effort';
-    s.policies[1].windows.forEach((w) =>
-      w.forEach((g) => {
-        g.hours = 0;
-      }),
-    );
-  }
-  return s;
-}
+
 type Tab = 'Projection' | 'Sensitivity' | 'All inputs';
 const tabs: Tab[] = ['Projection', 'Sensitivity', 'All inputs'];
-function NumberSetting({
-  label,
-  value,
-  change,
-}: {
-  label: string;
-  value: number;
-  change: (n: number) => void;
-}) {
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
-  return (
-    <label>
-      {label}
-      <input
-        type="number"
-        min="0"
-        step="any"
-        value={draft}
-        onChange={(e) => {
-          const text = e.target.value;
-          setDraft(text);
-          if (text.trim() && Number.isFinite(Number(text))) change(Number(text));
-        }}
-        onBlur={() => setDraft(String(value))}
-      />
-    </label>
-  );
-}
-function ruleOf(s: Scenario, i: number) {
-  const gears = s.policies[i].windows.flat(),
-    J = s.population.lengthEdges.length;
-  if (!gears.length) return 'custom';
-  for (const kind of ['release', 'large', 'above', 'all']) {
-    const yes = (b: number) =>
-      kind === 'all' || (kind === 'large' && b === J - 1) || (kind === 'above' && b > 0);
-    if (gears.every((g) => g.legal.every((v, b) => v === yes(b)))) return kind;
-  }
-  return 'custom';
-}
 export default function App() {
   const [scenario, setScenario] = useState(exampleScenario),
     [tab, setTab] = useState<Tab>('Projection');
@@ -272,15 +177,9 @@ export default function App() {
       setError('Open file · ' + (ex as Error).message);
     }
   };
-  const edit = (fn: (next: Scenario) => void) => {
-    const n = structuredClone(scenario);
-    fn(n);
-    changed(n);
-  };
   const canResume =
     !active && !stale && result !== null && result.completedBlocks < result.scenario.run.outer;
   const filename = slug(scenario.name);
-  const names = ['Current rule', 'Alternative'];
   return (
     <div className="app-shell">
       <header className="masthead">
@@ -307,7 +206,7 @@ export default function App() {
         <section className="page-heading">
           <div>
             <h1>Population explorer</h1>
-            <p>Compare how two fishing rules shape a resident trout population.</p>
+            <p>Compare resident persistence, catchable trout and landings under two fishing policies.</p>
           </div>
           <div className="species-art" aria-hidden="true">
             {/* local illustration is installed with its source attribution */}
@@ -398,7 +297,8 @@ export default function App() {
                 }}
               >
                 {presetId === 'custom' && <option value="custom">Edited scenario</option>}
-                <option value="headwater">Headwater reference</option>
+                <option value="headwater">Headwater fishing seasons</option>
+                <option value="length-limit">Length-limit comparison</option>
                 <option value="open">Open tributary</option>
                 <option value="dense">Low effort, high density</option>
                 <option value="zero">No-angling comparison</option>
@@ -410,82 +310,7 @@ export default function App() {
               <span>{scenario.population.boundary} population</span>
             </div>
             <p className="assumption">{scenario.assumptions}</p>
-            <h3 className="rail-subhead">Fishing policies</h3>
-            {([0, 1] as const).map((i) => {
-              const p = scenario.policies[i],
-                oneGear = p.windows.every((w) => w.length === 1 && !w[0].annualHours);
-              return (
-                <fieldset className={'policy-box arm-' + i} key={i}>
-                  <legend>
-                    <i className="dot" />
-                    {names[i]}
-                  </legend>
-                  <label>
-                    Legal retention
-                    <select
-                      aria-label={names[i] + ' legal retention'}
-                      value={ruleOf(scenario, i)}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        edit((n) => {
-                          const pol = n.policies[i];
-                          pol.windows.forEach((w) =>
-                            w.forEach((g) => {
-                              g.legal = g.legal.map(
-                                (_, b) =>
-                                  value === 'all' ||
-                                  (value === 'large' && b === g.legal.length - 1) ||
-                                  (value === 'above' && b > 0),
-                              );
-                            }),
-                          );
-                          pol.name =
-                            i === 0
-                              ? 'Current rule'
-                              : value === 'release'
-                                ? 'Catch and release'
-                                : value === 'large'
-                                  ? 'Large-fish retention'
-                                  : value === 'all'
-                                    ? 'All sizes legal'
-                                    : 'Alternative rule';
-                        });
-                      }}
-                    >
-                      <option value="release">Release all sizes</option>
-                      {scenario.population.lengthEdges.length > 1 && (
-                        <option value="above">
-                          Above first band (≥{scenario.population.lengthEdges[1]} mm)
-                        </option>
-                      )}
-                      <option value="large">
-                        Largest band only (≥{scenario.population.lengthEdges.at(-1)} mm)
-                      </option>
-                      <option value="all">All sizes legal</option>
-                      {ruleOf(scenario, i) === 'custom' && (
-                        <option value="custom">Custom by band or window</option>
-                      )}
-                    </select>
-                  </label>
-                  {oneGear && (
-                    <div className="hours-pair">
-                      {([0, 1] as const).map((w) => (
-                        <NumberSetting
-                          key={w}
-                          label={w === 0 ? 'Pre-spawn hours' : 'Post-spawn hours'}
-                          value={p.windows[w][0].hours}
-                          change={(v) =>
-                            edit((n) => {
-                              n.policies[i].windows[w][0].hours = v;
-                            })
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-                </fieldset>
-              );
-            })}
+            <PolicyQuickControls scenario={scenario} onChange={changed} />
             <div className="rail-run">
               <div className="run-facts">
                 <span>{scenario.run.years} years</span>
@@ -611,10 +436,14 @@ export default function App() {
           </div>
         </div>
       </main>
+      <ParameterReferences />
       <footer>
         <span>Washington resident native trout population model</span>
         <a href={docLink('guide')} target="_blank" rel="noreferrer">
           Using the explorer ↗
+        </a>
+        <a href={docLink('plan')} target="_blank" rel="noreferrer">
+          Stage plan and field checks
         </a>
         <a href={docLink('methods')} target="_blank" rel="noreferrer">
           Methods &amp; implementation ↗

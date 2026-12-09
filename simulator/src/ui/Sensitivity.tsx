@@ -6,6 +6,8 @@ import type { SavedSweep } from '../files';
 import type { SweepAxis } from '../comparisons';
 
 const labels: Record<SweepAxis, string> = {
+  deposition: 'Seasonal egg loss per exposed female',
+  adherence: 'Adherence to afternoon advice',
   effort: 'Angler-hours',
   release: 'Mortality per release',
   compensation: 'Location of compensation',
@@ -13,6 +15,10 @@ const labels: Record<SweepAxis, string> = {
   structure: 'Age or length stages',
 };
 const desc: Record<SweepAxis, string> = {
+  deposition:
+    'Vary seasonal loss among disturbed surviving females from 0% through 100%. These levels are hypotheses.',
+  adherence:
+    'Vary the alternative policy’s fraction of affected afternoon hours following advice. The reference keeps its selected behavior.',
   effort: 'Multiply the supplied hours in both rules and every fishing window.',
   release: 'Multiply the supplied mortality probability after release for every gear, length and sex.',
   compensation:
@@ -143,7 +149,7 @@ export default function Sensitivity({
           ))}
         </select>
       </label>
-      <p>{desc[axis]}</p>
+      <p title="Each design point reruns both policies on paired environmental histories.">{desc[axis]}</p>
       <p className="message">
         {scenario.run.outer * scenario.run.inner} paired trajectories per point. Each row is a separate
         conditional estimate.
@@ -158,15 +164,20 @@ export default function Sensitivity({
         <div className="table-wrap">
           <table>
             <caption>
-              Risk of crossing the spawner threshold. Differences are alternative minus current.
+              {rows[0].result.endpoints?.persistence
+                ? rows[0].result.scenario.population.boundary === 'closed'
+                  ? 'Local extinction probability among initially occupied streams'
+                  : 'First local absence probability among initially occupied streams'
+                : 'Probability of crossing the low-spawner threshold'}{' '}
+              by the end of the projection. Differences are alternative minus reference, in percentage points.
             </caption>
             <thead>
               <tr>
                 <th>{labels[axis]}</th>
-                <th>Current risk</th>
-                <th>Alternative risk</th>
-                <th>Difference</th>
-                <th>95% MC interval</th>
+                <th>Current probability</th>
+                <th>Alternative probability</th>
+                <th>Difference (percentage points)</th>
+                <th>95% simulation-error interval</th>
                 <th>Pairs</th>
                 <th>Result</th>
               </tr>
@@ -174,15 +185,18 @@ export default function Sensitivity({
             <tbody>
               {rows.map(({ label, result }) => {
                 const e = result.endpoints!,
-                  d = e.riskDifference;
+                  d = e.persistence ? e.persistence.difference : e.riskDifference,
+                  risks = e.persistence ? e.persistence.firstLoss : e.risks;
                 return (
                   <tr key={label}>
                     <th scope="row">{label}</th>
-                    <td>{pct(e.risks[0].estimate)}%</td>
-                    <td>{pct(e.risks[1].estimate)}%</td>
-                    <td>{pct(d.estimate)} pp</td>
+                    <td>{risks ? pct(risks[0].estimate) + '%' : '—'}</td>
+                    <td>{risks ? pct(risks[1].estimate) + '%' : '—'}</td>
+                    <td>{d ? pct(d.estimate) : '—'}</td>
                     <td>
-                      {pct(d.low!)} to {pct(d.high!)} pp
+                      {d && d.low !== null && d.high !== null
+                        ? pct(d.low) + ' to ' + pct(d.high) + ' percentage points'
+                        : '—'}
                     </td>
                     <td>{result.completedPairs}</td>
                     <td>

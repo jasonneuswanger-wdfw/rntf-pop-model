@@ -58,13 +58,22 @@ def main():
             cwd=Path(__file__).resolve().parents[1], check=True,
         )
         compare(baseline, json.loads(out.read_text(encoding="utf-8")))
-        page.get_by_label("Alternative legal retention").select_option("above")
+        # Match both named policy presets, then confirm the paired result is unchanged.
+        page.get_by_label("Alternative policy preset").select_option(
+            page.get_by_label("Reference policy preset").input_value()
+        )
         expect(page.locator(".stale")).to_be_visible()
         page.get_by_role("button", name=re.compile("^Run projection")).click()
         expect(page.get_by_role("button", name=re.compile("^Run projection"))).to_be_enabled(timeout=30000)
         equal = download(page, "Save result", work / "equal.json")
         assert equal["endpoints"]["riskDifference"]["estimate"] == 0
         assert all(pair["arms"][0] == pair["arms"][1] for pair in equal["sample"])
+        assert page.get_by_text(re.compile("Local extinction risk|First local absence")).count() > 0
+        assert page.get_by_text(re.compile("catchable|angler-hour", re.I)).count() > 0
+        advice = page.get_by_label("Affected afternoon hours following advice slider")
+        if advice.count():
+            advice.fill("0.75")
+            expect(page.locator(".stale")).to_be_visible()
         before = len(workers)
         page.locator("input[type=file]").set_input_files(work / "browser.json")
         expect(page.get_by_text("Opened the saved result.", exact=True)).to_be_visible()

@@ -51,6 +51,18 @@ export default defineConfig(({ command }) => {
             }
           };
           emit(reader, 'model-docs/');
+          const plan = '../model-docs/docs/resident-fishery-stage-plan.html';
+          this.emitFile({
+            type: 'asset',
+            fileName: 'stage-plan/index.html',
+            source:
+              '<!doctype html><meta charset="utf-8"><title>Resident fishery stage plan</title>' +
+              '<meta http-equiv="refresh" content="0;url=' +
+              plan +
+              '"><a href="' +
+              plan +
+              '">Open the stage plan</a>',
+          });
         },
       },
     ],

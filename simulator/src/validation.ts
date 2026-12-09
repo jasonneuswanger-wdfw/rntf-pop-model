@@ -21,6 +21,7 @@ const gear = rec({
   reach: integer.optional(),
   firstEffortShare: probability.optional(),
   annualHours: nonnegativeRow.optional(),
+  selectiveCompliant: z.boolean().optional(),
   legal: z.array(z.boolean()),
   retainLegal: probabilityRow,
   retainProtected: probabilityRow,
@@ -38,7 +39,16 @@ const reaches = rec({
   recruitmentShare: z.array(probabilityRow),
   windows: z.tuple([reachWindow, reachWindow]),
 });
-const policy = rec({ name: text, windows: z.tuple([z.array(gear), z.array(gear)]) });
+const policy = rec({
+  name: text,
+  kind: z.enum(['closed', 'standard-wa-season', 'year-round', 'selective-gear']).optional(),
+  opening: z.enum(['closed', 'standard-wa-season', 'year-round']).optional(),
+  selectiveOnly: z.boolean().optional(),
+  releaseOnly: z.boolean().optional(),
+  afternoonShare: probability.optional(),
+  advisory: rec({ thresholdC: value, adherence: probability, shiftToMorning: probability }).optional(),
+  windows: z.tuple([z.array(gear), z.array(gear)]),
+});
 const calendarDay = z
   .string()
   .regex(/^\d{2}-\d{2}$/, 'use a recurring calendar date as MM-DD')
@@ -61,6 +71,31 @@ const shape = rec({
     lengthUnit: z.literal('mm fork length'),
     lengthEdges: z.array(nonnegative).min(1).max(32),
     initial: z.array(integer),
+    season: rec({
+      initialAutumnYear: integer.min(1000).max(9800),
+      warmStart: calendarDay,
+      warmEnd: calendarDay,
+      coolTemperatureC: value,
+      opening: z.enum(['closed', 'standard-wa-season', 'year-round']),
+      standardStart: z.literal('saturday-before-last-monday-may'),
+      standardEnd: z.literal('october-31'),
+      spawningStart: calendarDay,
+      spawningEnd: calendarDay,
+      dayparts: z
+        .array(
+          rec({
+            name: text,
+            start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+            end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+            temperatureC: value,
+          }),
+        )
+        .length(2),
+      releaseTemperatureReferenceC: value,
+      releaseTemperatureSlope: value,
+      spawningExposureRate: nonnegative.optional(),
+      depositionLossPerExposure: probability.optional(),
+    }).optional(),
   }),
   biology: rec({
     backgroundHazard: z.tuple([nonnegativeRow, nonnegativeRow]),
@@ -134,6 +169,12 @@ const shape = rec({
     inner: positiveInteger.max(2 ** 16),
     seed: z.string().regex(/^[\da-fA-F]{16}$/, 'supply exactly 16 hexadecimal digits'),
     drawLandings: z.boolean(),
+    catchableReference: z
+      .union([
+        rec({ kind: z.literal('unfished') }),
+        rec({ kind: z.literal('capacity'), fishPerKm: value.positive(), source: text }),
+      ])
+      .optional(),
   }),
 });
 
@@ -181,7 +222,7 @@ export function covarianceFactor(matrix: number[][]): number[][] {
   return factor;
 }
 
-export function prepareScenario(input: unknown): Scenario {
+export function prepareScenario(input: unknown, options?: { savedResult?: boolean }): Scenario {
   const parsed = shape.safeParse(input);
   if (!parsed.success) {
     throw new Error(
@@ -192,7 +233,40 @@ export function prepareScenario(input: unknown): Scenario {
     );
   }
   const s: Scenario = parsed.data;
+  if (s.run.years > 100 && !options?.savedResult)
+    fail('run.years', 'an integer from 1 through 100 for a new simulation', s.run.years);
   const { population: p, biology: b, age, environment: e, run } = s;
+  if (p.season) {
+    const season = p.season,
+      [am, pm] = season.dayparts;
+    if (season.spawningEnd !== p.spawningDate)
+      fail(
+        'population.season.spawningEnd',
+        'the brood deposition date ' + p.spawningDate,
+        season.spawningEnd,
+      );
+    const cycle = (md: string) => (md <= p.censusDate ? '1' : '0') + md;
+    if (cycle(season.spawningStart) > cycle(p.spawningDate) || season.spawningStart === p.censusDate)
+      fail(
+        'population.season.spawningStart',
+        'inside the interval ending at brood deposition',
+        season.spawningStart,
+      );
+    if (!(am.start < am.end && am.end <= pm.start && pm.start < pm.end))
+      fail(
+        'population.season.dayparts',
+        'two disjoint ordered fishing periods on the same local day',
+        am.start + '–' + am.end + ' and ' + pm.start + '–' + pm.end,
+      );
+    s.policies.forEach((pol, i) => {
+      if (pol.selectiveOnly && pol.windows.flat().some((g) => g.selectiveCompliant === undefined))
+        fail(
+          'policies.' + i + '.windows',
+          'each gear classified for selective-gear compliance',
+          'an unclassified gear',
+        );
+    });
+  }
   const bands = p.lengthEdges.length,
     cells = bands * 2;
   if (p.lengthEdges[0] !== 0 || p.lengthEdges.some((edge, i) => i > 0 && edge <= p.lengthEdges[i - 1])) {

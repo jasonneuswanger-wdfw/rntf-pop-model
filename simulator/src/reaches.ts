@@ -29,6 +29,9 @@ export function reachWindow(
     releaseDeaths: 0,
     backgroundDeaths: 0,
     expectedLandings: 0,
+    expectedReleases: 0,
+    releasesByDaypart: [0, 0] as [number, number],
+    deathsByDaypart: [0, 0] as [number, number],
     expectedDistinct: 0,
     landings: draw ? (0 as number | null) : null,
     immigrants: 0,
@@ -58,6 +61,11 @@ export function reachWindow(
         (p, c, sub) => random(second ? 2 : 0, p, offset + c, sub),
       );
       output.push(...fate.survivors);
+      result.expectedReleases += fate.expectedReleases;
+      for (const d of [0, 1] as const) {
+        result.releasesByDaypart[d] += fate.releasesByDaypart[d];
+        result.deathsByDaypart[d] += fate.deathsByDaypart[d];
+      }
       for (const k of [
         'retained',
         'releaseDeaths',

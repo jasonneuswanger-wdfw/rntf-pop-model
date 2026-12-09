@@ -7,6 +7,9 @@ export interface FishingResult {
   releaseDeaths: number;
   backgroundDeaths: number;
   expectedLandings: number;
+  expectedReleases: number;
+  releasesByDaypart: [number, number];
+  deathsByDaypart: [number, number];
   expectedDistinct: number;
   landings: number | null;
   byGear: GearCatch[];
@@ -74,6 +77,9 @@ export function fishWindow(
     releaseDeaths: 0,
     backgroundDeaths: 0,
     expectedLandings: 0,
+    expectedReleases: 0,
+    releasesByDaypart: [0, 0],
+    deathsByDaypart: [0, 0],
     expectedDistinct: 0,
     landings: realized ? 0 : null,
     byGear,
@@ -95,7 +101,7 @@ export function fishWindow(
       intensity += lambda;
       hk += kept;
       hd += dead;
-      return { lambda, kept, dead, harmless: released * (1 - gear.releaseMortality[c]) };
+      return { lambda, released, kept, dead, harmless: released * (1 - gear.releaseMortality[c]) };
     });
     const h = hk + hd + bg;
     if (bg < 0 || !Number.isFinite(h + intensity))
@@ -113,6 +119,15 @@ export function fishWindow(
     result.expectedDistinct += n * intensity * psi(intensity + bg);
     perGear.forEach((g, i) => {
       const expected = meanTime * g.lambda;
+      const released = meanTime * g.released;
+      result.expectedReleases += released;
+      const parts = gears[i].sessions;
+      if (parts)
+        for (const d of [0, 1] as const) {
+          const n = released * (d === 0 ? parts.morningShare : 1 - parts.morningShare);
+          result.releasesByDaypart[d] += n;
+          result.deathsByDaypart[d] += n * parts.mortality[d][c];
+        }
       byGear[i].expectedLandings += expected;
       byGear[i].byBand!.expectedLandings[band] += expected;
     });

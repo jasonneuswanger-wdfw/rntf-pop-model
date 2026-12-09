@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { Feedback, Gear, Scenario, Structure } from '../types';
+import { ManagementInputs } from './ManagementInputs';
 
 type Props = { scenario: Scenario; onChange: (scenario: Scenario) => void };
+export type ScenarioControlProps = Props;
 type FieldProps = {
   label: string;
   value: number;
@@ -13,10 +15,26 @@ type FieldProps = {
 function Numeric({ label, value, change, min, max, step = 'any' }: FieldProps) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value]);
+  const hasRange = min !== undefined && max !== undefined;
   return (
-    <label>
-      {label}
+    <label className={hasRange ? 'slider-field' : undefined}>
+      <span className="field-label">{label}</span>
+      {hasRange && (
+        <span className="slider-track">
+          <input
+            aria-label={label + ' slider'}
+            type="range"
+            min={min}
+            max={max}
+            step={step === 'any' ? (max! - min!) / 100 : step}
+            value={value}
+            onChange={(e) => change(Number(e.target.value))}
+          />
+          <span className="slider-mark" style={{ left: `${((value - min!) / (max! - min!)) * 100}%` }} />
+        </span>
+      )}
       <input
+        aria-label={label}
         type="number"
         value={draft}
         min={min}
@@ -32,6 +50,7 @@ function Numeric({ label, value, change, min, max, step = 'any' }: FieldProps) {
     </label>
   );
 }
+
 function Vector({
   label,
   labels,
@@ -100,14 +119,15 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
   ] as const;
   const ageAxes = age && (
     <p className="editor-note">
-      Use Edit JSON for the joint age and length census, lengths at each age, and optional age-specific
+      Use Edit JSON for the starting age and length counts, lengths at each age, and optional age-specific
       biological rates. Where supplied, age-specific rates override the corresponding length rates.
     </p>
   );
   return (
     <div className="scenario-editor">
-      <details open>
-        <summary>Fishing</summary>
+      <ManagementInputs scenario={s} onChange={onChange} />
+      <details>
+        <summary>Detailed gear, retention and size-specific rates</summary>
         <div className="cell-grid">
           <label>
             Policy
@@ -278,7 +298,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
         )}
       </details>
       <details>
-        <summary>Population and census</summary>
+        <summary>Population and outcomes</summary>
         <label>
           Scenario name
           <input
@@ -336,7 +356,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           }
         />
         <Vector
-          label="Initial autumn census (fish)"
+          label="Starting resident population (fish)"
           values={s.population.initial}
           labels={cells}
           step="1"
@@ -348,7 +368,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
         />
         {(age || network) && (
           <p className="editor-note">
-            The joint starting census in Edit JSON must sum to these length and sex counts.
+            The joint starting counts in Edit JSON must sum to these length and sex counts.
           </p>
         )}
         <label>
@@ -632,7 +652,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           {(
             [
               ['threshold', 'Spawner threshold'],
-              ['years', 'Projection years'],
+              ['years', 'Projection years (1–100)'],
               ['outer', 'Outer draws'],
               ['inner', 'Inner trajectories per outer draw'],
             ] as const
@@ -641,8 +661,9 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               key={key}
               label={label}
               min={1}
-              step="1"
               value={s.run[key]}
+              max={key === 'years' ? 100 : undefined}
+              step="1"
               change={(v) =>
                 change((n) => {
                   n.run[key] = v;
@@ -652,7 +673,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           ))}
         </div>
         <label>
-          First large-fish length band
+          Minimum catchable fork-length class
           <select
             value={s.run.largeBand}
             onChange={(e) =>

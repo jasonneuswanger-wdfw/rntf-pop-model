@@ -8,6 +8,7 @@ const names = [
   'validation.ts',
   'rng.ts',
   'fishing.ts',
+  'seasons.ts',
   'reaches.ts',
   'projection.ts',
   'run.ts',

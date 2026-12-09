@@ -2,6 +2,7 @@ import { fishWindow } from './fishing.ts';
 import { reachWindow } from './reaches.ts';
 import { stream } from './rng.ts';
 import { covarianceFactor } from './validation.ts';
+import { cacheRunSchedules, fishingSchedule } from './seasons.ts';
 import type { Environment, OuterDraw, Pair, Policy, Scenario, YearRecord } from './types.ts';
 
 const sum = (row: readonly number[]) => row.reduce((a, b) => a + b, 0);
@@ -122,6 +123,15 @@ function adjustedGrowth(row: number[], sourceBand: number, s: Scenario, density:
   return weights.map((v) => v / total);
 }
 
+export function initialState(s: Scenario, draw: OuterDraw): number[] {
+  const cells = s.population.initial.length;
+  return s.model.structure === 'age'
+    ? (draw.initialAgeLength ?? s.age.initialAgeLength).flat()
+    : s.reaches
+      ? (draw.initialByReach ?? s.reaches.initial).flat()
+      : (draw.initial ?? s.population.initial).slice();
+}
+
 function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: AnnualForcing[]): YearRecord[] {
   const p = s.population,
     b = s.biology,
@@ -129,13 +139,8 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
   const ageModel = s.model.structure === 'age',
     network = s.reaches,
     schedule = s.policies[arm];
-  const variableHours = schedule.windows.some((w) => w.some((g) => g.annualHours));
   const draw = years[0].choice;
-  let state = ageModel
-    ? (draw.initialAgeLength ?? s.age.initialAgeLength).flat()
-    : network
-      ? (draw.initialByReach ?? network.initial).flat()
-      : (draw.initial ?? p.initial).slice();
+  let state = initialState(s, draw);
   const records: YearRecord[] = [];
   for (let t = 0; t < s.run.years; t++) {
     const f = years[t];
@@ -144,14 +149,8 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       (process, cell = 0, sub = 0) =>
         stream(s.run.seed, outer, inner, t, w, process, cell, sub, 3);
     const annualRng = addressed(2);
-    const policy: Policy = variableHours
-      ? {
-          ...schedule,
-          windows: schedule.windows.map((w) =>
-            w.map((g) => (g.annualHours ? { ...g, hours: g.annualHours[t] } : g)),
-          ) as Policy['windows'],
-        }
-      : schedule;
+    const fishing = fishingSchedule(s, schedule, t);
+    const policy = fishing.policy;
     const starting = collapse(state, cells);
     const smallDensity = (values: number[]) =>
       sum(values.filter((_, c) => b.juvenileBands[Math.floor((c % cells) / 2)])) / p.habitatKm;
@@ -198,26 +197,35 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       };
     };
     const pre = fish(0, state);
+    const actualHours =
+      policy.windows.flat().reduce((total, gear) => total + gear.hours, 0) * f.choice.effortMultiplier;
+    const spawnHours = fishing.spawnByReach.map((hours) => hours * f.choice.effortMultiplier);
+    const season = p.season,
+      loss = season?.depositionLossPerExposure ?? 0;
     let males = 0,
       females = 0,
-      eggMean = 0;
+      eggMean = 0,
+      undisturbedEggMean = 0,
+      exposedFemales = 0;
     pre.survivors.forEach((n, c) => {
       if (n === 0) return;
-      const cell = c % cells;
-      const m =
-        ageModel && s.age.participation
-          ? s.age.participation[Math.floor(c / cells)][cell]
-          : b.participation[cell];
+      const cell = c % cells,
+        band = cell >> 1,
+        age = Math.floor(c / cells);
+      const m = ageModel && s.age.participation ? s.age.participation[age][cell] : b.participation[cell];
       const spawning = annualRng(20, c).binomial(n, m);
-      if (cell % 2 === 1) males += spawning;
-      else {
-        females += spawning;
-        const eggs =
-          ageModel && s.age.fecundity
-            ? s.age.fecundity[Math.floor(c / cells)][cell >> 1]
-            : b.fecundity[cell >> 1];
-        eggMean += spawning * eggs;
+      if (cell % 2 === 1) {
+        males += spawning;
+        return;
       }
+      females += spawning;
+      const contribution = ageModel && s.age.fecundity ? s.age.fecundity[age][band] : b.fecundity[band];
+      const overlapHours = spawnHours[network ? Math.floor(c / cells) : 0];
+      const exposure = -Math.expm1(-(season?.spawningExposureRate ?? 0) * overlapHours);
+      const exposed = exposure > 0 ? annualRng(211, c).binomial(spawning, exposure) : 0;
+      exposedFemales += exposed;
+      undisturbedEggMean += spawning * contribution;
+      eggMean += (spawning - exposed + exposed * (1 - loss)) * contribution;
     });
     const spawners = males > 0 ? females : 0;
     const eggs =
@@ -229,6 +237,8 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
               'Egg production',
             ),
           );
+    const depositionLoss =
+      spawners && undisturbedEggMean ? (undisturbedEggMean - eggMean) / undisturbedEggMean : 0;
     const alpha = shiftProbability(b.eggSurvival, dot(s.environment.earlySurvivalLoading, f.z));
     const capacity = finite(
       b.capacityPerKm * f.choice.capacityMultiplier * p.habitatKm,
@@ -339,6 +349,26 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
       landings: pre.landings !== null && post.landings !== null ? pre.landings + post.landings : null,
       observed,
       observedByCategory,
+      actualHours,
+      fertilizedEggs: eggs,
+      expectedReleases: pre.expectedReleases + post.expectedReleases,
+      ...(season
+        ? {
+            spawningWindowHours: sum(spawnHours),
+            warmHours: fishing.warmHours * f.choice.effortMultiplier,
+            daypartHours: fishing.byDaypart.map((h) => h * f.choice.effortMultiplier),
+            expectedReleasesByDaypart: [
+              pre.releasesByDaypart[0] + post.releasesByDaypart[0],
+              pre.releasesByDaypart[1] + post.releasesByDaypart[1],
+            ],
+            expectedReleaseDeathsByDaypart: [
+              pre.deathsByDaypart[0] + post.deathsByDaypart[0],
+              pre.deathsByDaypart[1] + post.deathsByDaypart[1],
+            ],
+            exposedSpawningFemales: spawners ? exposedFemales : 0,
+            depositionLoss,
+          }
+        : {}),
     });
   }
   return records;
@@ -351,4 +381,24 @@ export function projectPair(scenario: Scenario, outerIndex: number, innerIndex: 
     one(scenario, 0, outerIndex, innerIndex, history),
     one(scenario, 1, outerIndex, innerIndex, history),
   ];
+}
+
+const unfished = new WeakMap<Scenario, Scenario>();
+/** Same biology and forcing, with the fishery removed throughout the projection. */
+export function projectUnfished(s: Scenario, outer: number, inner: number): YearRecord[] {
+  let reference = unfished.get(s);
+  if (!reference) {
+    const p = s.policies[0];
+    const closed: Policy = {
+      ...p,
+      opening: 'closed',
+      windows: p.windows.map((w) =>
+        w.map((g) => ({ ...g, hours: 0, annualHours: undefined })),
+      ) as Policy['windows'],
+    };
+    reference = { ...s, policies: [closed, closed] };
+    cacheRunSchedules(reference);
+    unfished.set(s, reference);
+  }
+  return one(reference, 0, outer, inner, forcing(s, outer, inner));
 }

@@ -1,14 +1,39 @@
 import { prepareScenario } from './validation.ts';
 import type { Feedback, Scenario } from './types.ts';
-export type SweepAxis = 'effort' | 'release' | 'compensation' | 'exposure' | 'structure';
-export function sweepPoints(base: Scenario, axis: SweepAxis, levels = [0, 0.5, 1, 2]) {
+export type SweepAxis =
+  | 'effort'
+  | 'release'
+  | 'compensation'
+  | 'exposure'
+  | 'structure'
+  | 'deposition'
+  | 'adherence';
+export function sweepPoints(base: Scenario, axis: SweepAxis, levels?: number[]) {
   const make = (label: string, edit: (s: Scenario) => void) => {
     const s = structuredClone(base);
     edit(s);
     return { label, scenario: prepareScenario(s) };
   };
+  if (axis === 'deposition' || axis === 'adherence') {
+    if (!base.population.season) throw new Error('This sweep requires a scenario with a fishing calendar.');
+    return (levels ?? [0, 0.25, 0.5, 1]).map((fraction) => {
+      if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1)
+        throw new Error('Supply fractions from zero through one for deposition loss or advice adherence.');
+      return make(100 * fraction + '%', (s) => {
+        if (axis === 'deposition') s.population.season!.depositionLossPerExposure = fraction;
+        else {
+          const p = s.policies[1];
+          if (!p.advisory)
+            throw new Error(
+              'Configure the alternative advice trigger and morning transfer before sweeping adherence.',
+            );
+          p.advisory.adherence = fraction;
+        }
+      });
+    });
+  }
   if (axis === 'effort' || axis === 'release') {
-    return levels.map((f) => {
+    return (levels ?? [0, 0.5, 1, 2]).map((f) => {
       if (!Number.isFinite(f) || f < 0)
         throw new Error('Sweep multipliers must be finite nonnegative numbers.');
       return make(f + '×', (s) =>

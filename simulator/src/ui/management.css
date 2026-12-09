@@ -1,0 +1,229 @@
+.policy-pickers {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+.policy-pickers h3,
+.parameter-card h3 {
+  font: 400 1.55rem/1.12 var(--serif);
+  margin: 0 0 0.5rem;
+}
+.policy-pickers select {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+.policy-indicator {
+  display: block;
+  font-weight: 650;
+}
+.policy-indicator:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: #176253;
+}
+.policy-indicator.arm-1:before {
+  background: #ae5835;
+}
+.parameter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+}
+.parameter-card {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+  align-self: start;
+}
+.parameter-card > label {
+  display: block;
+  margin: 0.65rem 0;
+}
+.parameter-card label select,
+.parameter-card label input:not([type='checkbox']):not([type='range']) {
+  width: 100%;
+}
+.parameter-card p,
+.input-figure small {
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.parameter-card sup {
+  margin-left: 0.18em;
+}
+.parameter-card sup a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.input-figure {
+  margin: 0.6rem 0 0.9rem;
+  padding: 0.65rem;
+  background: #f1f4ec;
+  border-radius: 5px;
+}
+.input-figure figcaption {
+  font-size: 0.8rem;
+  font-weight: 650;
+  margin-bottom: 0.45rem;
+}
+.input-figure small {
+  display: block;
+  margin-top: 0.3rem;
+}
+.input-figure svg {
+  width: 100%;
+  height: 115px;
+  display: block;
+}
+.input-figure svg text {
+  font:
+    10px 'DM Sans Variable',
+    sans-serif;
+  fill: #455b50;
+}
+.arm-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 1rem;
+}
+.arm-switch button {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0.45rem 0.7rem;
+  border-radius: 4px;
+}
+.arm-switch button[aria-pressed='true'] {
+  background: #245847;
+  color: white;
+}
+.parameter-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem;
+  gap: 0.65rem;
+  align-items: end;
+  padding: 0.25rem 0 0.45rem;
+}
+.parameter-slider label:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 8px;
+  min-width: 0;
+}
+.parameter-slider strong {
+  color: #205944;
+  font-size: 0.78rem;
+}
+.parameter-slider input[type='range'] {
+  width: 100%;
+  accent-color: #276852;
+  min-height: 24px;
+  cursor: pointer;
+}
+.parameter-slider input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+}
+.parameter-slider .exact {
+  margin: 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mini-bars > div,
+.season-strips > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(3rem, 1.2fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  margin: 0.3rem 0;
+}
+.mini-bars b {
+  font-variant-numeric: tabular-nums;
+}
+.bar-rail {
+  display: block;
+  height: 0.5rem;
+  background: #dde5d9;
+}
+.bar-rail i {
+  display: block;
+  height: 100%;
+  background: #498269;
+}
+.season-strips > div {
+  grid-template-columns: 5rem minmax(3rem, 1fr);
+}
+.months {
+  display: flex;
+  gap: 1px;
+}
+.months span {
+  height: 10px;
+  flex: 1;
+}
+.season-strips > small {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 5.2rem;
+}
+.date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4em;
+}
+.param-refs {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1rem clamp(16px, 4vw, 60px) 2rem;
+  border-top: 1px solid var(--line);
+}
+.param-refs h2 {
+  font: 400 1.6rem var(--serif);
+}
+.param-refs ol {
+  font-size: 0.84rem;
+  columns: 2;
+  column-gap: 2rem;
+}
+.param-refs li {
+  break-inside: avoid;
+  margin: 0.35rem 0;
+}
+.param-refs li:target {
+  background: #ffe5aa;
+}
+.term-help:focus-visible,
+.management-inputs :focus-visible,
+.policy-pickers :focus-visible {
+  outline: 2px solid #995123;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .param-refs ol {
+    columns: 1;
+  }
+  .parameter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .parameter-slider {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+  }
+}

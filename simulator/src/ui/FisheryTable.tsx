@@ -12,9 +12,62 @@ export default function FisheryTable({ result }: { result: RunResult }) {
     edges = population.lengthEdges;
   const bands = edges.map((v, i) => v + (i + 1 < edges.length ? '–<' + edges[i + 1] : '+') + ' mm');
   if (!row || row.arms.some((arm) => !arm.meanCatchByWindow))
-    return <p className="chart-caption">Gear and length summaries are unavailable in this saved result.</p>;
+    return (
+      <p className="chart-caption">
+        Gear and length summaries are unavailable in this saved result. Older saved runs predate daypart and
+        catch-rate summaries.
+      </p>
+    );
   return (
     <div className="fishery-table">
+      <div className="fishery-summary" aria-label="Fishing effort summary">
+        {row.arms.map((arm, i) => (
+          <div key={i} className="fishery-summary-card">
+            <strong>{policies[i].name}</strong>
+            <span>{display(arm.fishery?.catchablePerKm)} catchable fish/km</span>
+            <span>{display(arm.fishery?.catchablePercent)}% of the selected reference</span>
+            <span>{display(arm.fishery?.expectedLandingsPerHour)} expected landings per angler-hour</span>
+            <span>{display(arm.fishery?.landingsPerHour)} realized landings per angler-hour</span>
+            <span>
+              {display(arm.fishery?.deathsPer100Releases)} deaths following release per 100 releases
+            </span>
+            <span>{display(arm.metrics.releaseDeaths?.mean)} release deaths (absolute)</span>
+          </div>
+        ))}
+      </div>
+      {row.arms.some((arm) => arm.dayparts) && (
+        <div className="table-scroll daypart-summary">
+          <table>
+            <caption>
+              Angler exposure by daypart. Hours are the denominator for catch and release rates.
+            </caption>
+            <thead>
+              <tr>
+                <th>Policy</th>
+                <th>Morning hours</th>
+                <th>Afternoon hours</th>
+                <th>Expected releases, morning</th>
+                <th>Expected releases, afternoon</th>
+                <th>Expected release deaths, morning</th>
+                <th>Expected release deaths, afternoon</th>
+              </tr>
+            </thead>
+            <tbody>
+              {row.arms.map((arm, i) => (
+                <tr key={i}>
+                  <th>{policies[i].name}</th>
+                  <td>{display(arm.dayparts?.hours[0])}</td>
+                  <td>{display(arm.dayparts?.hours[1])}</td>
+                  <td>{display(arm.dayparts?.expectedReleases[0])}</td>
+                  <td>{display(arm.dayparts?.expectedReleases[1])}</td>
+                  <td>{display(arm.dayparts?.expectedReleaseDeaths[0])}</td>
+                  <td>{display(arm.dayparts?.expectedReleaseDeaths[1])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="cell-grid">
         <label className="compact-label">
           Projection year
@@ -40,7 +93,11 @@ export default function FisheryTable({ result }: { result: RunResult }) {
       </div>
       <div className="table-scroll">
         <table>
-          <caption>Mean fishing events across all completed trajectories in the selected window.</caption>
+          <caption>
+            Mean fishing events across all completed trajectories in the selected window for both policies.
+            Expected landings include repeat captures. A dash means that the saved run did not record that
+            quantity.
+          </caption>
           <thead>
             <tr>
               {[

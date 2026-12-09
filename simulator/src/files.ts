@@ -43,13 +43,37 @@ function gearCatches(scalar: z.ZodNumber) {
 const catches = gearCatches(count),
   means = gearCatches(number.nonnegative());
 const annualArm = z.object({
-  metrics: z.record(z.enum(metricNames), distribution.nullable()),
+  metrics: z.partialRecord(z.enum(metricNames), distribution.nullable()).transform((saved, ctx) => {
+    const historical = metricNames.slice(0, metricNames.indexOf('observed') + 1);
+    for (const key of historical)
+      if (!(key in saved)) ctx.addIssue({ code: 'custom', message: 'Missing saved metric ' + key });
+    return Object.fromEntries(
+      metricNames.map((k) => [k, saved[k] ?? null]),
+    ) as RunResult['annual'][number]['arms'][number]['metrics'];
+  }),
   meanByBand: vec,
   meanByAge: vec.nullable(),
   meanByReach: vec.nullable().default(null),
   meanObservedByCategory: vec.nullable(),
   meanCatchByWindow: z.tuple([means, means]).nullable().optional(),
   cumulativeRisk: prob,
+  firstLossRisk: prob.nullable().optional(),
+  dayparts: z
+    .object({
+      hours: z.tuple([number, number]),
+      expectedReleases: z.tuple([number, number]),
+      expectedReleaseDeaths: z.tuple([number, number]),
+    })
+    .optional(),
+  fishery: z
+    .object({
+      catchablePerKm: number.nonnegative(),
+      catchablePercent: number.nonnegative().nullable(),
+      expectedLandingsPerHour: number.nonnegative().nullable(),
+      landingsPerHour: number.nonnegative().nullable(),
+      deathsPer100Releases: number.min(0).max(100).nullable(),
+    })
+    .optional(),
 });
 const record = z.object({
   year: count,
@@ -72,6 +96,16 @@ const record = z.object({
   byBand: z.array(count),
   byAge: z.array(count).nullable(),
   byReach: z.array(count).nullable().default(null),
+  actualHours: number.nonnegative().optional(),
+  spawningWindowHours: number.nonnegative().optional(),
+  warmHours: number.nonnegative().optional(),
+  daypartHours: z.array(number.nonnegative()).optional(),
+  expectedReleasesByDaypart: z.tuple([number, number]).optional(),
+  expectedReleaseDeathsByDaypart: z.tuple([number, number]).optional(),
+  expectedReleases: number.nonnegative().optional(),
+  fertilizedEggs: count.optional(),
+  exposedSpawningFemales: number.nonnegative().optional(),
+  depositionLoss: number.nonnegative().optional(),
 });
 const missingIdentity = z
   .string()
@@ -107,9 +141,24 @@ const resultShape = z.object({
       largeDifference: estimate,
       absenceRisk: z.tuple([prob, prob]),
       reoccupationRisk: z.tuple([prob, prob]),
+      persistence: z
+        .object({
+          occupiedPairs: count,
+          occupiedBlocks: count,
+          firstLoss: z.tuple([risk, risk]).nullable(),
+          difference: diff.nullable(),
+          absentAtHorizon: z.tuple([prob, prob]),
+        })
+        .optional(),
     })
     .nullable(),
-  annual: z.array(z.object({ year: count, arms: z.tuple([annualArm, annualArm]) })),
+  annual: z.array(
+    z.object({
+      year: count,
+      arms: z.tuple([annualArm, annualArm]),
+      catchableReferencePerKm: number.positive().nullable().optional(),
+    }),
+  ),
   blocks: z.array(
     z.object({ outer: count, events: z.tuple([count, count]), alternativeOnly: count, currentOnly: count }),
   ),
@@ -137,7 +186,7 @@ export function parseRunResult(input: unknown): RunResult {
     })
     .passthrough()
     .parse(result.scenario);
-  const scenario = prepareScenario(envelope),
+  const scenario = prepareScenario(envelope, { savedResult: true }),
     { outer, inner, years } = scenario.run;
   const complete = result.completedBlocks;
   if (
@@ -223,7 +272,7 @@ export function parseSweep(input: unknown): SavedSweep {
   const payload = z
     .object({
       format: z.literal('rntf-sweep-v1'),
-      axis: z.enum(['effort', 'release', 'compensation', 'exposure', 'structure']),
+      axis: z.enum(['effort', 'release', 'compensation', 'exposure', 'structure', 'deposition', 'adherence']),
       scenario: z.unknown(),
       points: z.array(z.object({ label: z.string().min(1), result: z.unknown() })),
     })
@@ -232,7 +281,7 @@ export function parseSweep(input: unknown): SavedSweep {
     throw new Error('Sweep file: design-point labels must be unique.');
   return {
     ...payload,
-    scenario: prepareScenario(payload.scenario),
+    scenario: prepareScenario(payload.scenario, { savedResult: true }),
     points: payload.points.map((p) => ({ label: p.label, result: parseRunResult(p.result) })),
   };
 }

@@ -17,6 +17,11 @@ export interface Gear {
   reach?: number;
   firstEffortShare?: number;
   annualHours?: number[]; // Conditioned yearly angler-hours in this window.
+  /** Classification of the tackle as actually used, including hooks, bait and net. */
+  selectiveCompliant?: boolean;
+  /** Derived within a prepared run after applying the season and advice. */
+  sessions?: { morningShare: number; mortality: Pair<number[]> };
+  voluntaryCompliance?: number;
 }
 export interface ReachNetwork {
   names: string[];
@@ -27,7 +32,31 @@ export interface ReachNetwork {
 }
 export interface Policy {
   name: string;
+  kind?: 'closed' | 'standard-wa-season' | 'year-round' | 'selective-gear';
+  opening?: 'closed' | 'standard-wa-season' | 'year-round';
+  selectiveOnly?: boolean;
+  releaseOnly?: boolean;
+  afternoonShare?: number;
+  advisory?: { thresholdC: number; adherence: number; shiftToMorning: number };
   windows: Pair<Gear[]>;
+}
+export interface SeasonConfig {
+  initialAutumnYear: number;
+  warmStart: string;
+  warmEnd: string;
+  coolTemperatureC: number;
+  opening: 'closed' | 'standard-wa-season' | 'year-round';
+  standardStart: 'saturday-before-last-monday-may';
+  standardEnd: 'october-31';
+  spawningStart: string;
+  spawningEnd: string;
+  dayparts: { name: string; start: string; end: string; temperatureC: number }[];
+  /** Temperature effects are supplied parameters; no slope is invented by the engine. */
+  releaseTemperatureReferenceC?: number;
+  releaseTemperatureSlope?: number;
+  /** Supplied angler-presence exposure and per-exposure deposition-loss parameters. */
+  spawningExposureRate?: number;
+  depositionLossPerExposure?: number;
 }
 export interface Biology {
   backgroundHazard: Pair<number[]>; // Integrated across the actual pre/post window.
@@ -89,6 +118,7 @@ export interface Scenario {
     lengthUnit: 'mm fork length';
     lengthEdges: number[];
     initial: number[];
+    season?: SeasonConfig;
   };
   biology: Biology;
   age: AgeInputs;
@@ -107,6 +137,7 @@ export interface Scenario {
     inner: number;
     seed: string;
     drawLandings: boolean;
+    catchableReference?: { kind: 'unfished' } | { kind: 'capacity'; fishPerKm: number; source: string };
   };
 }
 export interface GearCatch {
@@ -143,6 +174,16 @@ export interface YearRecord {
   byBand: number[];
   byAge: number[] | null;
   byReach: number[] | null;
+  actualHours?: number;
+  spawningWindowHours?: number;
+  warmHours?: number;
+  daypartHours?: number[];
+  expectedReleasesByDaypart?: Pair<number>;
+  expectedReleaseDeathsByDaypart?: Pair<number>;
+  expectedReleases?: number;
+  fertilizedEggs?: number;
+  exposedSpawningFemales?: number;
+  depositionLoss?: number;
 }
 export const metricNames = [
   'spawners',
@@ -159,6 +200,13 @@ export const metricNames = [
   'expectedDistinct',
   'landings',
   'observed',
+  'actualHours',
+  'spawningWindowHours',
+  'warmHours',
+  'expectedReleases',
+  'fertilizedEggs',
+  'exposedSpawningFemales',
+  'depositionLoss',
 ] as const;
 export type Metric = (typeof metricNames)[number];
 export interface Distribution {
@@ -175,10 +223,22 @@ export interface AnnualArm {
   meanByReach: number[] | null;
   meanObservedByCategory: number[] | null;
   cumulativeRisk: number; // Fraction in [0,1] crossing at least once through this spring.
+  /** First empty year among paths occupied at the start. Null when there were none. */
+  firstLossRisk?: number | null;
+  dayparts?: { hours: Pair<number>; expectedReleases: Pair<number>; expectedReleaseDeaths: Pair<number> };
+  fishery?: {
+    catchablePerKm: number;
+    catchablePercent: number | null;
+    expectedLandingsPerHour: number | null;
+    landingsPerHour: number | null;
+    deathsPer100Releases: number | null;
+  };
 }
 export interface AnnualSummary {
   year: number;
   arms: Pair<AnnualArm>;
+  /** Positive habitat capacity or mean same-year unfished catchable fish per km. */
+  catchableReferencePerKm?: number | null;
 }
 export interface Estimate {
   estimate: number;
@@ -194,6 +254,13 @@ export interface Endpoints {
   largeDifference: Estimate;
   absenceRisk: Pair<number>;
   reoccupationRisk: Pair<number>;
+  persistence?: {
+    occupiedPairs: number;
+    occupiedBlocks: number;
+    firstLoss: Pair<Estimate> | null;
+    difference: Estimate | null;
+    absentAtHorizon: Pair<number>;
+  };
 }
 export interface BlockRecord {
   outer: number;

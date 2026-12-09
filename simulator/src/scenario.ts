@@ -1,5 +1,6 @@
 import type { Gear, Policy, Scenario } from './types.ts';
 import { engineIdentity } from './version.ts';
+import { applyManagementPreset } from './seasons.ts';
 export { prepareScenario } from './validation.ts';
 
 const paired = (values: number[]) => values.flatMap((value) => [value, value]);
@@ -25,7 +26,7 @@ function policy(name: string, legal: boolean[]): Policy {
 }
 
 /** A new, independent copy of the same artificial reference every time. */
-export function exampleScenario(): Scenario {
+export function lengthLimitExample(): Scenario {
   return {
     format: 'rntf-scenario-v1',
     name: 'Headwater reference',
@@ -124,7 +125,7 @@ export function exampleScenario(): Scenario {
     ],
     survey: null,
     run: {
-      years: 20,
+      years: 10,
       threshold: 5,
       largeBand: 2,
       outer: 128,
@@ -133,4 +134,107 @@ export function exampleScenario(): Scenario {
       drawLandings: false,
     },
   };
+}
+
+export function exampleScenario(): Scenario {
+  const s = lengthLimitExample();
+  s.name = 'Headwater fishing seasons';
+  s.assumptions =
+    'Illustrative resident cutthroat stream. Spring disturbance starts at zero assumed egg loss. Temperatures, fishing effort and biological rates are editable scenarios.';
+  s.evidence = {
+    revision: 'e817b445b1ff37e5b5d5f4c16079d352772e8097',
+    references: ['SYN-011', 'SYN-012', 'SYN-013', 'SYN-014', 'SYN-015', 'SYN-016', 'OBS-002', 'OBS-013'],
+  };
+  s.population.season = {
+    initialAutumnYear: 2025,
+    opening: 'standard-wa-season',
+    standardStart: 'saturday-before-last-monday-may',
+    standardEnd: 'october-31',
+    spawningStart: '03-15',
+    spawningEnd: s.population.spawningDate,
+    warmStart: '07-01',
+    warmEnd: '08-31',
+    coolTemperatureC: 12,
+    dayparts: [
+      { name: 'Morning', start: '06:00', end: '14:00', temperatureC: 17 },
+      { name: 'Afternoon', start: '14:00', end: '21:00', temperatureC: 23 },
+    ],
+    releaseTemperatureReferenceC: 15,
+    releaseTemperatureSlope: 0,
+    spawningExposureRate: 0.05,
+    depositionLossPerExposure: 0,
+  };
+  s.policies = [
+    applyManagementPreset(s.policies[0], 'standard-wa-season'),
+    applyManagementPreset(s.policies[1], 'year-round'),
+  ];
+  for (const p of s.policies) {
+    p.afternoonShare = 0.5;
+    p.advisory = { thresholdC: 20, adherence: 0, shiftToMorning: 0 };
+    for (const g of p.windows.flat()) {
+      g.name = 'Barbless artificial lure';
+      g.selectiveCompliant = true;
+    }
+  }
+  s.run.catchableReference = { kind: 'unfished' };
+  s.run.drawLandings = true;
+  return s;
+}
+
+export function preset(which: string): Scenario {
+  const s = which === 'length-limit' ? lengthLimitExample() : exampleScenario();
+  if (which === 'open') {
+    s.name = 'Open tributary';
+    s.population.boundary = 'open';
+    s.biology.emigration = [0.08, 0.08, 0.05, 0.05, 0.02, 0.02];
+    s.biology.arrivals = [1, 1, 0.35, 0.35, 0.15, 0.15];
+    s.age.arrivals = [1, 1, 0.25, 0.25, 0.15, 0.15, 0.1, 0.1];
+  } else if (which === 'dense') {
+    s.name = 'Low effort, high density';
+    s.population.initial = s.population.initial.map((n) => n * 3);
+    s.age.initialAgeLength = s.age.initialAgeLength.map((row) => row.map((n) => n * 3));
+    s.policies.forEach((p) =>
+      p.windows.forEach((w) =>
+        w.forEach((g) => {
+          g.hours *= 0.12;
+        }),
+      ),
+    );
+  } else if (which === 'refuge') {
+    s.name = 'Fished reach and refuge';
+    const first = s.population.initial.map((n) => Math.floor((2 * n) / 3)),
+      second = s.population.initial.map((v, c) => v - first[c]);
+    const w = () => ({
+      firstHazardShare: 0.5,
+      transition: [
+        [0.8, 0.2, 0],
+        [0.3, 0.7, 0],
+      ].map((row) => s.population.initial.map(() => [...row])),
+      arrivals: [first.map(() => 0), second.map(() => 0)],
+    });
+    s.reaches = {
+      names: ['Fished reach', 'Unfished refuge'],
+      habitatKm: [1.6, 0.8],
+      initial: [first, second],
+      recruitmentShare: first.map(() => [2 / 3, 1 / 3]),
+      windows: [w(), w()],
+    };
+    s.policies.forEach((p) =>
+      p.windows.forEach((w) =>
+        w.forEach((g) => {
+          g.reach = 0;
+          g.firstEffortShare = 0.5;
+        }),
+      ),
+    );
+  } else if (which === 'zero') {
+    s.name = 'No-angling comparison';
+    s.policies[1].name = 'Zero effort';
+    s.policies[1].windows.forEach((w) =>
+      w.forEach((g) => {
+        g.hours = 0;
+      }),
+    );
+  }
+  return s;
 }

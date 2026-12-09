@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exampleScenario, prepareScenario } from '../src/scenario.ts';
+import { exampleScenario, lengthLimitExample, prepareScenario } from '../src/scenario.ts';
 import { projectPair } from '../src/projection.ts';
 import { runScenario } from '../src/run.ts';
 import { stream, philox4x32 } from '../src/rng.ts';
@@ -34,7 +34,7 @@ test('mean catches by gear, window and fork length reconcile across all pairs', 
 });
 
 test('one female exposed to lethal releases and an unexposed mate give the hand-derived contrast', async () => {
-  const s = exampleScenario();
+  const s = lengthLimitExample();
   s.population.initial = [0, 0, 0, 0, 1, 1];
   s.run.years = 1;
   s.run.outer = 2048;
