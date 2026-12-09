@@ -3,9 +3,19 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import socket
 from urllib.error import URLError
 from urllib.request import urlopen
 import webbrowser
+
+
+class LocalServer(ThreadingHTTPServer):
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 def main():
@@ -16,7 +26,7 @@ def main():
         raise SystemExit("Build the explorer first. From simulator, run npm ci and npm run build.")
     handler = partial(SimpleHTTPRequestHandler, directory=str(folder))
     try:
-        server = ThreadingHTTPServer(address, handler)
+        server = LocalServer(address, handler)
     except OSError as error:
         try:
             with urlopen(url, timeout=2) as response:

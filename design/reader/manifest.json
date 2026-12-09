@@ -1,8 +1,8 @@
 {
   "source_root": "../..",
   "project": "Washington resident native trout population model",
-  "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
-  "source_revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
+  "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+  "source_revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
   "repository_url": "https://github.com/jasonneuswanger-wdfw/rntf-pop-model",
   "verify_git_sources": true,
   "definitions": "design/reader/definitions.json",
@@ -62,6 +62,14 @@
         "eq:observation": "observation",
         "eq:contrast": "definition"
       }
+    },
+    {
+      "id": "explorer-guide",
+      "title": "Using the population explorer",
+      "role": "guide",
+      "path": "simulator/README.md",
+      "subjects": ["browser", "fishing rules", "sensitivity", "saved results", "Node.js"],
+      "links": ["biological-intent", "projection-law", "implementation", "parameter-evidence"]
     },
     {
       "id": "implementation",
@@ -126,8 +134,8 @@
       "title": "Age or length stages? Choices and field checks",
       "role": "guide",
       "source": "model-plan",
-      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
-      "sections": ["which-fish-to-follow", "focused-review-of-release-mortality", "priorities-after-review", "response-to-the-washington-growth-and-kelly-creek-evidence"],
+      "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+      "sections": ["which-fish-to-follow", "focused-review-of-release-mortality", "priorities-after-review", "response-to-the-washington-growth-and-kelly-creek-evidence", "working-population-explorer"],
       "subjects": ["age or stage", "release mortality", "recommendation", "field comparison"],
       "links": ["projection-law", "biological-intent", "benchmark"]
     },
@@ -136,7 +144,7 @@
       "title": "Benchmark on an agency laptop",
       "role": "guidance",
       "source": "implementation",
-      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
+      "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
       "sections": ["benchmark-on-an-agency-laptop"],
       "subjects": ["benchmark", "precision", "browser", "Node.js"],
       "links": ["design-review", "implementation"]
@@ -146,7 +154,7 @@
       "title": "Next searches for model parameters",
       "role": "guide",
       "source": "model-plan",
-      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
+      "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
       "sections": ["next-searches-for-model-parameters"],
       "subjects": ["literature search", "field evidence", "parameter estimates"],
       "links": ["parameter-evidence", "evidence-review", "model-plan"]
@@ -156,15 +164,15 @@
       "title": "Field evidence for the model",
       "role": "guide",
       "source": "literature",
-      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
-      "sections": ["first-evidence-checkpoint", "washington-growth-and-a-matched-reach-creel-series", "university-library-access-results", "researchrabbit-evidence-for-exposure-and-local-movement", "university-library-follow-up-on-the-researchrabbit-pass"],
+      "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+      "sections": ["first-evidence-checkpoint", "washington-growth-and-a-matched-reach-creel-series", "university-library-access-results", "researchrabbit-evidence-for-exposure-and-local-movement", "university-library-follow-up-on-the-researchrabbit-pass", "full-texts-for-the-parameter-evidence-requests", "recruitment-and-catch-denominators-from-researchrabbit"],
       "subjects": ["field observations", "fishing exposure", "growth", "literature"],
       "links": ["design-review", "literature", "evidence-methods"]
     }
   ],
   "reader": {
     "brand": "Washington resident native trout",
-    "subtitle": "Population model · Draft documentation",
+    "subtitle": "Population model and explorer",
     "home": "biological-intent",
     "outline_depth": 4,
     "topics": [
@@ -172,7 +180,7 @@
         "id": "model",
         "label": "Population model",
         "entry": "biological-intent",
-        "documents": ["biological-intent", "projection-law", "implementation"]
+        "documents": ["biological-intent", "projection-law", "implementation", "explorer-guide"]
       },
       {
         "id": "review",
@@ -207,6 +215,7 @@
       "literature"
     ],
     "document_labels": {
+      "explorer-guide": "Using the explorer",
       "biological-intent": "Biological intent",
       "projection-law": "Projection law",
       "implementation": "Implementation guidelines",
@@ -222,7 +231,7 @@
       "discovery": "Discovery log"
     },
     "role_help": {
-      "guidance": "How the proposed law would run in a browser and in Node.js, and how the shared engine would be checked against independent calculations."
+      "guidance": "How the shared engine projects the population and how its results compare with independent calculations."
     },
     "equation_key": {
       "process": [

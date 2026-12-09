@@ -1,6 +1,6 @@
 # Read the trout model design in a browser
 
-Open `reader/index.html` in a completed build. **Population model** contains the three drafts. **Design review** opens the age and length-stage comparison, the worked release example, and the laptop benchmark plan. **Parameter evidence** opens the study estimates, gaps and search requests. Links from the drafts open the corresponding equation or evidence record.
+Open `reader/index.html` in a completed build. **Population model** contains the three scientific drafts and the explorer user guide. **Design review** opens the age and length-stage comparison, the worked release example, prototype results and the laptop benchmark plan. **Parameter evidence** opens the study estimates, gaps and search requests. Links from the drafts open the corresponding equation or evidence record.
 
 ## Build the reader
 
