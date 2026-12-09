@@ -16,7 +16,7 @@ git clone https://github.com/jasonneuswanger-wdfw/rntf-pop-model.git rntf-pop-mo
 | Literature discovery and synthesis | [Literature kickoff](kickoffs/literature.md) | Zotero collection membership, discovery history, source-specific evidence and preliminary range syntheses |
 | Model and software design | [Model kickoff](kickoffs/model.md) | Draft intent, mathematical structure, engineering guidance, and prioritized evidence questions |
 
-Read the [project brief](planning/brief.md) for the scientific decisions already made and [AGENTS.md](AGENTS.md) for exchanging work. The project-specific skills for the intent, specifications, and guidelines are forthcoming. Both threads can start now.
+Read the [project brief](planning/brief.md) for the scientific decisions already made. Each thread follows the [pinned workflow setup](planning/workflow-setup.md) in its own clone and uses [AGENTS.md](AGENTS.md) to find the owner of an equation, an evidence record, or a proposed change. Both threads can start now.
 
 ## Find a quantity or a result
 

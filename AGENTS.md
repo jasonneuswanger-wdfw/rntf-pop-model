@@ -1,6 +1,21 @@
 # Working in this repository
 
-Read the [project brief](planning/brief.md) and the [kickoff for your assignment](README.md). Jason will supply skills for the intent → specifications → guidelines → code workflow in a subsequent revision. Treat the current document organization as provisional. Keep useful work on the science and evidence moving while those skills are being prepared.
+Read the [project brief](planning/brief.md) and the [kickoff for your assignment](README.md). Follow the [pinned local setup](planning/workflow-setup.md) in your own clone. Once installed, open `.agents/model-workflows/README.md` and follow the relevant skill together with the project-specific routes below.
+
+## Find the owner of a change
+
+These paths are the destinations for the first design drafts. Jason owns adoption of the scientific choices. The agent may write a complete proposed specification under a named assumption and recommend an option while that choice is open.
+
+| Project question | Scientific owner and workflow |
+| --- | --- |
+| What quantity does the project seek, where and under what fishing exposure? | The brief records settled scope. Draft current biological intent in `design/biological-intent.md`, including census timing, observation meaning, units and population boundaries. Use `classify-changes` for a change in meaning. |
+| What law delivers that quantity? | `design/projection-specification.tex` owns the draft equations, support, dependence, boundaries, conditioning and rate definitions. `design/implementation-guidelines.md` owns how the browser and batch engine will realize them. Use `maintain-sources` to edit these layers. |
+| What did a study observe, what can transfer to Washington, and what is still a proposal? | The literature thread owns `evidence/` and its [evidence guide](evidence/README.md). Use the question/observation/synthesis IDs. The model thread records rival structures, choices needing Jason, rationale and later resolutions in its handoff or a linked design note. Keep the adopted sources readable without that history. |
+| What supports a scientific claim? | Use a focused `review-model` trace for one draft mechanism, from the field observation to the management contrast. Cite available sources and identify any checks that need implementation or new data. The Bayesian review reference applies to the inference actually proposed. Run, comprehensive and product reviews are available for their corresponding questions and artifacts. |
+
+When an accepted change affects multiple layers, begin where its scientific meaning is defined and follow it through the affected equations, implementation guidance, and eventual checks. Write an equation once in its source. Several biological mechanisms or report views may refer to it. The browser and Node.js will share one implementation. Save scenario-specific settings, evidence versions, inputs, and outputs with the analysis that used them.
+
+For later work, `diagnostic-changes` covers changes to the meaning or computation of reported quantities, `publish-docs` covers a generated scientific reader, and `review-model-instance` covers reconstruction of a specific saved analysis. Use `consult-scientific-model` when Jason requests a bounded outside opinion. The two initial assignments are literature synthesis and draft design.
 
 ## Exchange work between the two local threads
 

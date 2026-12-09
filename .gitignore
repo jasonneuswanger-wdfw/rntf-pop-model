@@ -1,0 +1,9 @@
+# Private workflow guidance installed per checkout. Trout-owned skills can be tracked.
+/.agents/model-workflows/
+/.agents/skills/classify-changes/
+/.agents/skills/consult-scientific-model/
+/.agents/skills/diagnostic-changes/
+/.agents/skills/maintain-sources/
+/.agents/skills/publish-docs/
+/.agents/skills/review-model/
+/.agents/skills/review-model-instance/
