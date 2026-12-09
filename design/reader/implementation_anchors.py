@@ -21,15 +21,18 @@ SITES = {
     "spawn": ("projection", "const spawning = annualRng(20", "const spawners = males > 0", "Draw participants among survivors and require a male in the spawning population."),
     "spawner-mean": ("tests/biology", "two-fish spawner mean agrees", "total / 2500", "Compare the simulated spawner mean with the two-fish analytic probability."),
     "recruit": ("projection", "const recruitmentP = eggSurvival", "const recruits = annualRng(22)", "Draw living recruits from the realized egg count and its density-dependent survival."),
-    "realized-fecundity": ("projection", "const overlapHours = spawnHours", "const depositionLoss =", "Draw exposed females, sum their seasonal contributions, and draw fertilized eggs."),
-    "entry": ("projection", "const entry = annualRng(23)", "else next[c] += v", "Allocate recruits to their entry classes and reaches."),
-    "growth": ("projection", "const departing = annualRng(30", "next[(network ? c - cell : 0)", "Draw departure and growth among surviving fish."),
-    "census": ("projection", "const pulse = ageModel", "state = ageModel ? lengthsFromAge", "Apply environmental losses and permitted immigration, then carry the state into the next year."),
+    "access-pressure": ("fishing", "function accessAllocation", "lowIntensity: 1 - concentration", "Redistribute fishing pressure between high-use and lower-use footprint classes."),
+    "access-fidelity": ("projection", "const leaveHigh =", "mixed[width + c]", "Carry access-use class membership across the annual transition."),
+    "ricker": ("projection", "if (shape === 'ricker')", "if (shape === 'ricker')", "Calculate Ricker egg survival at the realized brood density."),
+    "realized-fecundity": ("projection", "const overlapHours =", "const depositionLoss =", "Draw exposed females, sum their seasonal contributions, and draw fertilized eggs."),
+    "entry": ("projection", "const entry = annualRng(23)", "const local = grouped ? allocateAccess", "Allocate recruits to their entry classes and reaches."),
+    "growth": ("projection", "const departing = annualRng(30", "next[c - cell + 2 * k + x]", "Draw departure and growth among surviving fish."),
+    "census": ("projection", "const pulse = ageModel", "const endCells = collapse(state, cells)", "Apply environmental losses and permitted immigration, then carry the state into the next year."),
     "step-mean": ("tests/reference", "let prob = Math.exp(-muEgg)", "Math.abs(total / reps - expected)", "Compare a simulation with the independently enumerated one-step expectation."),
-    "age": ("projection", "const dest = Math.min(Math.floor(c / cells)", "next[2 * dest + x] += n - departing", "Advance surviving residents in age and retain the terminal plus group."),
+    "age": ("projection", "const dest = Math.min(Math.floor((c % width)", "2 * dest + x] += n - departing", "Advance surviving residents in age and retain the terminal plus group."),
     "saturated": ("fishing", "const available = live.reduce", "/ cap;", "Use the susceptible population density to limit catchability."),
     "growth-density": ("projection", "function adjustedGrowth", "return weights.map", "Adjust and renormalize growth among supported length classes."),
-    "survival-density": ("projection", "const base = hazard * backgroundScale", "return finite(base * Math.exp(effect)", "Apply juvenile density feedback to the pre-spawning background hazard."),
+    "survival-density": ("projection", "export function juvenileHazard", "return finite(base * Math.exp(slope", "Apply juvenile density feedback to the pre-spawning background hazard."),
     "reach-exchange": ("reaches", "const before = segment(state", "result.survivors = segment(after", "Move residents between reaches and apply exchange between fishing periods."),
     "resident-outcomes": ("run", "function residentFishery", "deathsPer100Releases: released", "Calculate catchable density, relative abundance and pooled catch rates."),
     "observation": ("projection", "if (survey?.visits[t])", "observedByCategory = categories", "Apply sampling coverage, detection and observed categories on a visited date."),
@@ -88,8 +91,8 @@ def refresh(manifest, revision, pandoc):
         lines = committed(path).splitlines(keepends=True)
         start, end = unique_span([line.decode() for line in lines], first, last)
         marker = unique_span(tex_lines, r"\label{eq:" + key + "}", r"\label{eq:" + key + "}")[0] - 1
-        low = next(i for i in range(marker, -1, -1) if r"\begin{equation}" in tex_lines[i])
-        high = next(i for i in range(marker, len(tex_lines)) if r"\end{equation}" in tex_lines[i])
+        low = next(i for i in range(marker, -1, -1) if re.search(r"\\begin\{(?:equation|align|gather)\*?\}", tex_lines[i]))
+        high = next(i for i in range(marker, len(tex_lines)) if re.search(r"\\end\{(?:equation|align|gather)\*?\}", tex_lines[i]))
         return {"kind": "validation" if is_test else "implementation", "path": path, "lines": [start, end],
                 "excerpt_sha256": hashlib.sha256(b"".join(lines[start-1:end])).hexdigest(),
                 "tex_sha256": hashlib.sha256(equations[key].encode()).hexdigest(),
