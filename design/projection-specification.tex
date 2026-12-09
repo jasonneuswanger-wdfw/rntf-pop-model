@@ -15,7 +15,9 @@
 \maketitle
 \noindent
 Given a resident population, its accessible habitat and two fishing scenarios,
-this law projects integer populations from one autumn census to the next.
+this law projects resident fish and their descendants for $1\le T\le100$ years,
+starting with ten by default. The annual state includes the locally produced
+young that have entered the population. Field surveys are optional observations.
 The proposed state is length band by sex. Section~\ref{sec:rivals} defines an
 annual-age comparison and alternatives for fishing, compensation and movement.
 The \href{biological-intent.md}{biological intent} defines the population and
@@ -70,6 +72,36 @@ duration of each window. An annual apparent survival estimate alone supplies
 neither seasonal hazard.
 
 \section{Fishing and other deaths within a window}\label{sec:fishing}
+Allocate each gear's supplied would-be hours to open days of the projection
+calendar. The general Washington stream-season scenario opens the Saturday
+before Memorial Day and closes after October 31. Treat this regulation as
+fixed across projected years. Let $h_m,h_a$ denote open morning and afternoon
+angler-hours, $u$ the fraction of would-be afternoon hours following warm-water
+advice, $I_A$ its temperature trigger, and $v$ the fraction of those displaced
+hours redirected to morning at the same site.
+\begin{equation}
+ h^*_a=h_a(1-uI_A),\qquad h^*_m=h_m+v u I_A h_a,\qquad
+ h_{\rm forgone}=(1-v)u I_A h_a . \label{eq:season-effort}
+\end{equation}
+Zero open hours give zero fishing exposure. Use the destination's temperature
+for diverted effort. Let $d_0$ be the probability of death attributable to a
+release in a gear and size-sex class at reference temperature $T_0$. A
+scenario coefficient $\beta_T$ shifts log odds per degree Celsius of water
+temperature $T_w$ under the specified handling conditions.
+\begin{equation}
+ \operatorname{logit} d(T_w)=\operatorname{logit} d_0+\beta_T(T_w-T_0),
+ \qquad 0<d_0<1 . \label{eq:thermal-release}
+\end{equation}
+Keep structural zero and one fixed. Evaluate the thermal response before
+averaging exposure across dayparts. In each pre- or post-spawning fishing
+window (or each reach segment), assume constant competing hazards equal to
+the totals integrated over its scheduled days and hours. This approximation
+preserves the effort budget and the exposure-weighted mortality probability.
+It does not resolve the order of hot and cool days or a fish's recovery
+between captures. The same release law applies in all seasons.
+Attributing deaths to release requires controls under the same thermal
+exposure. The prototype assigns attributable deaths to the fishing interval.
+Delays spanning the spawning boundary require additional tracking.
 For each stratum supply $E_g\ge0$ angler-hours over the window, $L_g^f>0$
 fished kilometres when active, overlap $a_{ixg}\in[0,1]$ (fraction of fish time
 available), and relative capture vulnerability $v_{ixg}\in[0,1]$.
@@ -208,6 +240,22 @@ In a given realization $R\le B_e$ and $\mu_R(0)=0$. The product $\kappa L_p$
 bounds the \emph{mean} for that habitat. The egg and survival draws permit
 demographic failures at small counts. Annual changes in egg production or
 early survival can also occur together through (\ref{eq:environment}).
+For a disturbance scenario let $H_r$ be angler-hours overlapping the brood's
+spawning dates and habitat in reach $r$, $a_D$ the input exposure rate per
+spawning-area angler-hour and $\delta$ the fractional seasonal deposition loss
+for an exposed female. Count distinct exposed spawning females $X_{ir}$ by
+size (and age when used) and reach.
+\begin{equation}
+ p_r=1-\exp(-a_D H_r),\qquad X_{ir}\mid S_{ir}\sim\Bin(S_{ir},p_r),\qquad
+ \E[B_e\mid S,X]=\sum_{ir} f_i(S_{ir}-\delta X_{ir}).
+ \label{eq:realized-fecundity}
+\end{equation}
+Use this mean once in the Poisson egg law, with the shared fecundity multiplier.
+The deposition ratio transfers to fertilized eggs conditional on equal
+fertilization. Full seasonal compensation means $\delta=0$. A fish leaving a
+redd can return and finish laying eggs. Neither flight time nor mortality of
+embryos stepped on after deposition estimates $\delta$. Exposure can occur
+without capture.
 Allocate the $R$ locally produced recruits to sex and autumn entry band using
 the supplied joint probabilities $\pi_{kx}\ge0$, $\sum_{kx}\pi_{kx}=1$.
 \begin{equation}
@@ -389,6 +437,23 @@ the fishing law to the live occupants of each reach in the next subinterval.
 This variant requires seasonal exchange, residence and survey information.
 
 \section{Field observations, endpoints and probability}\label{sec:outputs}
+Let $N_t$ sum all resident size-sex classes in the population after recruitment
+in year $t$, and $C_t$ sum the classes at or above the selected fork-length
+boundary. Let $K_t>0$ be the specified capacity density or the mean unfished
+catchable density from the same finite year and starting distribution. For
+total landing events $A_t$ (including repeated landings) and realized fishing
+effort $H_t$ in angler-hours, report
+\begin{equation}
+ P_T=\Prob(\min_{1\le t\le T} N_t=0\mid N_0>0),\qquad
+ F_t=100\,\frac{\E[C_t]}{L_p K_t},\qquad
+ U_t=\frac{\E[A_t]}{\E[H_t]}. \label{eq:resident-outcomes}
+\end{equation}
+In a closed resident population $P_T$ is extinction risk, and in an open
+population it is the probability of first local absence. Probability of an
+empty population in the final year and subsequent recolonization are separate
+outputs. The unfished denominator retains trajectories that go extinct and
+can give $F_t>100$. An unknown or zero denominator gives an unavailable
+ratio. Use a paired difference in percentage points for probabilities.
 For a single dated survey at the autumn census, let $h_{ix}$ be the probability
 that a resident fish occupies the sampled footprint, $p_{ix}$ its detection
 probability there, and $M_{ix,l}$ the probability a detected fish is recorded
