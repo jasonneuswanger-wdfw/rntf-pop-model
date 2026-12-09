@@ -51,3 +51,10 @@ The signed-in session downloaded Daniel Schill's 2009 University of Idaho disser
 The full spinner paper supports **3.4% of 696 landed rainbow trout** assessed through 48 hours. Across studied species, most deaths occurred by the end of fishing or within the first day. Most rainbow trout in the sample were juvenile fish of an anadromous life history. Electrofished control groups were used before the fishing trials to test holding conditions. The study is useful for distinguishing strikes, hookups and landings, and for short-window release scenarios. OBS-020 extends OBS-014. [Table 1 and methods](https://doi.org/10.1577/M02-171.1)
 
 The journal access check for the Schill bait-mortality study and the Zydlewski lower Columbia study remains unresolved. [Discovery records](../evidence/discovery.md#disc-030)
+
+
+## 2026-12-08 | Zotero PDF acquisition
+
+Seven additional Full Text PDF attachments were acquired and verified against their source bytes in the Population Model collection family. The library now has stored PDFs for 15 of its 19 model references. The new files include the complete Johnson & Bjornn report, the Schill bait and Yellowstone papers, the spinner experiment, the Thurow & Bjornn bulletin, and the Peterson projection and erratum. The [acquisition log](../evidence/discovery.md#disc-032) gives attachment keys, source checksums for cleaned PDFs, and four remaining gaps.
+
+The Badger Creek controls and mortality denominators can now be checked against the full 1996 paper. The Johnson & Bjornn file now supports matching the original creel window and reach with its separate fish surveys. The coastal British Columbia survival paper and the Colorado removal field study still need their journal PDFs. The Schill dissertation and Detar article can be read from the located copies, whose reuse terms limit group attachment. [Remaining gaps](../evidence/discovery.md#disc-034)

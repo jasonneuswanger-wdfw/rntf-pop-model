@@ -259,3 +259,43 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 - Screened — Matched the article in discovery and checked the publisher link through the UGA access action. The Wiley browser check prevented full-text retrieval. The agency abstract was accessible.
 - Outcome — [Zydlewski et al. (2009), DOI 10.1111/j.1095-8649.2009.02280.x](https://doi.org/10.1111/j.1095-8649.2009.02280.x) remains at the citation and abstract stage.
 - Next — Try the publisher from the authenticated library link once the browser check can be completed, or pursue an institutional copy. Keep the intended placements recorded in DISC-027.
+
+
+### DISC-032
+
+- Date, question, route — 2026-12-08, Q-01/Q-08/Q-09/Q-10. Audited the Population Model collection and all seven subcollections in WDFW Resident Trout (6693726), counting unique parent records and registered PDF contents. Eleven of 19 records lacked a stored PDF.
+- Search — Rechecked the prior local public downloads of Schill et al. (1986) and Thurow & Bjornn (1978) from DISC-011 and DISC-012. For Johnson & Bjornn (1978), used `"Evaluation of angling regulations in management of cutthroat trout" Johnson Bjornn 1978 download PDF IDFG 234540` and `"Evaluation of angling regulations in management of cutthroat trout" "September 1978" Johnson idfg alternate open filename 41 15`. Retried the exact Idaho Documents PDF in Edge after direct requests returned HTTP 403.
+- Screened — Matched first and last article pages for Schill et al., the University of Idaho bulletin cover and references for Thurow & Bjornn, and the September 1978 cover and printed p. 153 for Johnson & Bjornn. The Idaho agency file includes front matter and archive pages outside its printed report pagination.
+- Outcome — Registered Full Text PDF children `ESVH8D98` under `MPRNDTPV`, `RD6VEIR4` under `GTR42T38`, and `P385JB7Q` under `KR9VXX8K`. Stored bytes matched the source files. [Yellowstone paper](https://www.zotero.org/groups/6693726/items/MPRNDTPV) · [University of Idaho bulletin](https://objects.lib.uidaho.edu/fwres/fwres160.pdf) · [Idaho Documents report](https://idahodocs.contentdm.oclc.org/digital/api/collection/p16293coll7/id/234540/download)
+- Next — Use the complete Idaho report to reconcile the creel windows and fished extent with independent snorkel counts.
+
+### DISC-033
+
+- Date, question, route — 2026-12-08, Q-04/Q-05/Q-08/Q-09. Followed publisher PDFs through the authorized Edge session. Retried PDFs whose browser viewer opened without starting a download.
+- Search — `"10.1577/M07-174.1" filetype:pdf Peterson Fausch When eradication not option Colorado author USDA`, `"10.1002/nafm.10680" pdf Peterson erratum publisher`, `"Hooking mortality of bait-caught rainbow trout" Schill full text pdf researchgate unpaywall 348` and `"Effect of Hook Type on Mortality" "Dubielzig" "M02-171.1" pdf spinner`. Followed Oxford Academic PDF links and reacquired the two papers from the initial gear queue plus the 2008 projection and its correction.
+- Screened — Verified bylines or correction identity, article pagination and the correct year. Removed only the personal download stamps from working copies and verified article text and rendered content outside the stamp margins. Kept the downloaded originals local.
+- Outcome — All four files below were registered as Full Text PDF, and stored bytes matched the shared-copy checksums. The 2008 projection and the erratum remain on their own linked items.
+
+| Work | Parent and PDF keys | Source SHA-256 | Shared copy SHA-256 |
+| --- | --- | --- | --- |
+| [Peterson et al. (2008)](https://doi.org/10.1577/M07-174.1) | HRS9Z4T3 / WD7WJ8FC | 68f83874a0c2d8f6f44fa04b25a3c1d949e425525fb07882593275481692ba57 | b30a6ea3f2a6c5a614933412bc10b115fa0149b56efee2338ef384f864382f9f |
+| [DuBois & Dubielzig (2004)](https://doi.org/10.1577/M02-171.1) | NSCJB544 / D6CJ22TP | 4b14f7431dd4b1e757029526cc39e8da2783f3d2007dd78be692bcce1e59d669 | aee9912959bda1d0f29e31e25c51b4590d4b9c81f7092b6651ba0630b7218e73 |
+| [2021 erratum](https://doi.org/10.1002/nafm.10680) | UUHJ9WUC / EWP22TTK | c8733cc4247e68c0f1a21387d1ca04732fc816fbdf299103683413b3c3a31c74 | 47d57c0f7da0a139a367465d98e32fe2711de920f9271499fa53bc3b7e86cd1c |
+| [Schill (1996)](https://academic.oup.com/najfm/article-abstract/16/2/348/7882253) | BCF6725T / KEM9UAAM | bae75a5985e7f4567fce702cc8cc67bf883d9b5810d13f4b336e3e1fc1d1827c | e4ac3195ec2069d39668dc77a7880eae803763a5da19ac68ed81d7f761f9d848 |
+
+- Next — Extract the Badger Creek treatment denominators and follow-up behind OBS-013 from the complete article. Read the correction alongside the original when reconstructing OBS-017.
+
+### DISC-034
+
+- Date, question, route — 2026-12-08, Q-02/Q-04/Q-05/Q-07/Q-10. Rechecked the remaining Population Model PDF gaps with public DOI, author and repository searches, OpenAlex full-text links, and institution-mediated publisher pages.
+- Search — `"10.1890/02-5395" pdf Peterson Fausch White cutthroat author Colorado state`, `"Season-specific survival rates and densities" Sheldon Richardson 12616 pdf UBC manuscript`, `"10.1080/02755947.2013.848251" pdf Detar open author accepted manuscript` and `"Population studies of desert redband trout" "3358293" University of Idaho open repository Schill`. Retried the Wiley PDF controls through UGA access.
+- Outcome — After byte verification, 15 of the 19 group parent records had stored PDFs. The four remaining records were:
+
+| Parent item | Current full-text status |
+| --- | --- |
+| [Schill (2009) dissertation, 8FDM4CCK](https://www.proquest.com/docview/304894715) | Verified ProQuest PDF available locally. This reproduction carries terms restricting copying. No openly shareable edition was located. |
+| [Detar et al. (2014), 9SSITS77](https://easternbrooktrout.org/science-data/science-publications/evaluation-of-catch-and-release-regulations-on-brook-trout-in-pennsylvania-streams) | Two public copies located. The reviewed files are subscription downloads with redistribution restrictions. The publisher route did not yield another copy. |
+| [Sheldon & Richardson (2022), 6GGBRUZT](https://doi.org/10.1111/eff.12616) | Wiley returned a browser check through the available UGA route. The public thesis is a related work whose overlap requires checking. |
+| [Peterson et al. (2004), 3M9N2824](https://doi.org/10.1890/02-5395) | Wiley returned a browser check through the available UGA route. An author dissertation and shared data are leads, with the journal PDF still unresolved. |
+
+- Next — For the two publisher access gaps, try another authorized holdings route or interlibrary loan after user authorization. Look for shareable editions of the dissertation and Detar article. The [Zydlewski paper](#disc-031) and [Rankel thesis](#disc-025) remain separate retrieval leads outside this existing-record audit.
