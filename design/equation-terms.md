@@ -139,8 +139,8 @@ Each group follows one displayed equation of the [projection law](projection-spe
 
 - $\rho$ — **Annual access fidelity.** Probability a returning resident keeps its prior class before the remaining residents draw a class again.
 - $f$ — **Higher-use allocation probability.** Probability of higher-use water for a resident redistributing at the autumn boundary.
-- $P_{\mathrm{H}\mathrm{L}}$, $P_{\mathrm{HL}}$ — **Higher- to lower-use transition.** Probability a higher-use resident switches to lower-use water at the annual boundary.
-- $P_{\mathrm{L}\mathrm{H}}$, $P_{\mathrm{LH}}$ — **Lower- to higher-use transition.** Probability a lower-use resident switches to higher-use water at the annual boundary.
+- $P_{\mathrm{HL}}$ — **Higher- to lower-use transition.** Probability a higher-use resident switches to lower-use water at the annual boundary.
+- $P_{\mathrm{LH}}$ — **Lower- to higher-use transition.** Probability a lower-use resident switches to higher-use water at the annual boundary.
 
 ## Ricker recruitment {#terms-ricker}
 
