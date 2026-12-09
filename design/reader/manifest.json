@@ -1,8 +1,8 @@
 {
   "source_root": "../..",
   "project": "Washington resident native trout population model",
-  "revision": "2505aa8c026c4fa5840e1c2f578dd1b269c7500a",
-  "source_revision": "2505aa8c026c4fa5840e1c2f578dd1b269c7500a",
+  "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
+  "source_revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
   "repository_url": "https://github.com/jasonneuswanger-wdfw/rntf-pop-model",
   "verify_git_sources": true,
   "definitions": "design/reader/definitions.json",
@@ -737,7 +737,7 @@
       "title": "Age or length stages? Choices and field checks",
       "role": "guide",
       "source": "model-plan",
-      "revision": "2505aa8c026c4fa5840e1c2f578dd1b269c7500a",
+      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
       "sections": [
         "which-fish-to-follow",
         "focused-review-of-release-mortality",
@@ -762,7 +762,7 @@
       "title": "Benchmark on an agency laptop",
       "role": "guidance",
       "source": "implementation",
-      "revision": "2505aa8c026c4fa5840e1c2f578dd1b269c7500a",
+      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
       "sections": [
         "benchmark-on-an-agency-laptop"
       ],
@@ -782,7 +782,7 @@
       "title": "Next searches for model parameters",
       "role": "guide",
       "source": "model-plan",
-      "revision": "2505aa8c026c4fa5840e1c2f578dd1b269c7500a",
+      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
       "sections": [
         "next-searches-for-model-parameters"
       ],
@@ -802,7 +802,7 @@
       "title": "Field evidence for the model",
       "role": "guide",
       "source": "literature",
-      "revision": "2505aa8c026c4fa5840e1c2f578dd1b269c7500a",
+      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
       "sections": [
         "first-evidence-checkpoint",
         "washington-growth-and-a-matched-reach-creel-series",
