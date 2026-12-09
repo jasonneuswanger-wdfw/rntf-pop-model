@@ -1,8 +1,8 @@
 {
   "source_root": "../..",
   "project": "Washington resident native trout population model",
-  "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
-  "source_revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
+  "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
+  "source_revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
   "repository_url": "https://github.com/jasonneuswanger-wdfw/rntf-pop-model",
   "verify_git_sources": true,
   "definitions": "design/reader/definitions.json",
@@ -22,7 +22,8 @@
         "projection-law",
         "implementation",
         "design-review",
-        "parameter-evidence"
+        "parameter-evidence",
+        "deferred-expansions"
       ]
     },
     {
@@ -102,8 +103,8 @@
           "excerpt_sha256": "c80ef192ab4d850ad1dc7aac63ba4617fb2f98153be9ecf1d162cb5d5a3ed68b",
           "tex_sha256": "841ca98e8f2c4849be3cb5a9e0f351fdc2abaf5985e3125be3464c3506b40441",
           "source_lines": [
-            58,
-            63
+            60,
+            65
           ],
           "note": "Draw the paired environmental history."
         },
@@ -117,8 +118,8 @@
           "excerpt_sha256": "cd66f0da8ca47363da489ac0e1c449c08dc5bde7935122f9f6abf0ab417ab4e7",
           "tex_sha256": "a46d92a8b2d3304ef4761b6750db296a9cf0f16cf5c8afd063873ff4e1add2f9",
           "source_lines": [
-            82,
-            85
+            84,
+            87
           ],
           "note": "Shift or remove afternoon hours when the advice is triggered."
         },
@@ -132,8 +133,8 @@
           "excerpt_sha256": "33afd1f70a7546c6865154bd361d0edd1c87931c0495abc1fa4b20600128316f",
           "tex_sha256": "68b320171d4a5ff60674cc6a460b54aa1f0dcb4ce1e8b9619475aadbbf82a32a",
           "source_lines": [
-            91,
-            94
+            93,
+            96
           ],
           "note": "Evaluate release mortality for one temperature and preserve structural endpoints."
         },
@@ -147,8 +148,8 @@
           "excerpt_sha256": "0ab03c08767426c05715148d9588900927d3274f0dd519d18099c58555116073",
           "tex_sha256": "f8a9190bb6e6a6f0b87d92ab55a00ffe0031a56783d48b6d5876a9081b2090c3",
           "source_lines": [
-            113,
-            119
+            115,
+            121
           ],
           "note": "Integrate gear catchability and angler-hours per kilometre with available fish."
         },
@@ -162,8 +163,8 @@
           "excerpt_sha256": "a1eb92ec36e93c86ef63aebc22d47a410e12ba18c3476a4078f0e117fc093beb",
           "tex_sha256": "73d8ae1ced5e917c3cf0ee828b4138e3c4fbe779be8d012946662814dcd4d624",
           "source_lines": [
-            160,
-            165
+            162,
+            167
           ],
           "note": "Separate retained fish and deaths following a release."
         },
@@ -177,8 +178,8 @@
           "excerpt_sha256": "8076521e746f68a2614ce8967537491d5de4a247491bacaaf0031974465a22ea",
           "tex_sha256": "1429f82437acfb10152f11f707b86fb385070323e901c85236087b8a192a7e8e",
           "source_lines": [
-            175,
-            179
+            177,
+            181
           ],
           "note": "Draw survivors and exclusive causes of death."
         },
@@ -192,8 +193,8 @@
           "excerpt_sha256": "f2a8cc501a946903e7fe87ff4bb555bb0bf6f25771f59a10e4fba75073c83c64",
           "tex_sha256": "74f0a38ccebae9d8e885f3f0a751d2d8b9bf12eb193737b67946567310a76a5c",
           "source_lines": [
-            182,
-            185
+            184,
+            187
           ],
           "note": "Integrate expected landings over live fish time."
         },
@@ -207,8 +208,8 @@
           "excerpt_sha256": "0e993f2799ebf78eab21a04c3642b7659294ce0af7f35e8ae30d7d3d59abfcd8",
           "tex_sha256": "aa0a10934f972c8d46b5d43b878517a746bcb6999430d438513bf027c919dbdb",
           "source_lines": [
-            197,
-            202
+            199,
+            204
           ],
           "note": "Simulate repeated harmless landings and count the final lethal event."
         },
@@ -222,8 +223,8 @@
           "excerpt_sha256": "d22b94fbdc6239322c593f440d5ecca9bf920a238bfaf586fb74d010ee7f92f5",
           "tex_sha256": "50e815b00187e09a957df10613a4ad2a1ecd84fc903b8ac435bc070eec29c104",
           "source_lines": [
-            213,
-            218
+            215,
+            220
           ],
           "note": "Compute the number of distinct fish expected to be landed in one window."
         },
@@ -237,8 +238,8 @@
           "excerpt_sha256": "bcc05eb08e9bd24f1680bcc7839925856546149aceff7e2619416d61f5468022",
           "tex_sha256": "7a0c06268ea7d745c396f0a8e6d30124a68b41098d51912a1d5619038d08e78b",
           "source_lines": [
-            231,
-            235
+            233,
+            237
           ],
           "note": "Draw participants among survivors and require a male in the spawning population."
         },
@@ -252,8 +253,8 @@
           "excerpt_sha256": "c2a0fb659a1fc18cdc654513f7d4768a52e71b7218bb42405c1d1295d6bcad44",
           "tex_sha256": "5af5395950587ebac817c28ea988c2327d6c9635382b22800c894a707c3002ee",
           "source_lines": [
-            241,
-            246
+            243,
+            248
           ],
           "note": "Compare the simulated spawner mean with the two-fish analytic probability."
         },
@@ -267,8 +268,8 @@
           "excerpt_sha256": "67c4e0fcb66f58b21d1fb30f54291fa928da3ee60a22b4fc2e4184908f15f0e3",
           "tex_sha256": "0f3c174842c2cacc25c0ab6cb1b9a9175036c0b61d0fd3bc586627e10d3d848f",
           "source_lines": [
-            261,
-            266
+            263,
+            268
           ],
           "note": "Draw living recruits from the realized egg count and its density-dependent survival."
         },
@@ -282,8 +283,8 @@
           "excerpt_sha256": "0639bf90e9ac0bc4e707d2074e3fb012e92a7fb56e793a8477a565d39d55b7a9",
           "tex_sha256": "2592d2af64a96b8c3f26171691499d363f00346c25ed74fdbd5ab09a38400895",
           "source_lines": [
-            127,
-            130
+            129,
+            132
           ],
           "note": "Redistribute fishing pressure between high-use and lower-use footprint classes."
         },
@@ -297,8 +298,8 @@
           "excerpt_sha256": "daec04711049d64536a2d64e713916c8b2753cbf76682b8c155a5da8a025dae9",
           "tex_sha256": "9a637c470d57675a01eea9e5f6f6ef7a9dbf7c07d4ed1cb6853e0f966e00e49b",
           "source_lines": [
-            143,
-            146
+            145,
+            148
           ],
           "note": "Carry access-use class membership across the annual transition."
         },
@@ -312,8 +313,8 @@
           "excerpt_sha256": "c685934fbaa4af3c27f826ae3ab8f21139ae18d704b9a8b0f0cb046b35c99837",
           "tex_sha256": "58a1f8bfb147a9181b4468a8e88e1e0ad1979498e9595e809ddce7e382813203",
           "source_lines": [
-            273,
-            276
+            275,
+            278
           ],
           "note": "Calculate Ricker egg survival at the realized brood density."
         },
@@ -327,8 +328,8 @@
           "excerpt_sha256": "88638a7f16e6c638e61f9eeca5bcc180564f06933d4888e8a3174d14fbe18176",
           "tex_sha256": "e09557e8782b7f92baa40ec55c4042056726e68cd5d79d446670c57dc02fc2cd",
           "source_lines": [
-            290,
-            294
+            292,
+            296
           ],
           "note": "Draw exposed females, sum their seasonal contributions, and draw fertilized eggs."
         },
@@ -342,8 +343,8 @@
           "excerpt_sha256": "c55fd11a96e5c7e08643c466bd69d8e50ae8f3f248b03c2bc4789b60d82e2a6e",
           "tex_sha256": "c617ae13efa746246c9a48ea1310615377766003e971d3ddf9960d70cd177932",
           "source_lines": [
-            307,
-            310
+            309,
+            312
           ],
           "note": "Allocate recruits to their entry classes and reaches."
         },
@@ -357,8 +358,8 @@
           "excerpt_sha256": "d794d50f8de929072de6bfaf9331fc90a6f7059d63248b7dea619aa2dcdeaba6",
           "tex_sha256": "e35047c2c35bbc129df3109d4b9503268b816f75b4acaa9e08000f0ee9f1a3e8",
           "source_lines": [
-            324,
-            328
+            327,
+            331
           ],
           "note": "Draw departure and growth among surviving fish."
         },
@@ -372,8 +373,8 @@
           "excerpt_sha256": "77d9f574b8166a87086cac9a361e514342f8db93931515db1b19a8e9a250631f",
           "tex_sha256": "432783ef0370a437a051f19b041d2edb8f44a2a1e5bdf5ed4a45af71d181d831",
           "source_lines": [
-            343,
-            348
+            350,
+            355
           ],
           "note": "Apply environmental losses and permitted immigration, then carry the state into the next year."
         },
@@ -387,8 +388,8 @@
           "excerpt_sha256": "0c9c016c835d5a0b4fc434a21690737a3c7ed3d8f70a0503a3c5abb6abf0eaf5",
           "tex_sha256": "a984adcd1e15b7de30f9b8ee54aaf7c7c6aeb0e5ef02824b7264614a2f9725f7",
           "source_lines": [
-            358,
-            364
+            365,
+            371
           ],
           "note": "Compare a simulation with the independently enumerated one-step expectation."
         },
@@ -402,8 +403,8 @@
           "excerpt_sha256": "484a7b957dc6d88c3dfd73016e65d196bb59676814a0a7a3ee35e8adad67060e",
           "tex_sha256": "af176ab205df669b5c0a42864d36169e21666bb46b1c3d00ea193f62293a23a1",
           "source_lines": [
-            379,
-            383
+            386,
+            390
           ],
           "note": "Advance surviving residents in age and retain the terminal plus group."
         },
@@ -417,8 +418,8 @@
           "excerpt_sha256": "e24d50e46c41111b32eece3ade5748049e97817cbd7dceafa1b48e72c0734c20",
           "tex_sha256": "77924d024488513ec65ec0f8cb2b0befe32814f759e1f2a1698132d326c7ed9f",
           "source_lines": [
-            405,
-            409
+            412,
+            416
           ],
           "note": "Use the susceptible population density to limit catchability."
         },
@@ -432,8 +433,8 @@
           "excerpt_sha256": "44dec94b54cf2b242364624ad747fcf635067051217d0b500f53067e57a0cebe",
           "tex_sha256": "d90e55f92d9f9ea35ada4d4c7ca71f37b159f3161d5ffba2ac7d31cbdd984c8f",
           "source_lines": [
-            420,
-            425
+            427,
+            432
           ],
           "note": "Adjust and renormalize growth among supported length classes."
         },
@@ -447,8 +448,8 @@
           "excerpt_sha256": "9ff18d839cf41f6b012dd4a7008e417facacc626cd1e953d84ae38174819b290",
           "tex_sha256": "440d6b1da3c61a2d6f2259673a90216ad4310100bd4ab5fe924a814fbc757f41",
           "source_lines": [
-            441,
-            446
+            448,
+            453
           ],
           "note": "Apply juvenile density feedback to the pre-spawning background hazard."
         },
@@ -462,8 +463,8 @@
           "excerpt_sha256": "cddb40c307894346239328c6191547cdd1a99ea48d57a46e3e1f9b754b6c33f8",
           "tex_sha256": "c1416de9a8b41cc0d68b22d12d3ed23fabfdcc0b2356094cc204d373cd5fd1f3",
           "source_lines": [
-            471,
-            476
+            478,
+            483
           ],
           "note": "Move residents between reaches and apply exchange between fishing periods."
         },
@@ -477,8 +478,8 @@
           "excerpt_sha256": "b7e73a482270ac74b113b666e21d0242d5bfd77c961aede96ffe228968ae01d1",
           "tex_sha256": "a1bf5d1c55d1c98697ea6a52f85a354ca357887879cb40d6fda0126f34f51307",
           "source_lines": [
-            492,
-            496
+            499,
+            503
           ],
           "note": "Calculate catchable density, relative abundance and pooled catch rates."
         },
@@ -492,8 +493,8 @@
           "excerpt_sha256": "ea2edb81db6b59f1be5a68bc1e9142f504d5082da1b2c05ea3c9ddbcc4da7c8d",
           "tex_sha256": "b713e47673f6e276a2208db5d0d45b0bc67aaf8c166f40f1885bc357f0026d55",
           "source_lines": [
-            508,
-            513
+            515,
+            520
           ],
           "note": "Apply sampling coverage, detection and observed categories on a visited date."
         },
@@ -507,8 +508,8 @@
           "excerpt_sha256": "8b5461df42c3a063b77d1f761e679a631d48ce83e42682c741d7fce6ba6e5f88",
           "tex_sha256": "ce80e4257c7c932c7b8b262e27e52ce7a90d35300ebd5b1973f2b0fc6f78e679",
           "source_lines": [
-            526,
-            533
+            533,
+            540
           ],
           "note": "Form paired, signed differences for the same population and input history."
         }
@@ -524,8 +525,8 @@
           "excerpt_sha256": "3c8295dc674ca84ab46bc6e7104856e79804da49117da832918c42a3c2c917bd",
           "tex_sha256": "a1bf5d1c55d1c98697ea6a52f85a354ca357887879cb40d6fda0126f34f51307",
           "source_lines": [
-            492,
-            496
+            499,
+            503
           ],
           "note": "First local loss"
         },
@@ -539,8 +540,8 @@
           "excerpt_sha256": "f27b7ba385ea91e58127efa154de0500b3f3eb8518367adb80d1973afae6aafd",
           "tex_sha256": "0f3c174842c2cacc25c0ab6cb1b9a9175036c0b61d0fd3bc586627e10d3d848f",
           "source_lines": [
-            261,
-            266
+            263,
+            268
           ],
           "note": "Egg-to-autumn survival"
         },
@@ -554,8 +555,8 @@
           "excerpt_sha256": "5174b6d0d6d62dc00e7ebc7496fbc0908da3091e398818f407231d1318ca7a0b",
           "tex_sha256": "af176ab205df669b5c0a42864d36169e21666bb46b1c3d00ea193f62293a23a1",
           "source_lines": [
-            379,
-            383
+            386,
+            390
           ],
           "note": "Conditional length at age"
         },
@@ -569,8 +570,8 @@
           "excerpt_sha256": "c0358155a37947eb9a45d2c8475440f961c4c18e205a7e48e506e83e4fad86e6",
           "tex_sha256": "e09557e8782b7f92baa40ec55c4042056726e68cd5d79d446670c57dc02fc2cd",
           "source_lines": [
-            290,
-            294
+            292,
+            296
           ],
           "note": "Fishing hours during spawning"
         }
@@ -592,7 +593,8 @@
         "biological-intent",
         "projection-law",
         "implementation",
-        "parameter-evidence"
+        "parameter-evidence",
+        "deferred-expansions"
       ]
     },
     {
@@ -610,7 +612,8 @@
       "links": [
         "biological-intent",
         "projection-law",
-        "benchmark"
+        "benchmark",
+        "deferred-expansions"
       ]
     },
     {
@@ -727,7 +730,20 @@
         "biological-intent",
         "projection-law",
         "implementation",
-        "parameter-evidence"
+        "parameter-evidence",
+        "deferred-expansions"
+      ]
+    },
+    {
+      "id": "deferred-expansions",
+      "title": "Deferred model expansions",
+      "role": "guide",
+      "path": "design/deferred-expansions.md",
+      "links": [
+        "biological-intent",
+        "projection-law",
+        "parameter-evidence",
+        "benchmark"
       ]
     }
   ],
@@ -737,7 +753,7 @@
       "title": "Age or length stages? Choices and field checks",
       "role": "guide",
       "source": "model-plan",
-      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
+      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
       "sections": [
         "which-fish-to-follow",
         "focused-review-of-release-mortality",
@@ -762,7 +778,7 @@
       "title": "Benchmark on an agency laptop",
       "role": "guidance",
       "source": "implementation",
-      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
+      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
       "sections": [
         "benchmark-on-an-agency-laptop"
       ],
@@ -782,7 +798,7 @@
       "title": "Next searches for model parameters",
       "role": "guide",
       "source": "model-plan",
-      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
+      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
       "sections": [
         "next-searches-for-model-parameters"
       ],
@@ -802,7 +818,7 @@
       "title": "Field evidence for the model",
       "role": "guide",
       "source": "literature",
-      "revision": "8c3e63609c9e65a8261ccfc86e6449d5ec229cd2",
+      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
       "sections": [
         "first-evidence-checkpoint",
         "washington-growth-and-a-matched-reach-creel-series",
@@ -850,7 +866,8 @@
         "documents": [
           "design-review",
           "benchmark",
-          "project-brief"
+          "project-brief",
+          "deferred-expansions"
         ]
       },
       {
@@ -905,7 +922,8 @@
       "evidence-methods": "Evidence guide",
       "discovery": "Discovery log",
       "resident-fishery-stage-plan": "Fishing seasons and spawning",
-      "equation-terms": "Terms by equation"
+      "equation-terms": "Terms by equation",
+      "deferred-expansions": "Deferred expansions"
     },
     "role_help": {
       "guidance": "How the shared engine projects the population and how its results compare with independent calculations."
