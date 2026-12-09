@@ -127,6 +127,30 @@ Each group follows one displayed equation of the [projection law](projection-spe
 - $\mu_{R}$ — **Mean recruitment at an egg count.** Expected local recruits at the given number of fertilized eggs and the specified early survival and density feedback.
 - $\mathbb{E}$ — **Expected value.** Average the specified outcome over the random draws named in the conditioning expression.
 
+## Access pressure {#terms-access-pressure}
+
+- $f$ — **Higher-use fraction of fished length.** Share of each gear footprint assigned to higher-use water, also the entry probability for each initial fish, new recruit or immigrant.
+- $c$ — **Fishing concentration.** Fraction of hours that shifts from lower-use to higher-use water relative to uniform fishing over the footprint.
+- $w$ — **Higher-use share of angler-hours.** Fraction of realized hours of this gear and fishing window allocated to higher-use water.
+- $m_{\mathrm{H}}$ — **Higher-use intensity multiplier.** Landing or disturbance intensity per fish in higher-use water divided by its value under uniform fishing.
+- $m_{\mathrm{L}}$ — **Lower-use intensity multiplier.** Landing or disturbance intensity per fish in lower-use water divided by its value under uniform fishing.
+
+## Access-class fidelity {#terms-access-fidelity}
+
+- $\rho$ — **Annual access fidelity.** Probability a returning resident keeps its prior class before the remaining residents draw a class again.
+- $f$ — **Higher-use allocation probability.** Probability of higher-use water for a resident redistributing at the autumn boundary.
+- $P_{\mathrm{H}\mathrm{L}}$, $P_{\mathrm{HL}}$ — **Higher- to lower-use transition.** Probability a higher-use resident switches to lower-use water at the annual boundary.
+- $P_{\mathrm{L}\mathrm{H}}$, $P_{\mathrm{LH}}$ — **Lower- to higher-use transition.** Probability a lower-use resident switches to higher-use water at the annual boundary.
+
+## Ricker recruitment {#terms-ricker}
+
+- $p_{R}$ — **Ricker egg-to-entry probability.** Probability that one fertilized egg produces a resident recruit by its first autumn at the given egg density.
+- $\alpha$ — **Low-density egg survival.** Egg-to-autumn survival probability in the limit as egg density approaches zero.
+- $b$ — **Realized fertilized eggs.** Number of fertilized eggs in one brood across the whole resident habitat.
+- $\kappa$ — **Peak recruitment density.** Maximum conditional mean autumn recruits per cohort per kilometre of resident habitat under the Ricker curve.
+- $L_{p}$ — **Population habitat length.** Kilometres of habitat accessible to the resident population.
+- $\mathrm{e}$ — **Euler's number.** Base of the natural logarithm, approximately 2.71828.
+
 ## Seasonal fecundity {#terms-realized-fecundity}
 
 - $p_{r}$ — **Probability of disturbance.** Chance a breeding female in this reach experiences at least one angler disturbance over the season.

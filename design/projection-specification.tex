@@ -117,8 +117,36 @@ while alive is
  0,&E_g=0 .
  \end{cases}                                                     \label{eq:encounter}
 \end{equation}
-The overlap approximation assumes mixing during fishing. Persistent individual
-refuges may require separate locations. Fix intensities within a window. A
+The overlap fraction describes time available to this gear. Uniform pressure
+within its fished footprint gives each available fish the intensity above.
+The statistical access alternative divides each footprint into two unnamed
+classes. The higher-use class occupies a fraction strictly between zero and
+one of each fished length. Redirect a scenario fraction from zero to one of
+the hours originally falling on lower-use water. The resulting high-use
+share of hours and the two multipliers on landing intensity are
+\begin{equation}
+ w=f+(1-f)c,\qquad m_{\mathrm H}=w/f,\qquad m_{\mathrm L}=1-c .
+ \label{eq:access-pressure}
+\end{equation}
+The footprint-weighted mean multiplier is one. Multiply each gear's landing
+intensity by the resident's class multiplier before combining hazards or
+drawing fates. The catch-limited alternative uses vulnerable density over
+the full gear footprint in its denominator. Background deaths use their
+ordinary hazards in both classes. The time overlap, schedule and total
+angler-hours are supplied separately. The higher-use areas coincide across
+gears within a habitat unit. Initial fish, recruits and external arrivals
+independently enter the higher-use class with probability equal to its
+length fraction. Keep the class through both fishing windows and spawning.
+At the autumn transition a returning survivor keeps its class with the
+specified fidelity. Otherwise draw a new class with those entry probabilities.
+The two switching probabilities are
+\begin{equation}
+ P_{\mathrm{HL}}=(1-\rho)(1-f),\qquad P_{\mathrm{LH}}=(1-\rho)f .
+ \label{eq:access-fidelity}
+\end{equation}
+Movement between named reaches carries the fish's relative access class.
+All access classes share mating, juvenile crowding and recruitment across
+the resident population. Fix intensities within a window. A
 Poisson encounter process while alive allows repeated nonlethal releases.
 Let $\ell_{ig}\in\{0,1\}$ denote legal retention for that fish and stratum.
 Require a common legal status within each band, including the rule at an
@@ -225,8 +253,8 @@ conditional on their number and the environment.
 
 Let $f_i\ge0$ be mean fertilized eggs per spawning female, $B_e$ the resulting
 integer egg count, $\alpha\in[0,1]$ the low-density egg-to-autumn survival,
-and $\kappa>0$ the saturating mean number of recruits per habitat kilometre
-for a cohort. An ovarian egg count measures fecundity before deposition and
+and $\kappa>0$ the maximum conditional mean recruits per habitat kilometre
+for a cohort (an asymptote under Beverton--Holt). An ovarian egg count measures fecundity before deposition and
 fertilization. Using it for $f_i$ requires evidence about these losses or an
 explicit assumption. A Beverton--Holt form for conditional mean recruitment follows
 from these draws.
@@ -240,6 +268,20 @@ In a given realization $R\le B_e$ and $\mu_R(0)=0$. The product $\kappa L_p$
 bounds the \emph{mean} for that habitat. The egg and survival draws permit
 demographic failures at small counts. Annual changes in egg production or
 early survival can also occur together through (\ref{eq:environment}).
+A Ricker comparator replaces the Beverton--Holt survival probability in the
+same binomial recruitment draw.
+\begin{equation}
+ p_R(b)=\alpha\exp\!\left[-\frac{\alpha b}{\mathrm{e}\,\kappa L_p}\right].
+ \label{eq:ricker}
+\end{equation}
+Both curves have the same initial slope in expected recruits per egg. At
+positive low-density survival the Ricker mean peaks at Euler's number times
+the cohort limit divided by low-density survival, then decreases. The
+Beverton--Holt mean approaches the same limit monotonically. At zero
+low-density survival both produce zero recruits. Apply either shape only
+when density feedback acts between eggs and autumn. The juvenile growth
+and survival alternatives fix early survival at the Beverton--Holt reference
+egg count for that environment and population.
 For a disturbance scenario let $H_r$ be angler-hours overlapping the brood's
 spawning dates and habitat in reach $r$, $a_D$ the input exposure rate per
 spawning-area angler-hour and $\delta$ the fractional seasonal deposition loss
@@ -255,7 +297,11 @@ The deposition ratio transfers to fertilized eggs conditional on equal
 fertilization. Full seasonal compensation means $\delta=0$. A fish leaving a
 redd can return and finish laying eggs. Neither flight time nor mortality of
 embryos stepped on after deposition estimates $\delta$. Exposure can occur
-without capture.
+without capture. In the access comparison, multiply spawning-overlap hours
+by each surviving female's relative intensity from (\ref{eq:access-pressure})
+when calculating her disturbance probability. This assumes fishing on
+spawning habitat follows the same concentration pattern as fishing in the
+footprint. The recorded total spawning hours are conserved.
 Allocate the $R$ locally produced recruits to sex and autumn entry band using
 the supplied joint probabilities $\pi_{kx}\ge0$, $\sum_{kx}\pi_{kx}=1$.
 \begin{equation}
