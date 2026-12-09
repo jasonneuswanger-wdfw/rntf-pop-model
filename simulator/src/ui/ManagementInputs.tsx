@@ -175,6 +175,43 @@ const kinds = [
   ['standard-wa-season', 'Catch and release · standard WA season'],
   ['year-round', 'Catch and release · year-round'],
 ] as const;
+function WindowPolicyControls({scenario: s, onChange}: Props) {
+  function edit(arm: number, change: (policy: Policy) => void) {
+    const next = structuredClone(s);
+    change(next.policies[arm]);
+    onChange(next);
+  }
+  return <>{s.policies.map((p, arm) => {
+    const closed = policyOpening(undefined, p) === 'closed';
+    return <fieldset key={arm} className="parameter-card">
+      <legend>{p.name} · {arm ? 'alternative' : 'reference'}</legend>
+      <label><input type="checkbox" checked={closed} onChange={e => edit(arm, rule => {
+        if (e.target.checked) rule.opening = 'closed';
+        else {
+          delete rule.opening;
+          if (rule.kind === 'closed') { delete rule.kind; rule.name = 'Supplied fishing windows'; }
+        }
+      })} /> Closed to fishing</label>
+      <label><input type="checkbox" checked={p.releaseOnly ?? false}
+        onChange={e => edit(arm, rule => { rule.releaseOnly = e.target.checked; })} /> Release every landed fish</label>
+      <label><input type="checkbox" checked={selectiveGearOnly(p)}
+        onChange={e => edit(arm, rule => { rule.selectiveOnly = e.target.checked; })} /> Washington selective gear only</label>
+      {selectiveGearOnly(p) && !closed && p.windows.map((gears, w) => gears.map((g, i) =>
+        <label key={w + '-' + i}>{g.name} · {w ? 'after' : 'before'} spawning
+          <select aria-label={g.name + ' eligibility in window ' + (w + 1)}
+            value={g.selectiveCompliant === undefined ? '' : String(g.selectiveCompliant)}
+            onChange={e => edit(arm, rule => {
+              const gear = rule.windows[w][i];
+              if (e.target.value === '') delete gear.selectiveCompliant;
+              else gear.selectiveCompliant = e.target.value === 'true';
+            })}>
+            <option value="">Choose gear eligibility</option><option value="true">Meets selective gear rules</option>
+            <option value="false">Excluded under selective gear rules</option>
+          </select>
+        </label>))}
+    </fieldset>;
+  })}<p>These rules apply to both supplied fishing windows in each projection year.</p></>;
+}
 export function PolicyQuickControls({ scenario: s, onChange }: Props) {
   const edit = (fn: (n: Scenario) => void) => {
     const n = structuredClone(s);
@@ -214,7 +251,7 @@ export function PolicyQuickControls({ scenario: s, onChange }: Props) {
           </label>
         ))
       ) : (
-        <p>This saved scenario supplies effort directly by fishing window.</p>
+        <WindowPolicyControls scenario={s} onChange={onChange} />
       )}
       <Slider
         label="Projection horizon"
@@ -400,20 +437,7 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
       <section className="management-inputs" aria-label="Legacy fishing policy controls">
         <div className="policy-pickers">
           <h3>Fishing policies</h3>
-          {s.policies.map((q, i) => (
-            <fieldset key={i} className="parameter-card">
-              <legend>{i ? 'Alternative policy' : 'Reference policy'}</legend>
-              <label>
-                <input type="checkbox" checked={policyOpening(undefined, q) === 'closed'} onChange={() => edit((n) => { const next = n.policies[i]; const wasClosed = policyOpening(undefined, next) === 'closed'; next.opening = wasClosed ? undefined : 'closed'; if (wasClosed && next.kind === 'closed') { delete next.kind; next.name = 'Supplied fishing windows'; } })} />
-                Closed to fishing
-              </label>
-              <label>
-                <input type="checkbox" checked={q.releaseOnly ?? false} onChange={(e) => edit((n) => { n.policies[i].releaseOnly = e.currentTarget.checked; })} />
-                Release every landed fish
-              </label>
-              <p>These rules apply to both supplied fishing windows in each projection year.</p>
-            </fieldset>
-          ))}
+          <WindowPolicyControls scenario={s} onChange={onChange} />
         </div>
       </section>
     );

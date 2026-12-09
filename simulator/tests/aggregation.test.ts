@@ -35,6 +35,19 @@ test('shared run is parseable and has complete ordered blocks', async () => {
   assert.equal(result.annual.length, 3);
 });
 
+test('archived selective-gear labels retain the historical fishing hours and can reopen', async () => {
+  const s = fixture();
+  const run = await runScenario(s);
+  const archived = JSON.parse(JSON.stringify(run));
+  archived.identity.preparation = 'rntf-scenario-v1/3';
+  archived.scenario.policies[0].kind = 'selective-gear';
+  delete archived.scenario.policies[0].selectiveOnly;
+  for (const g of archived.scenario.policies[0].windows.flat()) delete g.selectiveCompliant;
+  assert.deepEqual(parseRunResult(archived).annual, run.annual);
+  archived.identity.preparation = run.identity.preparation;
+  assert.throws(() => parseRunResult(archived), /classified/);
+});
+
 test('archived ulp-above-100 release rates repair from saved event counts', async () => {
   const s = preset('length-limit');
   s.run = { ...s.run, years: 1, outer: 3, inner: 1, drawLandings: true };

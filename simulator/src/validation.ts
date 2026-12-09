@@ -240,7 +240,7 @@ export function covarianceFactor(matrix: number[][]): number[][] {
   return factor;
 }
 
-export function prepareScenario(input: unknown, options?: { savedResult?: boolean }): Scenario {
+export function prepareScenario(input: unknown, options?: { savedResult?: boolean; legacyFishingRules?: boolean }): Scenario {
   const parsed = shape.safeParse(input);
   if (!parsed.success) {
     throw new Error(
@@ -287,8 +287,9 @@ export function prepareScenario(input: unknown, options?: { savedResult?: boolea
   s.policies.forEach((pol, i) => {
     const path = 'policies[' + i + ']';
     const gears = pol.windows.flat();
-    if (!p.season && options?.savedResult) return; // Older engines accepted and ignored these flags.
-    if (selectiveGearOnly(pol) && policyOpening(p.season, pol) !== 'closed'
+    if (options?.legacyFishingRules && !p.season) return; // These archives used the supplied windows directly.
+    const selective = options?.legacyFishingRules ? pol.selectiveOnly : selectiveGearOnly(pol);
+    if (selective && policyOpening(p.season, pol) !== 'closed'
         && gears.some(g => g.selectiveCompliant === undefined && (g.annualHours ?? [g.hours]).some(h => h > 0)))
       fail(path + '.windows', 'each gear classified for selective-gear compliance', 'an unclassified gear');
     if (p.season) return;

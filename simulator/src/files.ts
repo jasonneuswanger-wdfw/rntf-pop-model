@@ -204,7 +204,7 @@ export function parseRunResult(input: unknown): RunResult {
     })
     .passthrough()
     .parse(result.scenario);
-  const scenario = prepareScenario(envelope, { savedResult: true }),
+  const scenario = prepareScenario(envelope, { savedResult: true, legacyFishingRules: usedLegacyWindowRules(result.identity.preparation) }),
     { outer, inner, years } = scenario.run;
   const complete = result.completedBlocks;
   if (
@@ -331,9 +331,11 @@ export function parseSweep(input: unknown): SavedSweep {
     .parse(input);
   if (new Set(payload.points.map((p) => p.label)).size !== payload.points.length)
     throw new Error('Sweep file: design-point labels must be unique.');
+  const points = payload.points.map(p => ({ label: p.label, result: parseRunResult(p.result) }));
   return {
     ...payload,
-    scenario: prepareScenario(payload.scenario, { savedResult: true }),
-    points: payload.points.map((p) => ({ label: p.label, result: parseRunResult(p.result) })),
+    scenario: prepareScenario(payload.scenario, { savedResult: true,
+      legacyFishingRules: points.every(p => usedLegacyWindowRules(p.result.identity.preparation)) }),
+    points,
   };
 }

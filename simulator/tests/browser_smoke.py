@@ -169,7 +169,7 @@ def check_boundary(page, work, baseline):
     assert reopened["biology"]["emigration"] == profile["biology"]["emigration"]
     # An isolated preset retains zero rates until the user supplies them.
     switch(page, "Projection")
-    if not controls.locator(".exchange-assumptions").evaluate("(d) => d.open"):
+    if not controls.locator("details").filter(has=page.get_by_text("Adjust immigration and emigration", exact=True)).evaluate("(d) => d.open"):
         controls.get_by_text("Adjust immigration and emigration", exact=True).click()
     controls.get_by_role("button", name="Use 8% for all departure classes").click()
     homogeneous = download(page, "Save scenario", work / "flat-emigration.json")
@@ -192,7 +192,7 @@ def check_boundary(page, work, baseline):
     target.write_text(json.dumps(custom), encoding="utf-8")
     page.locator("input[type=file]").set_input_files(target)
     expect(page.get_by_text("Scenario opened. Run it to update the results.")).to_be_visible()
-    if not controls.locator(".exchange-assumptions").evaluate("(d) => d.open"):
+    if not controls.locator("details").filter(has=page.get_by_text("Adjust immigration and emigration", exact=True)).evaluate("(d) => d.open"):
         controls.get_by_text("Adjust immigration and emigration", exact=True).click()
     controls.get_by_label("Arriving fish class").select_option("7")
     controls.get_by_label("Mean immigrants for selected class").press("ArrowRight")
@@ -216,9 +216,10 @@ def check_mechanisms(page, work):
     stage.select_option("juvenile-survival")
     expect(page.locator(".life-active")).to_contain_text("Juvenile survival")
     expect(page.locator(".recruit-card")).to_contain_text("Early survival is fixed")
+    stage.select_option("recruitment")
     competition = page.get_by_label("Enable older-fish growth competition")
     competition.check()
-    expect(stage.locator("option[value=growth]")).to_be_disabled()
+    expect(stage.locator("option[value=growth]")).to_have_js_property("disabled", True)
     page.get_by_label("Growth competition slope").press("ArrowRight")
     expect(page.get_by_label("Inspect competitor density (weighted fish/km)", exact=True)).to_be_visible()
     assert download(page, "Save scenario", work / "joint-growth.json")["model"]["olderGrowth"]["slope"] > 0
@@ -278,6 +279,24 @@ def check_sensitivity(page, work, workers):
             )
             compare(plot.evaluate("(p, i) => p.data[i].y", arm), ys)
     assert len(workers) == before, "Changing the response started another sweep"
+
+
+def check_supplied_windows(page, work):
+    switch(page, "Projection")
+    page.get_by_label("Starting example").select_option("length-limit")
+    arm = page.locator(".policy-pickers fieldset").first
+    arm.get_by_label("Closed to fishing", exact=True).check()
+    page.get_by_role("button", name=re.compile("^Run projection")).click()
+    expect(page.get_by_role("button", name=re.compile("^Run projection"))).to_be_enabled(timeout=30000)
+    result = download(page, "Save result", work / "closed-windows.json")
+    for year in result["annual"]:
+        assert year["arms"][0]["metrics"]["actualHours"]["mean"] == 0
+        assert year["arms"][0]["metrics"]["expectedLandings"]["mean"] == 0
+    arm.get_by_label("Closed to fishing", exact=True).uncheck()
+    arm.get_by_label("Release every landed fish").check()
+    reopened = download(page, "Save scenario", work / "open-windows.json")
+    assert reopened["policies"][0]["releaseOnly"] and not reopened["policies"][0].get("opening")
+    assert sum(g["hours"] for w in reopened["policies"][0]["windows"] for g in w) > 0
 
 
 def check_time_bounds(page, work, original):
@@ -393,6 +412,7 @@ def main():
         assert math.isclose(sum(values), 100)
         check_mechanisms(page, work)
         check_sensitivity(page, work, workers)
+        check_supplied_windows(page, work)
         check_time_bounds(page, work, baseline["scenario"])
         check_small_screen(browser, args.url)
         assert not errors, errors

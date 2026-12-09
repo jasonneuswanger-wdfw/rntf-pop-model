@@ -41,7 +41,8 @@ export default function ScenarioOverview({
   const cutoff = p.lengthEdges[s.run.largeBand];
   const catchable = starts.map((counts) => sum(counts.slice(2 * s.run.largeBand)));
   const fraction = (s.model.access ?? defaultAccess).highUseFraction;
-  const legacyNoCalendar = !p.season && !!result && usedLegacyWindowRules(result.identity.preparation);
+  const legacy = Boolean(result && usedLegacyWindowRules(result.identity.preparation));
+  const legacyNoCalendar = !p.season && legacy;
   return (
     <section className="scenario-overview" aria-labelledby="population-summary-title">
       <div className="population-heading">
@@ -92,7 +93,8 @@ export default function ScenarioOverview({
       <MovementSummary scenario={s} />
       <div className="comparison-policies">
         {s.policies.map((policy, arm) => {
-          const schedule = legacyNoCalendar ? policy : fishingSchedule(s, policy, 0).policy;
+          const interpreted = legacy && p.season ? { ...policy, selectiveOnly: policy.selectiveOnly ?? false } : policy;
+          const schedule = legacyNoCalendar ? policy : fishingSchedule(s, interpreted, 0).policy;
           const would = policy.windows.flat().reduce((v, g) => v + (g.annualHours?.[0] ?? g.hours), 0);
           const fished = legacyNoCalendar ? would : sum(schedule.windows.flat().map(g => g.hours));
           const gears = policy.windows.flat();
@@ -116,7 +118,7 @@ export default function ScenarioOverview({
               <span className="policy-role">{arm ? 'Alternative scenario' : 'Reference scenario'}</span>
               <dl>
                 <dt>Fishing rules</dt>
-                <dd>{rules(s, policy, legacyNoCalendar)}</dd>
+                <dd>{rules(s, interpreted, legacyNoCalendar)}</dd>
                 {p.boundary === 'open' && !s.reaches && <>
                   <dt>Rule footprint and outside supply</dt>
                   <dd>{policy.sourceArrivalFraction === undefined ? 'Focal waters only · shared external supply'

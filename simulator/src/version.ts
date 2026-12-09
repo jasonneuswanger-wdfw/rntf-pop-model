@@ -6,7 +6,7 @@ export const usedLegacyWindowRules = (preparation: string) =>
 
 export const engineIdentity = {
   engine: 'rntf-ts/0.3.0+sha256.' + sourceFingerprint,
-  specification: '76da46d8c9fc66e247027f129495298a8f180d7d',
+  specification: '236a4d377018978d42de534b73891d3206061363',
   preparation: 'rntf-scenario-v1/4',
   rng: 'philox4x32-10/rntf-streams-1',
   sampler: 'rntf-variates/1',

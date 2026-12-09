@@ -116,6 +116,9 @@ def refresh(manifest, revision, pandoc):
 # letters with competing meanings (e.g. u for adherence or a time fraction)
 # keep the narrower binding on the displayed equation.
 INLINE_FORMS = {
+    "daypart-catch": ("sec:fishing", {r"h_{j}", r"k_{j}", r"d_{j}"}),
+    "redd-survival": ("sec:spawn", {r"n_{j}", r"w_{j}", r"\rho"}),
+    "donor-supply": ("sec:transition", {r"s_{c}", r"\gamma_{k x}^{D}"}),
     "season-effort": ("sec:fishing", {r"h_{a}", r"h_{m}", r"I_{A}"}),
     "thermal-release": ("sec:fishing", {r"d_{0}", r"T_{0}", r"\beta_{T}", r"T_{w}"}),
     "realized-fecundity": ("sec:spawn", {r"a_{D}", r"H_{r}", r"X_{i r}", r"\delta", r"B_{e}", r"f_{i}"}),
