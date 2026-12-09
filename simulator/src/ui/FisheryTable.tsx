@@ -26,30 +26,41 @@ export default function FisheryTable({ result }: { result: RunResult }) {
             <strong>{policies[i].name}</strong>
             <span>{display(arm.fishery?.catchablePerKm)} catchable fish/km</span>
             <span>{display(arm.fishery?.catchablePercent)}% of the selected reference</span>
-            <span>{display(arm.fishery?.expectedLandingsPerHour)} expected landings per angler-hour</span>
-            <span>{display(arm.fishery?.landingsPerHour)} realized landings per angler-hour</span>
             <span>
-              {display(arm.fishery?.deathsPer100Releases)} deaths following release per 100 releases
+              {display(arm.fishery?.expectedLandingsPerHour)} expected landing events per realized angler-hour
             </span>
-            <span>{display(arm.metrics.releaseDeaths?.mean)} release deaths (absolute)</span>
+            <span>
+              {display(arm.fishery?.landingsPerHour)} realized landing events per realized angler-hour
+            </span>
+            <span>
+              {display(arm.fishery?.deathsPer100Releases)} fishing-attributable deaths per 100 release events
+            </span>
+            <span>{display(arm.metrics.releaseDeaths?.mean)} fishing-attributable release deaths (fish)</span>
           </div>
         ))}
       </div>
+      <p className="chart-caption">
+        These are annual means for the selected projection year. Angler-hours are realized hours after the
+        policy calendar and advice schedule, pooled across the selected policy&apos;s gears and modeled
+        habitat. Catchable fish are at or above the selected lower-inclusive fork-length threshold, counted
+        across the whole modeled habitat boundary and divided by habitat kilometers.
+      </p>
       {row.arms.some((arm) => arm.dayparts) && (
         <div className="table-scroll daypart-summary">
           <table>
             <caption>
-              Angler exposure by daypart. Hours are the denominator for catch and release rates.
+              Angler exposure by daypart. Hours are realized angler-hours. Release counts are fishing events,
+              and release deaths are fishing-attributable deaths after release.
             </caption>
             <thead>
               <tr>
                 <th>Policy</th>
-                <th>Morning hours</th>
-                <th>Afternoon hours</th>
-                <th>Expected releases, morning</th>
-                <th>Expected releases, afternoon</th>
-                <th>Expected release deaths, morning</th>
-                <th>Expected release deaths, afternoon</th>
+                <th>Morning angler-hours</th>
+                <th>Afternoon angler-hours</th>
+                <th>Expected releases (events), morning</th>
+                <th>Expected releases (events), afternoon</th>
+                <th>Expected release deaths (fish), morning</th>
+                <th>Expected release deaths (fish), afternoon</th>
               </tr>
             </thead>
             <tbody>
@@ -104,10 +115,10 @@ export default function FisheryTable({ result }: { result: RunResult }) {
                 'Policy',
                 'Gear',
                 'Fork length',
-                'Expected landings',
-                'Realized landings',
-                'Retained',
-                'Deaths after release',
+                'Expected landings (events)',
+                'Realized landings (events)',
+                'Retained (fish)',
+                'Deaths after release (fish)',
               ].map((label) => (
                 <th scope="col" key={label}>
                   {label}
@@ -148,6 +159,10 @@ export default function FisheryTable({ result }: { result: RunResult }) {
           deaths by gear and length.
         </p>
       )}
+      <p className="chart-caption">
+        Each gear&apos;s hours are applied to that gear&apos;s supplied fishing-footprint area when encounter
+        intensity is calculated. The table is not a stream-wide census of angling activity.
+      </p>
     </div>
   );
 }

@@ -111,11 +111,11 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
   };
   const changeGear = (apply: (g: Gear) => void) => change((n) => apply(n.policies[arm].windows[w][k]));
   const gearFields = [
-    ['overlap', 'Fraction of fish overlapping the fishery'],
-    ['vulnerability', 'Relative vulnerability to gear (0–1)'],
-    ['retainLegal', 'Probability of retaining a legal fish'],
-    ['retainProtected', 'Probability of retaining a protected fish'],
-    ['releaseMortality', 'Probability of death after release'],
+    ['overlap', 'Overlap with this gear footprint (fraction of resident fish-time, 0–1)'],
+    ['vulnerability', 'Relative vulnerability by sex and fork-length band (unitless; reference = 1)'],
+    ['retainLegal', 'Retention probability if legal (0–1 per landed fish)'],
+    ['retainProtected', 'Retention probability if protected (0–1 per landed fish)'],
+    ['releaseMortality', 'Fishing-attributable death probability per release at reference temperature (0–1)'],
   ] as const;
   const ageAxes = age && (
     <p className="editor-note">
@@ -172,7 +172,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
             </label>
             {gear.annualHours ? (
               <Vector
-                label="Annual angler-hours in this window"
+                label="Would-be angler-hours per gear in this annual window (hours/year; before closures or advice)"
                 labels={gear.annualHours.map((_, i) => 'Year ' + (i + 1))}
                 values={gear.annualHours}
                 change={(i, v) =>
@@ -183,7 +183,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               />
             ) : (
               <Numeric
-                label="Angler-hours in this window"
+                label="Would-be angler-hours per gear in this annual window (hours/year; before closures or advice)"
                 value={gear.hours}
                 min={0}
                 change={(v) =>
@@ -195,7 +195,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
             )}
             <div className="cell-grid">
               <Numeric
-                label="Fished length (km)"
+                label="Fishing footprint length (km of stream/reach for this gear)"
                 value={gear.fishedKm}
                 min={0}
                 change={(v) =>
@@ -205,7 +205,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
                 }
               />
               <Numeric
-                label="Catchability (km per angler-hour)"
+                label="Catchability (landings per reference fish per angler-hour/km of fished water)"
                 value={gear.catchability}
                 min={0}
                 change={(v) =>
@@ -216,7 +216,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               />
               {s.model.exposure === 'saturating' && (
                 <Numeric
-                  label="Half-saturation (vulnerable fish per fished km)"
+                  label="Half-saturation (vulnerable fish per fished km; density scale)"
                   value={gear.halfSaturation}
                   min={0}
                   change={(v) =>
@@ -229,7 +229,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               {network && (
                 <>
                   <label>
-                    Fished reach
+                    Fished reach receiving this gear&apos;s pressure (index)
                     <select
                       value={gear.reach}
                       onChange={(e) =>
@@ -246,7 +246,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
                     </select>
                   </label>
                   <Numeric
-                    label="Effort fraction before reach exchange"
+                    label="Effort fraction in this reach before exchange (0–1)"
                     value={gear.firstEffortShare!}
                     min={0}
                     max={1}
@@ -440,7 +440,10 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           ([0, 1] as const).map((window) => (
             <Vector
               key={window}
-              label={(window === 0 ? 'Pre-spawn' : 'Post-spawn') + ' background hazard over the window'}
+              label={
+                (window === 0 ? 'Pre-spawn' : 'Post-spawn') +
+                ' background hazard (integrated cumulative hazard per fish over this window, H = −ln(background survival))'
+              }
               values={b.backgroundHazard[window]}
               labels={cells}
               change={(i, v) =>
@@ -452,7 +455,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           ))}
         {(!age || !s.age.participation) && (
           <Vector
-            label="Spawning participation probability"
+            label="Spawning participation probability (per individual in this annual spawning season)"
             labels={cells}
             values={b.participation}
             max={1}
@@ -477,7 +480,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
         )}
         <div className="cell-grid">
           <Numeric
-            label="Low-density egg-to-autumn survival"
+            label="Low-density egg-to-autumn survival probability"
             value={b.eggSurvival}
             min={0}
             max={1}
@@ -488,7 +491,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
             }
           />
           <Numeric
-            label="Recruitment capacity (fish per habitat km)"
+            label="Maximum mean autumn recruits per cohort per resident habitat km"
             value={b.capacityPerKm}
             min={0}
             change={(v) =>
@@ -501,7 +504,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
         {s.model.feedback !== 'recruitment' && (
           <div className="cell-grid">
             <Numeric
-              label="Reference eggs in the population"
+              label="Reference fertilized eggs per brood, whole resident population"
               value={b.referenceEggs}
               min={0}
               change={(v) =>
@@ -511,7 +514,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               }
             />
             <Numeric
-              label="Reference juvenile density (fish/km)"
+              label="Reference juveniles in selected bands per resident habitat km"
               value={b.referenceDensity}
               min={0}
               change={(v) =>
@@ -522,7 +525,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
             />
             {s.model.feedback === 'growth' ? (
               <Numeric
-                label="Growth slope (km/fish)"
+                label="Growth crowding coefficient (habitat km/juvenile, at end of post-spawn window)"
                 value={b.growthSlope}
                 min={0}
                 change={(v) =>
@@ -533,7 +536,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               />
             ) : (
               <Numeric
-                label="Juvenile survival slope (km/fish)"
+                label="Change in pre-spawn log background hazard per extra juvenile/starting habitat km"
                 value={b.survivalSlope}
                 change={(v) =>
                   change((n) => {
@@ -557,7 +560,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
               </select>
             </label>
             <Vector
-              label="Probability of each destination length at the next autumn"
+              label="Probability of each destination length at next autumn (rows sum to 1)"
               labels={bands}
               values={b.growth[from]}
               max={1}
@@ -576,7 +579,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           <p>The supplied year-by-year environment is active. Edit its values in Edit JSON.</p>
         ) : (
           <Numeric
-            label="Environmental correlation between years"
+            label="Environmental correlation between adjacent years (unitless, −1 to 1)"
             value={s.environment.phi}
             min={-1}
             max={1}
@@ -588,7 +591,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           />
         )}
         <Numeric
-          label="Annual disturbance probability"
+          label="Annual disturbance probability (per projection year)"
           value={b.disturbanceProbability}
           min={0}
           max={1}
@@ -599,7 +602,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           }
         />
         <Vector
-          label="Survival during a disturbance"
+          label="Survival during a disturbance (probability, conditional on disturbance)"
           labels={age ? ageCells : cells}
           values={age ? s.age.disturbanceSurvival : b.disturbanceSurvival}
           max={1}
@@ -618,7 +621,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           s.population.boundary === 'open' && (
             <>
               <Vector
-                label="Probability of annual emigration"
+                label="Probability of annual emigration (per fish per autumn)"
                 labels={cells}
                 values={b.emigration}
                 max={1}
@@ -632,7 +635,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
                 <p>The supplied arrival counts by year are active. Edit them in Edit JSON.</p>
               ) : (
                 <Vector
-                  label="Mean external arrivals per autumn (fish)"
+                  label="Mean external arrivals per autumn (fish; annual count by stage)"
                   labels={age ? ageCells : cells}
                   values={age ? s.age.arrivals : b.arrivals}
                   change={(i, v) =>
@@ -651,7 +654,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
         <div className="cell-grid">
           {(
             [
-              ['threshold', 'Spawner threshold'],
+              ['threshold', 'Spawner threshold (female spawners; fish)'],
               ['years', 'Projection years (1–100)'],
               ['outer', 'Outer draws'],
               ['inner', 'Inner trajectories per outer draw'],

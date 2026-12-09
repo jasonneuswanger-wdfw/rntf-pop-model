@@ -46,8 +46,24 @@ const sources = [
     'https://www.fs.usda.gov/rm/pubs_exp_for/tenderfoot/exp_for_tenderfoot_1997_downs.pdf',
   ],
   ['RNTF literature synthesis · Site-specific measurements and remaining gaps', docLink('evidence')],
+  [
+    'Robichaud and colleagues · Peace River creel survey, seasonal angler-hours by section',
+    'https://www.sitecproject.com/sites/default/files/Mon-2-Task-2c-Peace-River-Recreational-Angling-Creel-Survey-2023-Annual-Report.pdf',
+  ],
+  [
+    'Gresswell and Hendricks · Movement of resident coastal cutthroat trout in Oregon',
+    'https://doi.org/10.1577/T05-196.1',
+  ],
+  [
+    'Matte, Fraser and Grant · Field experiment on juvenile brook trout density and survival',
+    'https://doi.org/10.1111/jfb.15748',
+  ],
+  [
+    'Sweka and Wagner · Density dependence in Pennsylvania brook trout recruitment',
+    'https://doi.org/10.1002/tafs.10347',
+  ],
 ];
-function Cite({ n }: { n: number }) {
+export function Cite({ n }: { n: number }) {
   return (
     <sup>
       <a href={'#reference-' + n} aria-label={'Reference ' + n}>
@@ -60,6 +76,11 @@ export function ParameterReferences() {
   return (
     <section className="param-refs" id="parameter-references">
       <h2>References for model inputs</h2>
+      <p>
+        <a href={docLink('evidence') + '#which-references-have-been-assessed'}>
+          Which studies have been evaluated for this model?
+        </a>
+      </p>
       <ol>
         {sources.map(([name, url], i) => (
           <li key={url} id={'reference-' + (i + 1)}>
@@ -401,6 +422,18 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
     value: initial[i * 2] + initial[i * 2 + 1],
   }));
   const loss = season.depositionLossPerExposure ?? 0;
+  const firstWindows = calendarWindows(s, p, 0);
+  const pressureRows = ([0, 1] as const).flatMap((w) =>
+    p.windows[w].map((g, j) => {
+      const hours = g.annualHours?.[0] ?? g.hours;
+      const days = firstWindows[w].days;
+      const openDays = firstWindows[w].openDays;
+      const density = g.fishedKm > 0 ? hours / g.fishedKm : null;
+      const reachName =
+        s.reaches && g.reach !== undefined ? s.reaches.names[g.reach] : 'the modeled fishing footprint';
+      return { w, j, g, hours, days, openDays, density, reachName };
+    }),
+  );
   return (
     <section className="management-inputs" aria-label="Graphical model inputs">
       <div className="arm-switch" role="group" aria-label="Policy to edit">
@@ -802,8 +835,8 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
           <Figure
             title={
               weights.size === 1
-                ? 'Fixed fishing-effort multiplier'
-                : 'Distribution of annual effort multipliers'
+                ? 'Fixed effort multiplier · relative weight 100%'
+                : 'Effort multiplier across persistent input draws (relative weight %)'
             }
             caption="Probability mass in the supplied joint population draws. The multiplier scales both policies."
           >
@@ -821,7 +854,15 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
                   <p>{g.name} has an explicit year-by-year schedule in the detailed inputs.</p>
                 ) : (
                   <Slider
-                    label={g.name + ' · ' + (w ? 'after' : 'before') + ' spawning'}
+                    label={
+                      g.name +
+                      ' · would-be hours each year ' +
+                      (w ? 'after' : 'before') +
+                      ' spawning over ' +
+                      g.fishedKm +
+                      ' fished km' +
+                      (s.reaches && g.reach !== undefined ? ' in ' + s.reaches.names[g.reach] : '')
+                    }
                     value={g.hours}
                     min={0}
                     max={Math.max(400, g.hours)}
@@ -852,11 +893,63 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
           )}
           <p>
             These are would-be hours if all dates were open. Each fishing window spreads its hours over its
-            calendar days, then applies open dates and voluntary advice. Adjust hours directly when anglers
-            would fish more often on remaining dates. Measured visits, hours fished and repeated landings have
-            different denominators.
+            annual calendar days, then applies open dates and voluntary advice. Adjust hours directly when
+            anglers would fish more often on remaining dates. Measured visits, hours fished and repeated
+            landings have different denominators.
             <Cite n={1} />
             <Cite n={6} />
+          </p>
+        </section>
+        <section className="parameter-card pressure-scope-card">
+          <h3>Where and when fishing pressure applies</h3>
+          <p className="scope-lede">
+            Hours are angler-hours per gear over one annual pre- or post-spawning interval, assigned to the
+            listed fishing footprint. The resident population occupies {s.population.habitatKm} habitat km.
+            Each gear has its own fished length. Its overlap with the fish depends on their size and sex.
+          </p>
+          <div className="pressure-scope">
+            {pressureRows.map((row) => (
+              <div className="pressure-row" key={row.w + '-' + row.j}>
+                <div className="pressure-row-heading">
+                  <strong>{row.g.name}</strong>
+                  <span>{row.w ? 'Post-spawning interval' : 'Pre-spawning interval'}</span>
+                </div>
+                <div className="pressure-row-details">
+                  <span>
+                    {Number(row.hours.toFixed(1))} would-be angler-hours in this window ·{' '}
+                    {row.density == null
+                      ? 'undefined at zero km'
+                      : Number(row.density.toFixed(1)) + ' angler-hours per fished km'}
+                  </span>
+                  <span>
+                    footprint {row.g.fishedKm} km · {row.reachName} · {row.openDays} of {row.days} calendar
+                    days open
+                  </span>
+                  <span>
+                    {row.g.annualHours
+                      ? 'Year-specific schedule; first-year value shown above.'
+                      : 'Same would-be hours in this window each year.'}
+                  </span>
+                </div>
+                <span className="pressure-bar" aria-label={row.g.name + ' annual effort density'}>
+                  <i
+                    style={{
+                      width:
+                        Math.min(
+                          100,
+                          ((row.density ?? 0) / Math.max(1, ...pressureRows.map((x) => x.density ?? 0))) *
+                            100,
+                        ) + '%',
+                    }}
+                  />
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="scope-caveat">
+            Open-day counts describe the date interval before behavior and temperature advice alter actual
+            hours. The effort multiplier is drawn once per input set and applies throughout a trajectory.
+            <a href="#pressure"> See realized hours and redistribute them within the footprint.</a>
           </p>
         </section>
       </div>

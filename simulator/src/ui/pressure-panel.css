@@ -1,0 +1,214 @@
+.pressure-panel {
+  padding: clamp(14px, 2.4vw, 30px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pressure-panel h2,
+.biology-panel h2 {
+  font: 400 clamp(1.65rem, 3vw, 2.35rem) / 1.1 var(--serif);
+}
+.pressure-panel h3 {
+  font: 400 1.55rem/1.15 var(--serif);
+  margin: 1.4rem 0 0.6rem;
+}
+.pressure-panel > p,
+.allocation-controls p,
+.pressure-arm p {
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.5;
+  margin: 0.45rem 0;
+}
+.allocation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(0.9rem, 3vw, 2.8rem);
+  align-items: center;
+  margin: 1.2rem 0;
+}
+.allocation-controls {
+  display: grid;
+  gap: 0.15rem;
+}
+.pressure-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.7rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.pressure-slider input {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: var(--green);
+  min-height: 1.45rem;
+}
+.pressure-slider strong {
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.policy-concentration {
+  padding: 0.55rem 0.65rem;
+  margin-top: 0.4rem;
+  background: #f0f4ed;
+  border-left: 3px solid var(--green);
+}
+.policy-concentration.arm-1 {
+  border-color: var(--copper);
+  background: #faf2eb;
+}
+.policy-concentration.arm-1 input {
+  accent-color: var(--copper);
+}
+.policy-concentration p {
+  margin: 0.1rem 0;
+  font-size: 0.8rem;
+}
+.pressure-figure {
+  min-width: 0;
+  margin: 0;
+  background: #f7f8f3;
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center;
+}
+.pressure-figure svg {
+  display: block;
+  width: 100%;
+  margin: 0.25rem auto;
+}
+.pressure-figure figcaption,
+.pressure-figure > span {
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+.pressure-figure .grid {
+  fill: none;
+  stroke: #d8e0d4;
+}
+.pressure-figure .axis {
+  fill: none;
+  stroke: #8c9f90;
+}
+.pressure-figure .uniform-line {
+  fill: none;
+  stroke: #849186;
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+}
+.pressure-figure .scenario-line {
+  fill: none;
+  stroke-width: 2.5;
+}
+.pressure-figure .arm-0 {
+  stroke: var(--green);
+}
+.pressure-figure .arm-1 {
+  stroke: var(--copper);
+  stroke-dasharray: 6 4;
+}
+.pressure-figure text {
+  fill: var(--muted);
+  font-size: 10px;
+}
+.allocation-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  margin-top: 0.65rem;
+  font-size: 0.77rem;
+}
+.allocation-legend b::before {
+  content: '';
+  display: inline-block;
+  width: 1rem;
+  border-top: 3px solid var(--green);
+  vertical-align: middle;
+  margin-right: 0.28rem;
+}
+.allocation-legend b:nth-child(2)::before {
+  border-color: var(--copper);
+  border-top-style: dashed;
+}
+.allocation-legend b:nth-child(3)::before {
+  border-color: #849186;
+  border-top-style: dotted;
+}
+.pressure-schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+}
+.pressure-schedule-controls label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+}
+.pressure-arms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 1rem;
+}
+.pressure-arm {
+  min-width: 0;
+}
+.pressure-arm h4 {
+  margin: 0.7rem 0 0.3rem;
+  color: var(--green);
+  font-size: 1rem;
+}
+.pressure-arm.arm-1 h4 {
+  color: var(--copper);
+}
+.pressure-window {
+  padding: 0.75rem;
+  margin: 0.6rem 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.pressure-window h5 {
+  font-size: 0.9rem;
+  margin: 0 0 0.55rem;
+}
+.pressure-window small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.pressure-gear {
+  margin: 0.7rem 0;
+  font-size: 0.83rem;
+}
+.pressure-gear p {
+  font-size: 0.79rem;
+}
+.pressure-gear table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+.pressure-gear th,
+.pressure-gear td {
+  text-align: right;
+  padding: 0.3rem 0.18rem;
+  border-top: 1px solid var(--line);
+}
+.pressure-gear th:first-child {
+  text-align: left;
+}
+.pressure-caveat {
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}
+@media (max-width: 850px) {
+  .allocation-layout {
+    grid-template-columns: 1fr;
+  }
+  .pressure-figure {
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+}

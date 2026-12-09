@@ -1,0 +1,27 @@
+.sweep-figure {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  background: #f1f4ec;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+.sweep-figure figcaption {
+  font-weight: 650;
+  margin-bottom: 0.35rem;
+}
+.sweep-figure > div[role='img'] {
+  width: 100%;
+  min-height: 260px;
+}
+.sweep-results {
+  min-width: 0;
+}
+.sweep-results th small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}

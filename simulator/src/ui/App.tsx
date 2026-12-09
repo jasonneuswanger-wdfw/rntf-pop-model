@@ -6,6 +6,9 @@ import { save } from './download';
 import type { RunResult, Scenario } from '../types';
 import { docLink } from '../docs';
 import Results from './Results';
+import ScenarioOverview from './ScenarioOverview';
+import BiologyPanel, { LifeCycle } from './BiologyPanel';
+import { PressurePanel } from './PressurePanel';
 import ScenarioEditor from './ScenarioEditor';
 import { PolicyQuickControls, ParameterReferences } from './ManagementInputs';
 import Sensitivity from './Sensitivity';
@@ -17,13 +20,38 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'trout';
 
-type Tab = 'Projection' | 'Sensitivity' | 'All inputs';
-const tabs: Tab[] = ['Projection', 'Sensitivity', 'All inputs'];
+const destinations = {
+  Projection: 'projection',
+  Biology: 'biology',
+  'Fishing pressure': 'pressure',
+  Sensitivity: 'sensitivity',
+  'All inputs': 'inputs',
+} as const;
+type Tab = keyof typeof destinations;
+const tabs = Object.keys(destinations) as Tab[];
+const hashTab = () => tabs.find((t) => destinations[t] === window.location.hash.slice(1));
 export default function App() {
   const [scenario, setScenario] = useState(exampleScenario),
-    [tab, setTab] = useState<Tab>('Projection');
+    [tab, selectTab] = useState<Tab>(() => hashTab() ?? 'Projection');
+  const setTab = (t: Tab) => {
+    selectTab(t);
+    if (t === 'Sensitivity') setSweepSeen(true);
+    if (window.location.hash !== '#' + destinations[t])
+      window.history.pushState(null, '', '#' + destinations[t]);
+  };
+  useEffect(() => {
+    const update = () => {
+      const target = hashTab();
+      if (target) {
+        selectTab(target);
+        if (target === 'Sensitivity') setSweepSeen(true);
+      }
+    };
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
   const [openedSweep, setOpenedSweep] = useState<SavedSweep | null>(null),
-    [sweepSeen, setSweepSeen] = useState(false);
+    [sweepSeen, setSweepSeen] = useState(tab === 'Sensitivity');
   const [presetId, setPresetId] = useState('headwater'),
     [result, setResult] = useState<RunResult | null>(null);
   const [active, setActive] = useState(false),
@@ -222,14 +250,7 @@ export default function App() {
         <div className="workspace-line">
           <nav className="app-tabs" aria-label="Workspace views">
             {tabs.map((t) => (
-              <button
-                key={t}
-                aria-current={tab === t ? 'page' : undefined}
-                onClick={() => {
-                  setTab(t);
-                  if (t === 'Sensitivity') setSweepSeen(true);
-                }}
-              >
+              <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
                 {t}
               </button>
             ))}
@@ -350,7 +371,36 @@ export default function App() {
             )}
             {tab === 'Projection' && (
               <>
+                <ScenarioOverview scenario={result?.scenario ?? scenario} result={result} />
                 <Results result={result} />
+                <div className="mechanism-peek">
+                  <div className="peek-head">
+                    <h2>One generation to the next</h2>
+                    <a
+                      href="#biology"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setTab('Biology');
+                      }}
+                    >
+                      Explore biological curves →
+                    </a>
+                  </div>
+                  <LifeCycle s={result?.scenario ?? scenario} />
+                  <p>
+                    Fishing hours apply to each gear’s fished length in one pre- or post-spawning window. The
+                    resident population spans {(result?.scenario ?? scenario).population.habitatKm} km.{' '}
+                    <a
+                      href="#pressure"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setTab('Fishing pressure');
+                      }}
+                    >
+                      See and adjust the distribution of hours →
+                    </a>
+                  </p>
+                </div>
                 {result && (
                   <>
                     <div className="receipt">
@@ -387,6 +437,21 @@ export default function App() {
                 )}
               </>
             )}
+            {(tab === 'Biology' || tab === 'Fishing pressure') &&
+              (scenarioKey ? (
+                tab === 'Biology' ? (
+                  <BiologyPanel scenario={scenario} onChange={changed} />
+                ) : (
+                  <PressurePanel scenario={scenario} onChange={changed} />
+                )
+              ) : (
+                <p role="status">
+                  Complete the scenario inputs to display curves and effort densities.{' '}
+                  <button className="text-button" onClick={() => setTab('All inputs')}>
+                    Edit inputs
+                  </button>
+                </p>
+              ))}
             {sweepSeen && (
               <div hidden={tab !== 'Sensitivity'}>
                 <Sensitivity scenario={scenario} opened={openedSweep} inspect={showSaved} />

@@ -63,6 +63,52 @@
   font-weight: 700;
   text-decoration: underline;
 }
+.scope-lede {
+  border-left: 3px solid #498269;
+  padding-left: 0.7rem;
+}
+.pressure-scope-card {
+  grid-column: 1 / -1;
+}
+.pressure-scope {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.8rem 0;
+}
+.pressure-row {
+  padding: 0.65rem 0.75rem;
+  background: #f1f4ec;
+  border-radius: 5px;
+}
+.pressure-row-heading,
+.pressure-row-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.pressure-row-heading span,
+.pressure-row-details {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.pressure-row-details {
+  margin-top: 0.25rem;
+}
+.pressure-bar {
+  display: block;
+  height: 0.45rem;
+  margin-top: 0.55rem;
+  background: #dce5da;
+}
+.pressure-bar i {
+  display: block;
+  height: 100%;
+  background: #498269;
+}
+.scope-caveat {
+  margin-bottom: 0;
+}
 .input-figure {
   margin: 0.6rem 0 0.9rem;
   padding: 0.65rem;

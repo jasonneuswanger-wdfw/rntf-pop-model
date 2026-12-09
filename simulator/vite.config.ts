@@ -13,6 +13,10 @@ export default defineConfig(({ command }) => {
     base: './',
     define: {
       __TROUT_ENGINE_FINGERPRINT__: JSON.stringify(sourceFingerprint),
+      __TROUT_DOCS_REVISION__: JSON.stringify(
+        JSON.parse(readFileSync(new URL('../design/reader/manifest.json', import.meta.url), 'utf8'))
+          .source_revision,
+      ),
       __TROUT_READER__: JSON.stringify(
         reader
           ? command === 'build'

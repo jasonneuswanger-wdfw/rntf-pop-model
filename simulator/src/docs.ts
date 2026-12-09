@@ -1,4 +1,4 @@
-import { engineIdentity } from './version.ts';
+declare const __TROUT_DOCS_REVISION__: string;
 declare const __TROUT_READER__: string;
 const pages = {
   plan: ['resident-fishery-stage-plan', 'design/resident-fishery-stage-plan.md'],
@@ -13,7 +13,7 @@ export function docLink(page: keyof typeof pages) {
   return __TROUT_READER__
     ? __TROUT_READER__ + 'docs/' + html + '.html'
     : 'https://github.com/jasonneuswanger-wdfw/rntf-pop-model/blob/' +
-        engineIdentity.specification +
+        __TROUT_DOCS_REVISION__ +
         '/' +
         file;
 }

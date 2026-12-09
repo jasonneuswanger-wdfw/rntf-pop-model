@@ -4,15 +4,16 @@ import FisheryTable from './FisheryTable';
 import { metricNames } from '../types';
 import type { AnnualArm, Metric, RunResult, Estimate } from '../types';
 import './results.css';
+import OutcomePlots from './OutcomePlots';
 
 const green = '#176253',
   rust = '#b25836';
 const options: Record<Metric | string, [string, string]> = {
   catchablePerKm: ['Catchable fish per kilometre', 'fish/km'],
   catchablePercent: ['Catchable abundance relative to reference', '%'],
-  expectedLandingsPerHour: ['Expected landings per hour fished', 'landings/hour'],
-  landingsPerHour: ['Realized landings per hour fished', 'landings/hour'],
-  deathsPer100Releases: ['Deaths after release per 100 releases', 'deaths/100 releases'],
+  expectedLandingsPerHour: ['Expected landing events per realized angler-hour', 'events/angler-hour'],
+  landingsPerHour: ['Realized landing events per realized angler-hour', 'events/angler-hour'],
+  deathsPer100Releases: ['Fishing-attributable deaths per 100 release events', 'deaths/100 releases'],
   spawners: ['Spawning females', 'fish'],
   risk: ['Low-spawner threshold probability', '%'],
   extinction: ['Local extinction or absence probability', '%'],
@@ -20,20 +21,23 @@ const options: Record<Metric | string, [string, string]> = {
   total: ['Autumn population', 'fish'],
   large: ['Large autumn fish', 'fish'],
   recruits: ['Locally produced recruits', 'fish'],
-  retained: ['Fish retained', 'fish'],
-  releaseDeaths: ['Deaths after release', 'fish'],
+  retained: ['Retained fish', 'fish'],
+  releaseDeaths: ['Fishing-attributable deaths after release', 'fish'],
   backgroundDeaths: ['Background deaths', 'fish'],
   immigrants: ['External arrivals', 'fish'],
   emigrants: ['Emigrants', 'fish'],
   pulseDeaths: ['Disturbance deaths', 'fish'],
   expectedLandings: ['Expected landings', 'events'],
-  expectedDistinct: ['Fish landed at least once, summed over windows', 'fish-windows'],
+  expectedDistinct: [
+    'Distinct fish landed in each fishing segment, summed over the year',
+    'fish-segment encounters',
+  ],
   landings: ['Realized landings', 'events'],
   observed: ['Survey count', 'fish'],
-  actualHours: ['Angler-hours actually fished', 'angler-hours'],
-  spawningWindowHours: ['Angler-hours overlapping spawning', 'angler-hours'],
-  warmHours: ['Warm-window angler-hours', 'angler-hours'],
-  expectedReleases: ['Expected released landings', 'releases'],
+  actualHours: ['Realized fishing effort', 'angler-hours/year'],
+  spawningWindowHours: ['Realized angler-hours overlapping spawning', 'angler-hours/year'],
+  warmHours: ['Realized warm-window angler-hours', 'angler-hours/year'],
+  expectedReleases: ['Expected released landing events', 'release events'],
   fertilizedEggs: ['Fertilized eggs', 'eggs'],
   exposedSpawningFemales: ['Spawning females exposed', 'fish'],
   depositionLoss: ['Seasonal egg loss among broods with a positive baseline', '%'],
@@ -72,6 +76,7 @@ export default function Results({ result }: { result: RunResult | null }) {
       : (selectedMetric ?? (result?.endpoints?.persistence ? 'extinction' : 'risk'));
   const aggregate = ['risk', 'extinction', ...fisheryKeys].includes(metric);
 
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const node = useRef<HTMLDivElement>(null);
   const currentView =
     (view === 'age' && result?.scenario.model.structure !== 'age') ||
@@ -183,9 +188,11 @@ export default function Results({ result }: { result: RunResult | null }) {
         : currentView === 'reach'
           ? 'Reach'
           : 'Fork length (mm)'
-      : metric === 'risk' || metric === 'spawners'
-        ? 'Spring'
-        : 'Projection year';
+      : metric === 'spawners'
+        ? 'Spring spawning season'
+        : metric === 'risk'
+          ? 'Projection year'
+          : 'Projection year';
     const layout = {
       autosize: true,
       height: 305,
@@ -243,7 +250,7 @@ export default function Results({ result }: { result: RunResult | null }) {
     };
     return { data, layout, series };
   }, [result, currentView, metric, showRange, visible, year, percentComposition, aggregate]);
-  const chartVisible = Boolean(config) && currentView !== 'table' && currentView !== 'fishery';
+  const chartVisible = detailsOpen && Boolean(config) && currentView !== 'table' && currentView !== 'fishery';
   useEffect(() => {
     const el = node.current;
     if (!el || !config || !chartVisible) return;
@@ -338,9 +345,10 @@ export default function Results({ result }: { result: RunResult | null }) {
       <div className="risk-row">
         {([0, 1] as const).map((i) => (
           <article key={i} className={'risk-card arm-' + i}>
+            <h3 className="risk-policy-name">{policies[i].name}</h3>
             <span className="kicker">
               <i className="dot" />
-              {i === 0 ? 'Current rule' : 'Alternative'}
+              {i === 0 ? 'Reference scenario' : 'Alternative scenario'}
             </span>
             <strong>
               {fmt(primaryRisk ? primaryRisk[i].estimate * 100 : null)}
@@ -354,7 +362,8 @@ export default function Results({ result }: { result: RunResult | null }) {
           </article>
         ))}
         <article className="risk-card contrast">
-          <span className="kicker">Paired difference</span>
+          <h3 className="risk-policy-name">Difference in risk</h3>
+          <span className="kicker">Alternative minus reference</span>
           <strong>
             {fmt(primaryDifference ? primaryDifference.estimate * 100 : null)}
             <small> percentage points</small>
@@ -362,7 +371,7 @@ export default function Results({ result }: { result: RunResult | null }) {
           <span className="risk-ci">
             {!primaryDifference
               ? 'Unavailable: no initially occupied pairs'
-              : 'Alternative minus current · ' + ci(primaryDifference, 100) + ' percentage points'}
+              : '95% simulation-error interval · ' + ci(primaryDifference, 100) + ' percentage points'}
           </span>
         </article>
       </div>
@@ -371,303 +380,257 @@ export default function Results({ result }: { result: RunResult | null }) {
           <div>
             <h2>Resident fishery outcomes</h2>
             <p>
-              Fish at least {scenario.population.lengthEdges[scenario.run.largeBand]} mm fork length. Means
-              include every completed trajectory.
+              Catchable fish are at least {scenario.population.lengthEdges[scenario.run.largeBand]} mm fork
+              length. The plots cover {scenario.population.habitatKm} km of resident habitat over all{' '}
+              {scenario.run.years} projection years.
             </p>
           </div>
-          <label className="compact-label">
-            Outcome year
-            <select aria-label="Outcome year" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {result.annual.map((r) => (
-                <option key={r.year}>{r.year}</option>
-              ))}
-            </select>
-          </label>
         </div>
-        {hasFishery ? (
-          <div className="table-scroll">
-            <table>
-              <caption>
-                {scenario.run.catchableReference?.kind === 'capacity'
-                  ? 'Capacity supplied for this stream: ' + scenario.run.catchableReference.source
-                  : scenario.run.catchableReference?.kind === 'unfished'
-                    ? 'Reference: mean unfished density in this year, including empty populations.'
-                    : 'No catchable reference was supplied.'}{' '}
-                {result.annual[year - 1].catchableReferencePerKm != null &&
-                  'Denominator ' + fmt(result.annual[year - 1].catchableReferencePerKm) + ' fish/km.'}
-              </caption>
-              <thead>
-                <tr>
-                  <th>Year {year}</th>
-                  {policies.map((p, i) => (
-                    <th key={i}>{p.name}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {fisheryKeys.map((k) => (
-                  <tr key={k}>
-                    <th scope="row">
-                      {options[k][0]} ({options[k][1]})
-                    </th>
-                    {result.annual[year - 1].arms.map((arm, i) => (
-                      <td key={i}>
-                        {fmt(
-                          arm.fishery?.[k as keyof NonNullable<AnnualArm['fishery']>],
-                          k.includes('PerHour') ? 3 : 1,
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-                <tr>
-                  <th scope="row">Deaths attributable to release (fish)</th>
-                  {result.annual[year - 1].arms.map((arm, i) => (
-                    <td key={i}>{fmt(arm.metrics.releaseDeaths?.mean)}</td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p>This saved result predates annual catch rates and catchable reference densities.</p>
-        )}
-        <p className="chart-caption">
-          Catch rates pool all landing events and all hours actually fished. A dash marks an unavailable rate,
-          including zero hours or zero releases. The catchable percentage can exceed 100%.
-        </p>
+        <OutcomePlots result={result} />
       </section>
-      <section className="chart-card">
-        <div className="chart-heading">
-          <div>
-            <div className="kicker">Population projection</div>
-            <h2>
-              {currentView === 'fishery'
-                ? 'Landings by gear and fork length'
-                : composition
-                  ? currentView === 'age'
-                    ? 'Age structure · year ' + year
-                    : currentView === 'reach'
-                      ? 'Fish by reach · year ' + year
-                      : 'Size structure · year ' + year
-                  : options[metric][0]}
-            </h2>
+      <details
+        className="advanced-outcomes"
+        open={detailsOpen}
+        onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+      >
+        <summary>Detailed trajectories and annual tables</summary>
+        <section className="chart-card">
+          <div className="chart-heading">
+            <div>
+              <div className="kicker">Population projection</div>
+              <h2>
+                {currentView === 'fishery'
+                  ? 'Landings by gear and fork length'
+                  : composition
+                    ? currentView === 'age'
+                      ? 'Age structure · year ' + year
+                      : currentView === 'reach'
+                        ? 'Fish by reach · year ' + year
+                        : 'Size structure · year ' + year
+                    : options[metric][0]}
+              </h2>
+            </div>
+            <label className="compact-label">
+              View
+              <select
+                aria-label="Result view"
+                value={currentView}
+                onChange={(e) => setView(e.target.value as View)}
+              >
+                <option value="trajectory">Trajectory</option>
+                <option value="table">Annual table</option>
+                <option value="fishery">Catch by gear and size</option>
+                <option value="size">Size structure</option>
+                {scenario.model.structure === 'age' && <option value="age">Age structure</option>}
+                {scenario.reaches && <option value="reach">Reach distribution</option>}
+              </select>
+            </label>
           </div>
-          <label className="compact-label">
-            View
-            <select
-              aria-label="Result view"
-              value={currentView}
-              onChange={(e) => setView(e.target.value as View)}
-            >
-              <option value="trajectory">Trajectory</option>
-              <option value="table">Annual table</option>
-              <option value="fishery">Catch by gear and size</option>
-              <option value="size">Size structure</option>
-              {scenario.model.structure === 'age' && <option value="age">Age structure</option>}
-              {scenario.reaches && <option value="reach">Reach distribution</option>}
-            </select>
-          </label>
-        </div>
-        {currentView === 'fishery' ? (
-          <FisheryTable result={result} />
-        ) : (
-          <>
-            <div className="chart-toolbar">
-              {composition && (
-                <>
-                  <label className="compact-label">
-                    Projection year
-                    <select
-                      aria-label="Composition year"
-                      value={year}
-                      onChange={(e) => setYear(Number(e.target.value))}
-                    >
-                      {result.annual.map((r) => (
-                        <option key={r.year}>{r.year}</option>
-                      ))}
-                    </select>
-                  </label>
+          {currentView === 'fishery' ? (
+            <FisheryTable result={result} />
+          ) : (
+            <>
+              <div className="chart-toolbar">
+                {composition && (
+                  <>
+                    <label className="compact-label">
+                      Projection year
+                      <select
+                        aria-label="Composition year"
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                      >
+                        {result!.annual.map((r) => (
+                          <option key={r.year}>{r.year}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="inline-check">
+                      <input
+                        type="checkbox"
+                        checked={percentComposition}
+                        onChange={(e) => setPercentComposition(e.target.checked)}
+                      />
+                      Percent of resident fish
+                    </label>
+                  </>
+                )}
+                {!composition && (
+                  <select
+                    aria-label="Result metric"
+                    value={metric}
+                    onChange={(e) => setMetric(e.target.value)}
+                  >
+                    {metricKeys.map((k) => (
+                      <option key={k} value={k}>
+                        {options[k][0]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {currentView === 'trajectory' && !aggregate && (
                   <label className="inline-check">
-                    <input
-                      type="checkbox"
-                      checked={percentComposition}
-                      onChange={(e) => setPercentComposition(e.target.checked)}
-                    />
-                    Percent of resident fish
+                    <input type="checkbox" checked={showRange} onChange={(e) => setRange(e.target.checked)} />
+                    10th–90th percentiles
                   </label>
+                )}
+              </div>
+              <div className="line-key">
+                {policies.map((policy, arm) =>
+                  currentView === 'table' ? (
+                    <span key={arm}>
+                      <i />
+                      {policy.name}
+                    </span>
+                  ) : (
+                    <button
+                      key={arm}
+                      aria-pressed={visible[arm]}
+                      onClick={() => setVisible((old) => old.map((shown, i) => (i === arm ? !shown : shown)))}
+                    >
+                      <i />
+                      {policy.name}
+                    </button>
+                  ),
+                )}
+                {metric === 'spawners' && !composition && (
+                  <span>
+                    <i />
+                    Threshold ({scenario.run.threshold})
+                  </span>
+                )}
+              </div>
+              {currentView === 'table' ? (
+                <div className="table-scroll">
+                  <table>
+                    <caption>
+                      {metric === 'risk' || metric === 'extinction'
+                        ? 'Cumulative risks (%) and paired difference (percentage points) by projection year'
+                        : aggregate
+                          ? 'Annual pooled values and alternative-minus-reference difference (' +
+                            options[metric][1] +
+                            ')'
+                          : 'Mean by year and 10th–90th percentiles across trajectories (' +
+                            options[metric][1] +
+                            ')'}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th>Year</th>
+                        <th>Current</th>
+                        <th>Alternative</th>
+                        <th>Difference</th>
+                        {!aggregate && (
+                          <>
+                            <th>Current range</th>
+                            <th>Alternative range</th>
+                          </>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result!.annual.map((row) => {
+                        const [a, b] = row.arms.map(config.series);
+                        return (
+                          <tr key={row.year}>
+                            <th>{row.year}</th>
+                            <td>{fmt(a.mean)}</td>
+                            <td>{fmt(b.mean)}</td>
+                            <td>{a.mean === null || b.mean === null ? '—' : signed(b.mean - a.mean)}</td>
+                            {!aggregate &&
+                              [a, b].map((v, i) => (
+                                <td key={i}>{v.low === null ? '—' : fmt(v.low) + '–' + fmt(v.high)}</td>
+                              ))}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div
+                  ref={node}
+                  className="plot"
+                  role="img"
+                  aria-label={
+                    composition ? 'Paired autumn composition' : options[metric][0] + ' for the two policies'
+                  }
+                />
+              )}
+              <p className="chart-caption">
+                {composition
+                  ? percentComposition
+                    ? 'Share of the pooled resident population in each class for the selected year. A population with no fish has no composition.'
+                    : 'Mean resident fish in each class for the selected year.'
+                  : metric === 'risk'
+                    ? 'Percentage of paired trajectories that have crossed the low-spawner threshold at least once by each projection year. The threshold is evaluated at spring spawning states.'
+                    : metric === 'extinction'
+                      ? 'Percentage of initially occupied trajectories that have reached zero resident fish by each year.'
+                      : fisheryKeys.includes(metric)
+                        ? 'Annual pooled estimates. A gap marks an unavailable denominator or a quantity that this run did not record.'
+                        : metric === 'expectedDistinct'
+                          ? 'A fish counts once if landed in a fishing segment. It can count again after spawning or after a within-window exchange between reaches. Values sum these expected counts across the year.'
+                          : metric === 'observed'
+                            ? 'Unvisited surveys have no count. A survey can miss fish that are present.'
+                            : metric === 'landings'
+                              ? 'Realized landing events require “Draw landing events” in the run settings.'
+                              : 'Lines show the mean across trajectories. Spawning metrics are spring states. Autumn abundance is a count at the annual boundary. Landings, deaths and hours accumulate over the year. Shading shows the middle 80% of outcomes when enabled.'}
+              </p>
+            </>
+          )}
+        </section>
+        <section className="endpoint-panel">
+          <div className="section-intro">
+            <div>
+              <h2>Final-year effects</h2>
+              <p>Alternative minus reference, averaged over complete pairs.</p>
+            </div>
+          </div>
+          <div className="effects">
+            {(
+              [
+                ['Spring spawners', e.spawnersDifference, 'fish'],
+                ['Autumn density', e.densityDifference, 'fish/km'],
+                ['Large autumn fish', e.largeDifference, 'fish'],
+              ] as const
+            ).map(([name, m, unit]) => (
+              <div key={name}>
+                <span>{name}</span>
+                <strong>
+                  {signed(m.estimate)} <small>{unit}</small>
+                </strong>
+              </div>
+            ))}
+          </div>
+          <details>
+            <summary>Local absence and numerical precision</summary>
+            <p>
+              {e.persistence && (
+                <>
+                  Among {e.persistence.occupiedPairs} initially occupied paired trajectories, first loss
+                  counts the first annual state with zero residents. At the final year,{' '}
+                  {fmt(100 * e.persistence.absentAtHorizon[0])}% of all reference and{' '}
+                  {fmt(100 * e.persistence.absentAtHorizon[1])}% of all alternative trajectories are
+                  empty.{' '}
                 </>
               )}
-              {!composition && (
-                <select aria-label="Result metric" value={metric} onChange={(e) => setMetric(e.target.value)}>
-                  {metricKeys.map((k) => (
-                    <option key={k} value={k}>
-                      {options[k][0]}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {currentView === 'trajectory' && !aggregate && (
-                <label className="inline-check">
-                  <input type="checkbox" checked={showRange} onChange={(e) => setRange(e.target.checked)} />
-                  10th–90th percentiles
-                </label>
-              )}
-            </div>
-            <div className="line-key">
-              {policies.map((policy, arm) =>
-                currentView === 'table' ? (
-                  <span key={arm}>
-                    <i />
-                    {policy.name}
-                  </span>
-                ) : (
-                  <button
-                    key={arm}
-                    aria-pressed={visible[arm]}
-                    onClick={() => setVisible((old) => old.map((shown, i) => (i === arm ? !shown : shown)))}
-                  >
-                    <i />
-                    {policy.name}
-                  </button>
-                ),
-              )}
-              {metric === 'spawners' && !composition && (
-                <span>
-                  <i />
-                  Threshold ({scenario.run.threshold})
-                </span>
-              )}
-            </div>
-            {currentView === 'table' ? (
-              <div className="table-scroll">
-                <table>
-                  <caption>
-                    {metric === 'risk' || metric === 'extinction'
-                      ? 'Cumulative risks (%) and paired difference (percentage points) by projection year'
-                      : aggregate
-                        ? 'Annual pooled values and alternative-minus-reference difference (' +
-                          options[metric][1] +
-                          ')'
-                        : 'Mean by year and 10th–90th percentiles across trajectories (' +
-                          options[metric][1] +
-                          ')'}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th>Year</th>
-                      <th>Current</th>
-                      <th>Alternative</th>
-                      <th>Difference</th>
-                      {!aggregate && (
-                        <>
-                          <th>Current range</th>
-                          <th>Alternative range</th>
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.annual.map((row) => {
-                      const [a, b] = row.arms.map(config.series);
-                      return (
-                        <tr key={row.year}>
-                          <th>{row.year}</th>
-                          <td>{fmt(a.mean)}</td>
-                          <td>{fmt(b.mean)}</td>
-                          <td>{a.mean === null || b.mean === null ? '—' : signed(b.mean - a.mean)}</td>
-                          {!aggregate &&
-                            [a, b].map((v, i) => (
-                              <td key={i}>{v.low === null ? '—' : fmt(v.low) + '–' + fmt(v.high)}</td>
-                            ))}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div
-                ref={node}
-                className="plot"
-                role="img"
-                aria-label={
-                  composition ? 'Paired autumn composition' : options[metric][0] + ' for the two policies'
-                }
-              />
-            )}
-            <p className="chart-caption">
-              {composition
-                ? percentComposition
-                  ? 'Share of the pooled resident population in each class for the selected year. A population with no fish has no composition.'
-                  : 'Mean resident fish in each class for the selected year.'
-                : metric === 'risk'
-                  ? 'Percentage of trajectories that have crossed the low-spawner threshold at least once through each spring.'
-                  : metric === 'extinction'
-                    ? 'Percentage of initially occupied trajectories that have reached zero resident fish by each year.'
-                    : fisheryKeys.includes(metric)
-                      ? 'Annual pooled estimates. A gap marks an unavailable denominator or a quantity that this run did not record.'
-                      : metric === 'expectedDistinct'
-                        ? 'Values sum expectations over fishing intervals. A fish can count again in a later interval, including after movement between reaches.'
-                        : metric === 'observed'
-                          ? 'Unvisited surveys have no count. A survey can miss fish that are present.'
-                          : metric === 'landings'
-                            ? 'Realized landing events require “Draw landing events” in the run settings.'
-                            : 'Lines show the mean across trajectories. Shading shows the middle 80% of outcomes when enabled.'}
+              A female counts as a spawner when she participates and at least one male participates in the
+              same spawning unit that spring.
             </p>
-          </>
-        )}
-      </section>
-      <section className="endpoint-panel">
-        <div className="section-intro">
-          <div>
-            <h2>Final-year effects</h2>
-            <p>Alternative minus current, averaged over complete pairs.</p>
-          </div>
-        </div>
-        <div className="effects">
-          {(
-            [
-              ['Spring spawners', e.spawnersDifference, 'fish'],
-              ['Autumn density', e.densityDifference, 'fish/km'],
-              ['Large autumn fish', e.largeDifference, 'fish'],
-            ] as const
-          ).map(([name, m, unit]) => (
-            <div key={name}>
-              <span>{name}</span>
-              <strong>
-                {signed(m.estimate)} <small>{unit}</small>
-              </strong>
-            </div>
-          ))}
-        </div>
-        <details>
-          <summary>Local absence and numerical precision</summary>
-          <p>
-            {e.persistence && (
-              <>
-                Among {e.persistence.occupiedPairs} initially occupied paired trajectories, first loss counts
-                the first annual state with zero residents. At the final year,{' '}
-                {fmt(100 * e.persistence.absentAtHorizon[0])}% of all reference and{' '}
-                {fmt(100 * e.persistence.absentAtHorizon[1])}% of all alternative trajectories are empty.{' '}
-              </>
-            )}
-            A female counts as a spawner when she participates and at least one male participates in the same
-            spawning unit that spring.
-          </p>
-          <p>
-            Chance the resident population was ever empty, including at the start:{' '}
-            {fmt(e.absenceRisk[0] * 100)}% current and {fmt(e.absenceRisk[1] * 100)}% alternative. Chance
-            residents were present again after absence: {fmt(e.reoccupationRisk[0] * 100)}% and{' '}
-            {fmt(e.reoccupationRisk[1] * 100)}%, respectively.
-          </p>
-          <p>
-            Monte Carlo intervals describe sampling error at a fixed number of independent outer blocks. The
-            paired interval uses an empirical Bernstein bound. Compare it with the spread of individual
-            trajectories in the plot.
-          </p>
-        </details>
-      </section>
+            <p>
+              Chance the resident population was ever empty, including at the start:{' '}
+              {fmt(e.absenceRisk[0] * 100)}% reference and {fmt(e.absenceRisk[1] * 100)}% alternative. Chance
+              residents were present again after absence: {fmt(e.reoccupationRisk[0] * 100)}% and{' '}
+              {fmt(e.reoccupationRisk[1] * 100)}%, respectively.
+            </p>
+            <p>
+              Monte Carlo intervals describe sampling error at a fixed number of independent outer blocks. The
+              paired interval uses an empirical Bernstein bound. Compare it with the spread of individual
+              trajectories in the plot.
+            </p>
+          </details>
+        </section>
+      </details>
     </div>
   );
 }
