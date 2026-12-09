@@ -12,11 +12,12 @@ export function standardOpening(year: number): string {
   lastMay.setUTCDate(31 - sinceMonday - 2);
   return dateCode(lastMay);
 }
-export function policyOpening(season: SeasonConfig, policy: Policy) {
+export function policyOpening(season: SeasonConfig | undefined, policy: Policy) {
   if (policy.opening) return policy.opening;
   if (policy.kind && policy.kind !== 'selective-gear') return policy.kind;
-  return season.opening;
+  return season?.opening;
 }
+export const selectiveGearOnly = (p: Policy) => p.selectiveOnly ?? p.kind === 'selective-gear';
 export function applyManagementPreset(policy: Policy, kind: NonNullable<Policy['kind']>): Policy {
   const names = {
     closed: 'Closed to fishing',
@@ -90,7 +91,10 @@ export function thermalReleaseRisk(base: number, temp: number, reference: number
   const z = Math.log(base) - Math.log1p(-base) + slope * (temp - reference);
   return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
 }
-function daypartHours(hours: number, temps: Pair<number>, policy: Policy): Pair<number> {
+export function warmRecoveryRisk(atCapture: number, captureC: number, recoveryC: number, slope: number) {
+  return thermalReleaseRisk(atCapture, Math.max(captureC, recoveryC), captureC, slope);
+}
+export function daypartHours(hours: number, temps: Pair<number>, policy: Policy): Pair<number> {
   const pm = hours * (policy.afternoonShare ?? 0.5),
     advice = policy.advisory;
   const displaced = advice && temps[1] >= advice.thresholdC ? pm * advice.adherence : 0;
@@ -128,11 +132,19 @@ export function fishingSchedule(s: Scenario, policy: Policy, t: number): Fishing
     for (const input of policy.windows[w]) {
       const potential = input.annualHours?.[t] ?? input.hours;
       if (!season || !dates) {
-        result.policy.windows[w].push(input.annualHours ? { ...input, hours: potential } : input);
+        const closed = policyOpening(undefined, policy) === 'closed';
+        const selective = selectiveGearOnly(policy) && input.selectiveCompliant !== true;
+        const gear: Gear = {
+          ...input,
+          hours: closed || selective ? 0 : potential,
+          retainLegal: policy.releaseOnly ? input.retainLegal.map(() => 0) : input.retainLegal,
+          retainProtected: policy.releaseOnly ? input.retainProtected.map(() => 0) : input.retainProtected,
+        };
+        result.policy.windows[w].push(gear);
         continue;
       }
       const cal = dates[w],
-        perDay = policy.selectiveOnly && !input.selectiveCompliant ? 0 : potential / cal.days;
+        perDay = selectiveGearOnly(policy) && !input.selectiveCompliant ? 0 : potential / cal.days;
       const warm: Pair<number> = [season.dayparts![0].temperatureC, season.dayparts![1].temperatureC];
       const cool: Pair<number> = [season.coolTemperatureC, season.coolTemperatureC];
       const summer = daypartHours(perDay * cal.warmOpenDays, warm, policy);
@@ -145,20 +157,30 @@ export function fishingSchedule(s: Scenario, policy: Policy, t: number): Fishing
       result.warmHours += summer[0] + summer[1];
       result.spawnByReach[input.reach ?? 0] +=
         spawnSummer[0] + spawnSummer[1] + spawnOther[0] + spawnOther[1];
-      const atTemp = (base: number, temp: number) =>
-        thermalReleaseRisk(base, temp, season.releaseTemperatureReferenceC!, season.releaseTemperatureSlope!);
-      const mortality = ([0, 1] as const).map((d) =>
-        input.releaseMortality.map((base) =>
-          parts[d] ? (summer[d] * atTemp(base, warm[d]) + other[d] * atTemp(base, cool[d])) / parts[d] : base,
-        ),
+      const relative = input.daypartCatchability ?? [1, 1];
+      const warmExposure: Pair<number> = [summer[0] * relative[0], summer[1] * relative[1]];
+      const exposure: Pair<number> = [warmExposure[0] + other[0], warmExposure[1] + other[1]];
+      const totalExposure = exposure[0] + exposure[1];
+      const reference = season.releaseTemperatureReferenceC!, slope = season.releaseTemperatureSlope!;
+      const mortality = ([0, 1] as const).map(d =>
+        input.releaseMortality.map(base => {
+          if (!exposure[d]) return base;
+          const coolRisk = thermalReleaseRisk(base, cool[d], reference, slope);
+          const atCapture = thermalReleaseRisk(base, warm[d], reference, slope);
+          const warmRisk = d === 0
+            ? warmRecoveryRisk(atCapture, warm[d], season.recoveryTemperatureC ?? warm[d], season.recoveryTemperatureSlope ?? 0)
+            : atCapture;
+          return (warmExposure[d] * warmRisk + other[d] * coolRisk) / exposure[d];
+        }),
       ) as Pair<number[]>;
       const gear: Gear = {
         ...input,
         hours,
-        releaseMortality: input.releaseMortality.map((base, c) =>
-          hours ? (parts[0] * mortality[0][c] + parts[1] * mortality[1][c]) / hours : base,
-        ),
-        sessions: { morningShare: hours ? parts[0] / hours : 0, mortality },
+        // A segment's actual hours can be split at reach exchange with this rate held fixed.
+        catchability: hours > 0 ? input.catchability * (totalExposure / hours) : input.catchability,
+        releaseMortality: input.releaseMortality.map((base, c) => totalExposure
+          ? (exposure[0] * mortality[0][c] + exposure[1] * mortality[1][c]) / totalExposure : base),
+        sessions: { morningShare: totalExposure ? exposure[0] / totalExposure : 0, mortality },
       };
       if (policy.releaseOnly) {
         gear.retainLegal = input.retainLegal.map(() => 0);

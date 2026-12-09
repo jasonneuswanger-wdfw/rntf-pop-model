@@ -3,19 +3,46 @@ import { prepareScenario } from './validation.ts';
 import type { Feedback, Scenario } from './types.ts';
 export const sweepAxes = [
   'effort','release','compensation','exposure','structure','deposition','adherence',
-  'concentration','fidelity','recruitment-shape',
+  'concentration','fidelity','recruitment-shape','redd-correlation','arrival-source','source-pulse',
 ] as const;
 export type SweepAxis = typeof sweepAxes[number];
-export const numericSweepAxes: readonly string[] = ['effort','release','deposition','adherence','concentration','fidelity'];
+export const numericSweepAxes: readonly string[] = ['effort','release','deposition','adherence','concentration','fidelity','redd-correlation','arrival-source'];
+export function unavailableSweep(s: Scenario, axis: SweepAxis): string | undefined {
+  if ((axis === 'structure' || axis === 'compensation') && s.model.olderGrowth)
+    return 'Switch off older-fish growth competition to compare age structure or move all density feedback to another stage.';
+  if ((axis === 'arrival-source' || axis === 'source-pulse') && (s.population.boundary !== 'open' || s.reaches))
+    return 'Outside delivery and a source pulse require an open reach with annual external exchange.';
+  if (axis === 'structure' && (s.reaches || s.model.feedback !== 'recruitment'))
+    return 'Comparing length stages with annual ages requires one population and recruitment feedback.';
+  if (axis === 'compensation' && s.model.structure === 'age')
+    return 'Comparing the location of density feedback requires length stages.';
+  if (axis === 'recruitment-shape' && s.model.feedback !== 'recruitment')
+    return 'Select density feedback at egg-to-autumn recruitment to compare its two shapes.';
+  if ((axis === 'adherence' || axis === 'deposition') && !s.population.season)
+    return 'This sweep requires a scenario with a fishing calendar.';
+}
 export function sweepPoints(base: Scenario, axis: SweepAxis, levels?: number[]) {
+  const unavailable = unavailableSweep(base, axis);
+  if (unavailable) throw new Error(unavailable);
   const make = (label: string, edit: (s: Scenario) => void) => {
     const s = structuredClone(base);
     edit(s);
     return { label, scenario: prepareScenario(s) };
   };
   if (axis === 'recruitment-shape') {
-    if (base.model.feedback !== 'recruitment') throw new Error('Select density feedback at egg-to-autumn recruitment to compare its two shapes.');
     return (['beverton-holt','ricker'] as const).map(shape => make(shape === 'ricker' ? 'Ricker' : 'Beverton–Holt', s => {s.model.recruitmentShape=shape;}));
+  }
+  if (axis === 'source-pulse') return [false, true].map(shared =>
+    make(shared ? 'Focal reach and source' : 'Focal reach only', s => { s.population.sourceSharesPulse = shared; }));
+  if (axis === 'redd-correlation' || axis === 'arrival-source') {
+    const points = levels ?? (axis === 'redd-correlation' ? [0, 0.1, 0.5, 1] : [0, 0.5, 1]);
+    return points.map(fraction => {
+      if (!(fraction >= 0 && fraction <= 1)) throw new Error('Supply fractions between zero and one.');
+      return make(100 * fraction + '%', s => {
+        if (axis === 'redd-correlation') s.model.reddCorrelation = fraction;
+        else s.policies[1].sourceArrivalFraction = fraction;
+      });
+    });
   }
   if (axis === 'concentration' || axis === 'fidelity') {
     return (levels ?? [0,.25,.5,1]).map(fraction=>{
@@ -27,7 +54,6 @@ export function sweepPoints(base: Scenario, axis: SweepAxis, levels?: number[]) 
     });
   }
   if (axis === 'deposition' || axis === 'adherence') {
-    if (!base.population.season) throw new Error('This sweep requires a scenario with a fishing calendar.');
     return (levels ?? [0, 0.25, 0.5, 1]).map((fraction) => {
       if (!Number.isFinite(fraction) || fraction < 0 || fraction > 1)
         throw new Error('Supply fractions from zero through one for deposition loss or advice adherence.');

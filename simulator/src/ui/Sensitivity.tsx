@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RunResult, Scenario } from '../types';
-import { numericSweepAxes, sweepPoints } from '../comparisons';
+import { numericSweepAxes, sweepPoints, unavailableSweep } from '../comparisons';
 import { save } from './download';
 import type { SavedSweep } from '../files';
 import type { SweepAxis } from '../comparisons';
@@ -18,6 +18,9 @@ const labels: Record<SweepAxis, string> = {
   concentration: 'Alternative fishing concentration',
   fidelity: 'Annual fidelity to fishing-access class',
   'recruitment-shape': 'Egg-to-autumn recruitment law',
+  'redd-correlation': 'Correlation among eggs from one redd',
+  'arrival-source': 'Alternative policy · outside fish delivered (%)',
+  'source-pulse': 'Area affected by the annual disturbance',
 };
 const desc: Record<SweepAxis, string> = {
   deposition:
@@ -39,23 +42,28 @@ const desc: Record<SweepAxis, string> = {
     'Hold low-density egg survival and maximum mean recruits per habitat kilometre fixed while comparing Beverton–Holt and Ricker.',
   structure:
     'Compare a length-stage projection with an annual-age projection initialized from the same fish.',
+  'redd-correlation': 'Vary the survival correlation between eggs from the same female. Both policies keep the selected mean egg-to-autumn relationship.',
+  'arrival-source': 'Vary the fraction of prospective annual immigrants that enter under the alternative policy. Both arms draw from the same outside supply.',
+  'source-pulse': 'Compare a disturbance confined to the reach with the same disturbance affecting outside candidates before immigration.',
 };
 const pct = (n: number) => Number(n * 100).toFixed(1);
-type ResponseMetric = 'loss' | 'catchable' | 'catchRate' | 'releaseDeaths';
+type ResponseMetric = 'loss' | 'thresholdRisk' | 'catchable' | 'catchRate' | 'releaseDeaths';
 const responseLabels: Record<ResponseMetric, string> = {
   loss: 'Local extinction or first local loss by the horizon',
+  thresholdRisk: 'Low-spawner threshold risk by the horizon',
   catchable: 'Final autumn catchable fish per habitat km',
   catchRate: 'Final-year landings per angler-hour',
   releaseDeaths: 'Final-year fishing-attributable release deaths (fish)',
 };
 const responseUnits: Record<ResponseMetric, string> = {
   loss: '%',
+  thresholdRisk: '%',
   catchable: 'fish/km',
   catchRate: 'landing events/angler-hour',
   releaseDeaths: 'fish',
 };
 const formatValue = (value: number, metric: ResponseMetric) =>
-  metric === 'loss'
+  metric === 'loss' || metric === 'thresholdRisk'
     ? pct(value)
     : value.toLocaleString('en-US', {
         maximumSignificantDigits: 4,
@@ -67,6 +75,7 @@ function responseValue(result: RunResult, arm: 0 | 1, metric: ResponseMetric): n
   if (metric === 'catchable') return annual.fishery?.catchablePerKm ?? null;
   if (metric === 'catchRate') return annual.fishery?.expectedLandingsPerHour ?? null;
   if (metric === 'releaseDeaths') return annual.metrics.releaseDeaths?.mean ?? null;
+  if (metric === 'thresholdRisk') return result.endpoints?.risks[arm]?.estimate ?? null;
   return result.endpoints?.persistence?.firstLoss?.[arm]?.estimate ?? null;
 }
 type SweepRow = { label: string; result: RunResult };
@@ -90,7 +99,7 @@ function SweepPlot({
     const points = numeric ? [...rows].sort((a, b) => parseFloat(a.label) - parseFloat(b.label)) : rows;
     const x = points.map((r) => (numeric ? parseFloat(r.label) : r.label));
     const units = responseUnits[metric],
-      scale = metric === 'loss' ? 100 : 1;
+      scale = metric === 'loss' || metric === 'thresholdRisk' ? 100 : 1;
     const data = ([0, 1] as const).map((arm) => ({
       name: rows[0].result.scenario.policies[arm].name + ' · ' + (arm ? 'alternative' : 'reference'),
       x,
@@ -251,8 +260,9 @@ export default function Sensitivity({
     }
   }
   const reportScenario = rows[0]?.result.scenario ?? scenario;
+  const blocked = unavailableSweep(scenario, axis);
   const metricName =
-    metric === 'loss'
+    metric === 'thresholdRisk' ? 'At least one spring below ' + reportScenario.run.threshold + ' breeding females in ' + reportScenario.run.years + ' years' : metric === 'loss'
       ? (reportScenario.population.boundary === 'closed' ? 'Local extinction' : 'First local loss') +
         ' by year ' +
         reportScenario.run.years
@@ -261,7 +271,7 @@ export default function Sensitivity({
     <section className="card sweep-results" aria-labelledby="sensitivity-title">
       <div className="card-heading">
         <h3 id="sensitivity-title">Sensitivity analysis</h3>
-        <button type="button" onClick={running ? stop : launch}>
+        <button type="button" disabled={!running && Boolean(blocked)} title={blocked} onClick={running ? stop : launch}>
           {running ? 'Cancel sweep' : 'Run sweep'}
         </button>
       </div>
@@ -278,7 +288,7 @@ export default function Sensitivity({
           }}
         >
           {Object.entries(labels).map(([value, label]) => (
-            <option key={value} value={value}>
+            <option key={value} value={value} disabled={Boolean(unavailableSweep(scenario, value as SweepAxis))}>
               {label}
             </option>
           ))}
@@ -304,7 +314,7 @@ export default function Sensitivity({
         conditional estimate.
       </p>
       <p role="status" className="message">
-        {status}
+        {blocked ?? status}
       </p>
       {rows.length > 0 && source !== JSON.stringify(scenario) && (
         <p className="stale">The sweep used the previous inputs.</p>
@@ -317,7 +327,7 @@ export default function Sensitivity({
               <caption>
                 {metricName} · {reportScenario.population.taxon} across {reportScenario.population.habitatKm}{' '}
                 habitat km.
-                {metric === 'loss'
+                {metric === 'thresholdRisk' ? ' Counts all paired paths with at least one spring below the selected threshold.' : metric === 'loss'
                   ? ' First loss counts the first empty annual population among initially occupied trajectories, including those recolonized later.'
                   : metric === 'catchRate'
                     ? ' Expected landing events, including repeats, divided by realized angler-hours pooled across the final year.'
@@ -335,10 +345,10 @@ export default function Sensitivity({
                     <small>Alternative · {responseUnits[metric]}</small>
                   </th>
                   <th>
-                    Alternative − reference ({metric === 'loss' ? 'percentage points' : responseUnits[metric]}
+                    Alternative − reference ({metric === 'loss' || metric === 'thresholdRisk' ? 'percentage points' : responseUnits[metric]}
                     )
                   </th>
-                  {metric === 'loss' && <th>95% simulation-error interval on difference</th>}
+                  {(metric === 'loss' || metric === 'thresholdRisk') && <th>95% simulation-error interval on difference</th>}
                   <th>Paired trajectories</th>
                   <th>Result</th>
                 </tr>
@@ -348,23 +358,23 @@ export default function Sensitivity({
                   const a = responseValue(result, 0, metric),
                     b = responseValue(result, 1, metric);
                   const d = a != null && b != null ? b - a : null;
-                  const interval = metric === 'loss' ? result.endpoints?.persistence?.difference : null;
+                  const interval = metric === 'thresholdRisk' ? result.endpoints?.riskDifference : result.endpoints?.persistence?.difference;
                   return (
                     <tr key={label}>
                       <th scope="row">{label}</th>
                       <td>
-                        {a == null ? 'unavailable' : formatValue(a, metric) + (metric === 'loss' ? '%' : '')}
+                        {a == null ? 'unavailable' : formatValue(a, metric) + (metric === 'loss' || metric === 'thresholdRisk' ? '%' : '')}
                       </td>
                       <td>
-                        {b == null ? 'unavailable' : formatValue(b, metric) + (metric === 'loss' ? '%' : '')}
+                        {b == null ? 'unavailable' : formatValue(b, metric) + (metric === 'loss' || metric === 'thresholdRisk' ? '%' : '')}
                       </td>
                       <td>
                         {d == null
                           ? 'unavailable'
                           : formatValue(d, metric) +
-                            (metric === 'loss' ? ' percentage points' : ' ' + responseUnits[metric])}
+                            (metric === 'loss' || metric === 'thresholdRisk' ? ' percentage points' : ' ' + responseUnits[metric])}
                       </td>
-                      {metric === 'loss' && (
+                      {(metric === 'loss' || metric === 'thresholdRisk') && (
                         <td>
                           {interval && interval.low !== null && interval.high !== null
                             ? pct(interval.low) + ' to ' + pct(interval.high) + ' percentage points'
@@ -398,11 +408,10 @@ export default function Sensitivity({
           Save sweep
         </button>
       )}
-      {rows.length > 0 && metric === 'loss' && (
+      {rows.length > 0 && (metric === 'loss' || metric === 'thresholdRisk') && (
         <p className="chart-caption">
           Probabilities and differences are means over paired Monte Carlo trajectories. The interval shown is
-          simulation error for the paired estimate, not a confidence interval for biological parameter
-          uncertainty or field sampling error.
+          the uncertainty from using a finite number of paired simulations.
         </p>
       )}
     </section>

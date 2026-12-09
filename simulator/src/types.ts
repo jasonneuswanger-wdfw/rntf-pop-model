@@ -15,13 +15,15 @@ export interface Gear {
   retainLegal: number[];
   retainProtected: number[];
   releaseMortality: number[];
+  /** Warm-season morning and afternoon catchability relative to this gear on cool dates. */
+  daypartCatchability?: Pair<number>;
   reach?: number;
   firstEffortShare?: number;
   annualHours?: number[]; // Conditioned yearly angler-hours in this window.
   /** Classification of the tackle as actually used, including hooks, bait and net. */
   selectiveCompliant?: boolean;
   /** Derived within a prepared run after applying the season and advice. */
-  sessions?: { morningShare: number; mortality: Pair<number[]> };
+  sessions?: { morningShare: number; mortality: Pair<number[]> }; // Morning share of encounters.
   voluntaryCompliance?: number;
 }
 export interface ReachNetwork {
@@ -33,6 +35,8 @@ export interface ReachNetwork {
 }
 export interface Policy {
   name: string;
+  /** Present when the rule also covers contributing habitat. Fraction of potential annual entrants supplied. */
+  sourceArrivalFraction?: number;
   concentration?: number; // Fraction of lower-use fishing hours redirected within each footprint.
   kind?: 'closed' | 'standard-wa-season' | 'year-round' | 'selective-gear';
   opening?: 'closed' | 'standard-wa-season' | 'year-round';
@@ -56,6 +60,9 @@ export interface SeasonConfig {
   /** Temperature effects are supplied parameters; no slope is invented by the engine. */
   releaseTemperatureReferenceC?: number;
   releaseTemperatureSlope?: number;
+  /** Warm-morning recovery water and change in log odds per °C above the temperature at capture. */
+  recoveryTemperatureC?: number;
+  recoveryTemperatureSlope?: number;
   /** Supplied angler-presence exposure and per-exposure deposition-loss parameters. */
   spawningExposureRate?: number;
   depositionLossPerExposure?: number;
@@ -115,6 +122,8 @@ export interface Scenario {
     taxon: string;
     habitatKm: number;
     boundary: 'closed' | 'open';
+    /** Whether the autumn disturbance also reaches outside fish before they enter the annual focal unit. */
+    sourceSharesPulse?: boolean;
     censusDate: string;
     spawningDate: string; // Recurring MM-DD.
     lengthUnit: 'mm fork length';
@@ -132,6 +141,16 @@ export interface Scenario {
     structure: Structure;
     feedback: Feedback;
     exposure: 'proportional' | 'saturating';
+    /** Within-redd survival correlation strength, 0 independent and 1 maximal. */
+    reddCorrelation?: number;
+    /** Optional older-fish competition while retaining recruitment feedback. */
+    olderGrowth?: {
+      sourceBands: number[];
+      competitorBands: number[];
+      competitorWeights: number[];
+      referenceDensity: number;
+      slope: number;
+    };
     recruitmentShape?: RecruitmentShape;
     access?: { highUseFraction: number; fidelity: number };
   };

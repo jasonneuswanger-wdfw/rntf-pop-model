@@ -11,6 +11,7 @@ ROOT = HERE.parent.parent
 SITES = {
     "environment": ("projection", "const noise = stream", "previous = z;", "Draw the paired environmental history."),
     "season-effort": ("seasons", "function daypartHours", "pm - displaced]", "Shift or remove afternoon hours when the advice is triggered."),
+    "daypart-catch": ("seasons", "const relative = input.daypartCatchability", "sessions: { morningShare: totalExposure", "Weight encounters by gear, daypart and actual effort; pool mortality over those encounters."),
     "thermal-release": ("seasons", "export function thermalReleaseRisk", "Math.exp(z) / (1 + Math.exp(z))", "Evaluate release mortality for one temperature and preserve structural endpoints."),
     "encounter": ("fishing", "const rates = gears.map", "/ cap;", "Integrate gear catchability and angler-hours per kilometre with available fish."),
     "lethal": ("fishing", "const perGear = gears.map", "const h = hk + hd + bg", "Separate retained fish and deaths following a release."),
@@ -25,6 +26,8 @@ SITES = {
     "access-fidelity": ("projection", "const leaveHigh =", "mixed[width + c]", "Carry access-use class membership across the annual transition."),
     "ricker": ("projection", "if (shape === 'ricker')", "if (shape === 'ricker')", "Calculate Ricker egg survival at the realized brood density."),
     "realized-fecundity": ("projection", "const overlapHours =", "const depositionLoss =", "Draw exposed females, sum their seasonal contributions, and draw fertilized eggs."),
+    "redd-survival": ("projection", "export function reddSurvivalProbability", "strength * (goodEggWeight / totalEggWeight)", "Mix independent maternal outcomes by egg contribution at the specified within-redd correlation."),
+    "donor-supply": ("projection", "const supply = schedule.sourceArrivalFraction", ": f.incoming;", "Condition actual entrants on the shared outside candidates, management footprint and source disturbance."),
     "entry": ("projection", "const entry = annualRng(23)", "const local = grouped ? allocateAccess", "Allocate recruits to their entry classes and reaches."),
     "growth": ("projection", "const departing = annualRng(30", "next[c - cell + 2 * k + x]", "Draw departure and growth among surviving fish."),
     "census": ("projection", "const pulse = ageModel", "const endCells = collapse(state, cells)", "Apply environmental losses and permitted immigration, then carry the state into the next year."),
@@ -34,11 +37,14 @@ SITES = {
     "growth-density": ("projection", "function adjustedGrowth", "return weights.map", "Adjust and renormalize growth among supported length classes."),
     "survival-density": ("projection", "export function juvenileHazard", "return finite(base * Math.exp(slope", "Apply juvenile density feedback to the pre-spawning background hazard."),
     "reach-exchange": ("reaches", "const before = segment(state", "result.survivors = segment(after", "Move residents between reaches and apply exchange between fishing periods."),
-    "resident-outcomes": ("run", "function residentFishery", "deathsPer100Releases: released", "Calculate catchable density, relative abundance and pooled catch rates."),
+    "resident-outcomes": ("run", "function residentFishery", "deathsPer100Releases,", "Calculate catchable density, relative abundance and pooled catch rates."),
     "observation": ("projection", "if (survey?.visits[t])", "observedByCategory = categories", "Apply sampling coverage, detection and observed categories on a visited date."),
     "contrast": ("run", "diffs[0] += Number(crossed", "diffs[3] += b.large - a.large", "Form paired, signed differences for the same population and input history."),
 }
 EXTRA_SITES = {
+    "thermal-release": ("seasons", "const atCapture = thermalReleaseRisk", ": atCapture;", "Combine capture temperature and subsequent warming."),
+    "redd-survival": ("projection", "const broodSurvival =", "const recruits = annualRng(22)", "Draw redd effects and surviving recruits."),
+    "growth-density": ("projection", "const postDensity = older", ": smallDensity(post.survivors)", "Measure density of the specified competing fish after the fishery."),
     "resident-outcomes": ("run", "const initiallyEmpty = initialState", "if (absent && !initiallyEmpty) losses[arm]++", "First local loss"),
     "recruit": ("projection", "export function eggSurvival", "alpha / (1 +", "Egg-to-autumn survival"),
     "age": ("projection", "function lengthsFromAge", "out[a * cells + 2 * i + x] = v", "Conditional length at age"),

@@ -8,7 +8,7 @@ import { parseRunResult } from './files.ts';
 import { sweepAxes, numericSweepAxes, sweepPoints, type SweepAxis } from './comparisons.ts';
 
 const usage =
-  'simulate example --out scenario.json | run scenario.json --out result.json [--resume partial.json] | sweep scenario.json [--axis effort|release|compensation|exposure|structure|deposition|adherence|concentration|fidelity|recruitment-shape] [--levels 0,0.5,1,2] --out sweep.json [--overwrite]';
+  'simulate example --out scenario.json | run scenario.json --out result.json [--resume partial.json] | sweep scenario.json [--axis ' + sweepAxes.join('|') + '] [--levels 0,0.5,1,2] --out sweep.json [--overwrite]';
 let interrupted = false;
 process.on('SIGINT', () => {
   interrupted = true;
@@ -82,7 +82,7 @@ async function main() {
     const raw = values.levels ?? values.effort;
     if (raw !== undefined && !numericSweepAxes.includes(axis))
       throw new Error(
-        'Numeric levels apply to effort, release mortality, seasonal deposition loss and advisory adherence.',
+        'Numeric levels apply to ' + numericSweepAxes.join(', ') + '.',
       );
     const parts = raw?.split(','),
       levels = parts?.map(Number);

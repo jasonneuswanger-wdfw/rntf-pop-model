@@ -85,17 +85,37 @@ hours redirected to morning at the same site.
  h^*_a=h_a(1-uI_A),\qquad h^*_m=h_m+v u I_A h_a,\qquad
  h_{\rm forgone}=(1-v)u I_A h_a . \label{eq:season-effort}
 \end{equation}
+Without a calendar the two supplied windows determine available hours. Closure sets
+both to zero, a release-only rule sets both conditional retention probabilities
+to zero, and selective gear requires a compliant gear declaration for active
+fishing. Dated openings and warm-water advice require a calendar.
 Zero open hours give zero fishing exposure. Use the destination's temperature
 for diverted effort. Let $d_0$ be the probability of death attributable to a
 release in a gear and size-sex class at reference temperature $T_0$. A
 scenario coefficient $\beta_T$ shifts log odds per degree Celsius of water
 temperature $T_w$ under the specified handling conditions.
 \begin{equation}
- \operatorname{logit} d(T_w)=\operatorname{logit} d_0+\beta_T(T_w-T_0),
+ \operatorname{logit} d(T_w)=\operatorname{logit} d_0+\beta_T(T_w-T_0)
+ +\beta_R\max(0,T_R-T_w),
  \qquad 0<d_0<1 . \label{eq:thermal-release}
 \end{equation}
-Keep structural zero and one fixed. Evaluate the thermal response before
-averaging exposure across dayparts. In each pre- or post-spawning fishing
+Keep structural zero and one fixed. The recovery coefficient is an additional
+change in log odds per degree of warming after a warm-morning release. Set
+the recovery temperature equal to capture temperature for all other releases,
+or set the coefficient to zero for the capture-temperature-only hypothesis.
+Evaluate the release risk separately for each exposure. Index the open
+cool/warm morning and afternoon combinations by $j$. In one gear, let $h_j$
+count actual hours after advice, $k_j$ be relative landings per hour at fixed
+vulnerable density, and $d_j$ the release risk for this fish class.
+The cool rate multiplier is one. The two warm rates are scenario inputs.
+\begin{equation}
+ \bar q=q_0\,\frac{\sum_j h_j k_j}{\sum_j h_j},\qquad
+ \bar d=\frac{\sum_j h_j k_j d_j}{\sum_j h_j k_j}. \label{eq:daypart-catch}
+\end{equation}
+Use the effective catchability as the gear rate in (\ref{eq:encounter}) and
+the encounter-weighted risk in (\ref{eq:lethal}). Zero hours or zero effective
+exposure gives zero fishing hazard. The denominator for reported landings
+per hour always counts actual hours, including hours that yield no encounters. In each pre- or post-spawning fishing
 window (or each reach segment), assume constant competing hazards equal to
 the totals integrated over its scheduled days and hours. This approximation
 preserves the effort budget and the exposure-weighted mortality probability.
@@ -238,7 +258,9 @@ male present, and $S_t$ their total.
 Participation is conditionally independent across fish given the supplied
 rates and shared environment. One participating male can fertilize the
 contributions of all participating females in the unit. Sex-specific survival
-and the counts of both sexes therefore matter at low abundance.
+and the counts of both sexes therefore matter at low abundance. A named-reach
+scenario pools males across all its reaches at spawning. A barrier separating
+breeders requires separate spawning units.
 At fixed starting counts and rates the spring mean is available in closed form.
 \begin{equation}
  \E[S_t\mid N_t,\mathrm{rates}]=
@@ -259,7 +281,7 @@ and $\kappa>0$ the maximum conditional mean recruits per habitat kilometre
 for a cohort (an asymptote under Beverton--Holt). An ovarian egg count measures fecundity before deposition and
 fertilization. Using it for $f_i$ requires evidence about these losses or an
 explicit assumption. A Beverton--Holt form for conditional mean recruitment follows
-from these draws.
+from these draws when individual eggs survive independently conditional on the brood.
 \begin{align}
  B_e\mid S &\sim\Pois\!\left(\textstyle\sum_i f_i S_i\right),&
  p_R(b)&=\frac{\alpha}{1+\alpha b/(\kappa L_p)},\nonumber\\
@@ -271,7 +293,7 @@ bounds the \emph{mean} for that habitat. The egg and survival draws permit
 demographic failures at small counts. Annual changes in egg production or
 early survival can also occur together through (\ref{eq:environment}).
 A Ricker comparator replaces the Beverton--Holt survival probability in the
-same binomial recruitment draw.
+same conditional mean law.
 \begin{equation}
  p_R(b)=\alpha\exp\!\left[-\frac{\alpha b}{\mathrm{e}\,\kappa L_p}\right].
  \label{eq:ricker}
@@ -284,6 +306,28 @@ low-density survival both produce zero recruits. Apply either shape only
 when density feedback acts between eggs and autumn. The juvenile growth
 and survival alternatives fix early survival at the Beverton--Holt reference
 egg count for that environment and population.
+For correlated early survival, represent each contributing female by one
+effective redd. In class $j$ there are $n_j$ such females, each contributing
+weight $w_j$ equal to her expected fertilized eggs after any seasonal
+deposition loss. Exclude zero weights. Conditional on the egg count and
+environment, let $p$ be the selected mean survival probability. Draw an
+independent good/bad redd indicator for each female. Aggregating identical
+females gives the following law when there are eggs.
+\begin{equation}
+ A_j\sim\Bin(n_j,p),\qquad
+ \tilde p=(1-\sqrt{\rho})p+\sqrt{\rho}\,
+ \frac{\sum_j w_j A_j}{\sum_j w_j n_j},\qquad
+ R\mid b,\tilde p\sim\Bin(b,\tilde p). \label{eq:redd-survival}
+\end{equation}
+This integrates over allocation of eggs to females in proportion to their
+egg contributions. The correlation between survival indicators for two eggs
+assigned to the same female is $\rho$, from zero to one, conditional on
+nondegenerate mean survival. Eggs assigned to different females have
+independent redd effects. The marginal mean remains the egg count times
+mean survival. With zero correlation the ordinary binomial law applies.
+For an empty brood recruitment is zero. This option applies to either
+recruitment curve and to the alternatives with fixed early survival.
+
 For a disturbance scenario let $H_r$ be angler-hours overlapping the brood's
 spawning dates and habitat in reach $r$, $a_D$ the input exposure rate per
 spawning-area angler-hour and $\delta$ the fractional seasonal deposition loss
@@ -330,22 +374,38 @@ among within-unit destinations $A_{ikx}$ and live emigrants $O_{ix}$.
  \label{eq:growth}
 \end{equation}
 A closed unit has $e_{ix}=0$ and no arrivals. In the open comparison,
-$I_{kx}\sim\Pois(\nu_{kx})$ counts external arrivals per interval and
-destination cell with $\nu_{kx}\ge0$. Each mean counts fish present on entry
-per whole modeled unit per autumn, irrespective of habitat length. A fish
+prospective arrivals follow a Poisson law by interval and
+destination cell with $\nu_{kx}\ge0$. Each mean counts prospective
+entrants per whole modeled unit per autumn under the supplied reference
+source conditions, irrespective of habitat length. A fish
 that departs and returns within the interval contributes no change in autumn
 residence. Repeated antenna detections do not constitute additional fish.
 Cells are conditionally independent
 given exogenous source conditions. A specified series of integer arrivals can
-alternatively be conditioned on directly. Couple realized external supply
-across rules while the source is assumed unaffected by them. Local production
+alternatively be conditioned on directly. Share this prospective pool
+across rules. Policy-specific delivery and a pulse affecting the source can
+thin it before fish enter the unit. Local production
 and external arrivals retain their identities in interval summaries.
 
 A disturbance option supplies a Bernoulli probability per interval and
 cell-specific survival $c_{kx}\in[0,1]$ if the event occurs. Draw one event
 for the whole unit, or supply a joint regional event history when comparing
 streams. Take $\gamma_{kx}=c_{kx}$ in an event and $\gamma_{kx}=1$ otherwise.
-The base case has $\gamma_{kx}=1$ for every cell. Given local older fish and
+The base case has $\gamma_{kx}=1$ for every cell.
+In an annual open unit share the prospective external count between policies,
+and let $s_c$ be the fraction delivered under the policy footprint. The
+default fraction is one. Let $\gamma^D_{kx}$ equal local pulse survival if
+the pulse also strikes the supplying habitat and one otherwise.
+\begin{equation}
+ J_{kx}\sim\Pois(\nu_{kx}),\qquad
+ I^c_{kx}\mid J_{kx}\sim\Bin(J_{kx},s_c\gamma^D_{kx}). \label{eq:donor-supply}
+\end{equation}
+Fixed annual histories substitute their integer counts for the prospective
+pool. Loss of an outside candidate has no entry in the local death totals.
+The donor population and its response to fishing are externally specified.
+To compare improved delivery with impaired delivery, supply a common outside
+pool large enough for both and apply a smaller fraction to the impaired policy.
+Suppress the policy superscript in $I_{kx}$ in the accounting below. Given local older fish and
 recruits, apply any pulse before immigration.
 \begin{equation}
  V_{kx}=\sum_i A_{ikx}+R_{kx},\qquad
@@ -369,7 +429,10 @@ for one full interval.
  +\pi_{kx}\E[\mu_R(B_e)\mid N_t,\mathrm{rates}]\right]+\nu_{kx}.
  \label{eq:step-mean}
 \end{equation}
-For conditioned arrival counts, replace the last mean by that count.
+The displayed expectation assumes full delivery from an unaffected source.
+For conditioned supply, substitute the prospective count for its mean.
+Multiply that term by the policy delivery fraction and external pulse survival
+when those mechanisms apply.
 Average over realized parent and egg states in the recruitment term.
 Evaluating the nonlinear law at the mean egg count changes this expectation.
 Conditional draws across cells or operations use independent innovations
@@ -423,11 +486,19 @@ For a length-stage comparison, replace $p_R(b)$ by a constant
 $\alpha_\ast\in[0,1]$ and let upward growth from the smaller classes decline
 with their crowding. For designated small bands $\mathcal{J}$, set
 $D_J=\sum_{i\in\mathcal{J},x}U^+_{ix}/L_p$ (fish/km) and $\beta\ge0$ (km/fish).
-From a row $G^0$ with positive stasis for these bands define
+Take the supplied row $G^0$ at a declared reference density. Let $D$ be
+the post-fishing density and $\mathcal J$ the responding source bands. In
+the juvenile-only alternative $D=D_J$. For the joint comparison retain
+the selected density-dependent recruitment law, designate responding
+older size bands and sum post-fishing survivors of the competing bands
+multiplied by their nonnegative relative weights per habitat kilometre.
+Use this weighted competitor density and its reference in the same law.
+Growth cannot respond in a band with a single supported destination.
+For a reference transition row define
 \begin{equation}
- G^\ast_{ikx}=
- \frac{G^0_{ikx}(1+\beta D_J)^{-\ind\{i\in\mathcal{J},\,k>i\}}}
- {\sum_h G^0_{ihx}(1+\beta D_J)^{-\ind\{i\in\mathcal{J},\,h>i\}}}.
+ F=\frac{1+\beta D_{\rm ref}}{1+\beta D},\qquad
+ W_{ik}=1+(F-1)\ind\{i\in\mathcal J,\ k>i\},
+ \qquad G^\ast_{ikx}=\frac{G^0_{ikx} W_{ik}}{\sum_h G^0_{ihx} W_{ih}}.
  \label{eq:growth-density}
 \end{equation}
 Match the rival rates to the reference egg survival and growth at a declared
@@ -485,7 +556,9 @@ External arrivals are conditioned inputs or draws from an identified source.
 Record transfers to another modeled reach as arrivals there and subtract them
 from the origin once. This operator replaces the annual exchange at any
 boundary it represents. Growth and cohort entry retain their biological dates.
-Define connected spawning units before applying the mate condition. Reapply
+All reaches in one simulated network form one connected spawning unit for
+the mate condition. A zero between-reach transfer probability in a fishing
+window does not impose a barrier at spawning. Reapply
 the fishing law to the live occupants of each reach in the next subinterval.
 This variant requires seasonal exchange, residence and survey information.
 
@@ -506,7 +579,11 @@ population it is the probability of first local absence. The probability of
 an empty final autumn and the probability of an occupied autumn after an
 empty one use all trajectories, including those that start empty. The unfished denominator retains trajectories that go extinct and
 can give $F_t>100$. An unknown or zero denominator gives an unavailable
-ratio. Use a paired difference in percentage points for probabilities.
+ratio. The main catch-rate display uses expected landing events integrated over live
+fish time, pooled over actual hours fished. For simulated release events,
+report deaths attributable to release per 100 releases from pooled integer
+release deaths divided by pooled landed minus retained events, times 100.
+A year with no realized releases has no rate. Use a paired difference in percentage points for probabilities.
 For a single dated survey at the autumn census, let $h_{ix}$ be the probability
 that a resident fish occupies the sampled footprint, $p_{ix}$ its detection
 probability there, and $M_{ix,l}$ the probability a detected fish is recorded

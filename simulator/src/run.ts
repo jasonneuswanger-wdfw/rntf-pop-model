@@ -74,17 +74,17 @@ function residentFishery(
   metrics: AnnualArm['metrics'],
   km: number,
   referencePerKm: number | null,
+  deathsPer100Releases: number | null,
 ): NonNullable<AnnualArm['fishery']> {
   const catchablePerKm = metrics.large!.mean / km;
   const hours = metrics.actualHours?.mean ?? 0;
   const landed = metrics.landings?.mean;
-  const released = landed === undefined ? 0 : landed - metrics.retained!.mean;
   return {
     catchablePerKm,
     catchablePercent: referencePerKm ? (100 * catchablePerKm) / referencePerKm : null,
     expectedLandingsPerHour: hours > 0 ? metrics.expectedLandings!.mean / hours : null,
     landingsPerHour: hours > 0 && landed !== undefined ? landed / hours : null,
-    deathsPer100Releases: released > 0 ? (100 * metrics.releaseDeaths!.mean) / released : null,
+    deathsPer100Releases,
   };
 }
 class AnnualAccumulator {
@@ -132,9 +132,19 @@ class AnnualAccumulator {
     const metrics = Object.fromEntries(
       metricNames.map((k) => [k, this.metrics[k].distribution()]),
     ) as AnnualArm['metrics'];
+    // Values.total pools the exact integer events before any averages are taken.
+    const { landings, retained, releaseDeaths } = this.metrics;
+    let releaseRate: number | null = null;
+    if (landings.count > 0) {
+      const releases = landings.total - retained.total;
+      if (![landings.total, retained.total, releaseDeaths.total].every(Number.isSafeInteger) ||
+          releaseDeaths.total > releases || releases < 0)
+        throw new Error('Pooled release events must be exact counts with deaths no greater than releases.');
+      if (releases > 0) releaseRate = (releaseDeaths.total / releases) * 100;
+    }
     return {
       metrics,
-      fishery: residentFishery(metrics, km, referencePerKm),
+      fishery: residentFishery(metrics, km, referencePerKm, releaseRate),
       ...(this.daypart
         ? {
             dayparts: {

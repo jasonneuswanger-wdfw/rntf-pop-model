@@ -9,6 +9,8 @@ export function withBoundary(s: Scenario, boundary: 'closed' | 'open'): Scenario
   const n = structuredClone(s);
   n.population.boundary = boundary;
   if (boundary === 'closed') {
+    delete n.population.sourceSharesPulse;
+    for (const p of n.policies) delete p.sourceArrivalFraction;
     n.biology.emigration = n.biology.emigration.map(() => 0);
     n.biology.arrivals = n.biology.arrivals.map(() => 0);
     n.age.arrivals = n.age.arrivals.map(() => 0);

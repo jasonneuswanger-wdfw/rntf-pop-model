@@ -90,6 +90,7 @@ function Profile({
 
 export function LifeCycle({ s }: { s: Scenario }) {
   const early = s.model.feedback === 'recruitment';
+  const joint = Boolean(s.model.olderGrowth);
   const steps = [
     [
       'Autumn residents',
@@ -114,14 +115,14 @@ export function LifeCycle({ s }: { s: Scenario }) {
         ? 'Juvenile growth · density feedback'
         : s.model.structure === 'age'
           ? 'Advance age and draw length'
-          : 'Stasis or growth of older fish',
+          : joint ? 'Older growth · density feedback' : 'Stasis or growth of older fish',
     ],
   ];
   const chosen = early ? 3 : s.model.feedback === 'growth' ? 4 : 1;
   return (
     <div className="life-cycle" aria-label="Annual biological sequence">
       {steps.map(([title, detail], i) => (
-        <div key={title} className={i === chosen ? 'life-active' : ''}>
+        <div key={title} className={i === chosen || (joint && i === 4) ? 'life-active' : ''}>
           <strong>{title}</strong>
           <span>{detail}</span>
         </div>
@@ -143,6 +144,10 @@ export default function BiologyPanel({ scenario: s, onChange }: Props) {
   const ageModel = s.model.structure === 'age',
     active = s.model.feedback,
     shape = s.model.recruitmentShape ?? 'beverton-holt';
+  const eligibleOlderSources = edges
+    .map((_, i) => i)
+    .filter((i) => b.growth.slice(2 * i, 2 * i + 2).some(row => row[i] > 0 && row.slice(i + 1).some(v => v > 0)));
+  const defaultOlderBand = eligibleOlderSources.find((i) => i > 0) ?? eligibleOlderSources[0] ?? 0;
   const other: RecruitmentShape = shape === 'ricker' ? 'beverton-holt' : 'ricker';
   const alpha = b.eggSurvival,
     capacity = b.capacityPerKm,
@@ -167,6 +172,12 @@ export default function BiologyPanel({ scenario: s, onChange }: Props) {
     2 * b.referenceDensity,
     (2 * p.initial.reduce((n, v, i) => n + (b.juvenileBands[i >> 1] ? v : 0), 0)) / p.habitatKm,
   );
+  const older = s.model.olderGrowth;
+  const sourceDensity = (bands: number[], weights: number[]) =>
+    bands.reduce((total, band, j) => total + weights[j] * (p.initial[2 * band] + p.initial[2 * band + 1]), 0) / p.habitatKm;
+  const competitorMax = older
+    ? Math.max(1, 2 * older.referenceDensity, 2 * sourceDensity(older.competitorBands, older.competitorWeights))
+    : denMax;
   const row = b.growth[cell],
     base =
       ageModel && s.age.backgroundHazard
@@ -193,8 +204,7 @@ export default function BiologyPanel({ scenario: s, onChange }: Props) {
     <section id="biology" className="biology-panel" aria-labelledby="biology-heading">
       <h2 id="biology-heading">Biology through the next generation</h2>
       <p>
-        Returning residents and locally born fish join the next autumn population. The highlighted step is
-        where density changes the fate of this brood or its older neighbours.
+        Returning residents and locally born fish join the next autumn population. Highlighted steps show where density affects recruitment, survival or growth.
       </p>
       <LifeCycle s={s} />
       <div className="bio-selectors">
@@ -206,8 +216,8 @@ export default function BiologyPanel({ scenario: s, onChange }: Props) {
             onChange={(e) => patch({ feedback: e.target.value as Feedback })}
           >
             <option value="recruitment">Fertilized eggs to first autumn</option>
-            <option value="growth">Growth of surviving juveniles</option>
-            <option value="juvenile-survival">Juvenile survival to spawning</option>
+            <option value="growth" disabled={Boolean(s.model.olderGrowth)}>Growth of surviving juveniles</option>
+            <option value="juvenile-survival" disabled={Boolean(s.model.olderGrowth)}>Juvenile survival to spawning</option>
           </select>
         </label>
         {active === 'recruitment' && (
@@ -221,6 +231,77 @@ export default function BiologyPanel({ scenario: s, onChange }: Props) {
               <option value="ricker">Ricker</option>
             </select>
           </label>
+        )}
+        <label className="bio-range-label">
+          Redd-level survival correlation <strong>{fmt(s.model.reddCorrelation ?? 0)}</strong>
+          <input
+            type="range" min="0" max="1" step="0.01" value={s.model.reddCorrelation ?? 0}
+            onChange={(e) => patch({ reddCorrelation: e.currentTarget.valueAsNumber })}
+            aria-label="Redd-level survival correlation"
+          />
+          <small>Applies under every mean feedback law. At 0, eggs survive independently. At 1, eggs from the same female survive or fail together. The mean recruits at a given egg count stays the same.</small>
+        </label>
+        {active === 'recruitment' && s.model.structure === 'length' && (
+          <div className="older-growth-editor">
+            <label className="bio-toggle">
+              <input type="checkbox" checked={Boolean(older)} disabled={!eligibleOlderSources.length}
+                onChange={e => {
+                  if (!e.currentTarget.checked) return patch({olderGrowth: undefined});
+                  const competitors = edges.map((_, i) => i).filter(i => i >= defaultOlderBand);
+                  const weights = competitors.map(() => 1);
+                  patch({olderGrowth: {sourceBands: [defaultOlderBand], competitorBands: competitors,
+                    competitorWeights: weights, referenceDensity: sourceDensity(competitors, weights), slope: 0}});
+                  setSource(defaultOlderBand);
+                }} />
+              Enable older-fish growth competition
+            </label>
+            {older && <>
+              <p>Recruitment keeps its selected law. In the growth graph below, competitors change the odds of moving to a larger band. A weight of one counts each fish once.</p>
+              <div className="older-growth-bands">
+                <fieldset><legend>Length bands whose growth responds</legend>
+                  {edges.map((_, i) => {
+                    const selected = older.sourceBands.includes(i);
+                    return <label key={i}><input type="checkbox" checked={selected}
+                      disabled={!eligibleOlderSources.includes(i) || (selected && older.sourceBands.length === 1)}
+                      onChange={e => patch({olderGrowth: {...older, sourceBands: e.currentTarget.checked
+                        ? [...older.sourceBands, i] : older.sourceBands.filter(v => v !== i)}})} />
+                      {bandName(edges, i)}</label>;
+                  })}
+                </fieldset>
+                <fieldset><legend>Competitor bands and relative weights</legend>
+                  {edges.map((_, i) => {
+                    const j = older.competitorBands.indexOf(i);
+                    const onlyPositive = j >= 0 && older.competitorWeights[j] > 0 &&
+                      older.competitorWeights.filter(w => w > 0).length === 1;
+                    return <div key={i}>
+                      <label><input type="checkbox" checked={j >= 0} disabled={onlyPositive}
+                        onChange={e => {
+                          const include = e.currentTarget.checked;
+                          patch({olderGrowth: {...older,
+                            competitorBands: include ? [...older.competitorBands, i] : older.competitorBands.filter((_, k) => k !== j),
+                            competitorWeights: include ? [...older.competitorWeights, 1] : older.competitorWeights.filter((_, k) => k !== j)}});
+                        }} />{bandName(edges, i)}</label>
+                      {j >= 0 && <label>Relative weight <b>{fmt(older.competitorWeights[j])}</b>
+                        <input type="range" aria-label={'Competitor weight for ' + bandName(edges, i)}
+                          min={onlyPositive ? Math.min(0.01, older.competitorWeights[j]) : 0}
+                          max={Math.max(5, older.competitorWeights[j])} step="any" value={older.competitorWeights[j]}
+                          onChange={e => patch({olderGrowth: {...older, competitorWeights: older.competitorWeights.map(
+                            (v, k) => k === j ? e.currentTarget.valueAsNumber : v)}})} /></label>}
+                    </div>;
+                  })}
+                </fieldset>
+              </div>
+              <label className="bio-range-label">Reference competitor density (weighted fish/habitat km) <strong>{fmt(older.referenceDensity)}</strong>
+                <input type="range" min="0" step="any" max={Math.max(100, competitorMax)} value={older.referenceDensity}
+                  onChange={e => patch({olderGrowth: {...older, referenceDensity: e.currentTarget.valueAsNumber}})} />
+              </label>
+              <label className="bio-range-label">Growth competition slope (km/weighted fish) <strong>{fmt(older.slope)}</strong>
+                <input type="range" min="0" max={Math.max(0.2, older.slope)} step="any" value={older.slope}
+                  onChange={e => patch({olderGrowth: {...older, slope: e.currentTarget.valueAsNumber}})} />
+              </label>
+              <small>Zero slope preserves growth at all densities. Switch off this comparison to move feedback to juvenile survival or growth alone, or to switch to age structure.</small>
+            </>}
+          </div>
         )}
       </div>
       <p className="bio-conditions">
@@ -372,17 +453,19 @@ export default function BiologyPanel({ scenario: s, onChange }: Props) {
               <p>
                 Probability a surviving resident in the selected band enters any larger fork-length band by
                 next autumn.{' '}
-                {active === 'growth' && b.juvenileBands[band]
+                {older?.sourceBands.includes(band)
+                  ? 'Weighted competitor density after fishing changes its odds of growing into a larger band.'
+                  : active === 'growth' && b.juvenileBands[band]
                   ? 'Post-fishing juvenile density changes its upward transition odds.'
                   : 'This scenario keeps the transition row fixed across densities for this band.'}
               </p>
               <Profile
                 curves={[{ name: 'Survivors moving up (%)', at: growthAt }]}
-                xMax={denMax}
+                xMax={competitorMax}
                 height={100}
-                xLabel="Surviving juveniles per habitat km after summer fishing"
+                xLabel={older ? "Weighted competitor fish per habitat km after summer fishing" : "Surviving juveniles per habitat km after summer fishing"}
                 yLabel="Surviving fish reaching a larger band by autumn (%)"
-                markerLabel="Inspect post-fishing density (juveniles/km)"
+                markerLabel={older ? "Inspect competitor density (weighted fish/km)" : "Inspect post-fishing density (juveniles/km)"}
               />
             </>
           )}

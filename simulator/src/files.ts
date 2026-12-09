@@ -3,6 +3,7 @@ import { metricNames } from './types.ts';
 import type { RunResult } from './types.ts';
 import { sweepAxes } from './comparisons.ts';
 import { prepareScenario } from './validation.ts';
+import { usedLegacyWindowRules } from './version.ts';
 
 const number = z.number().finite(),
   count = number.int().nonnegative(),
@@ -72,7 +73,7 @@ const annualArm = z.object({
       catchablePercent: number.nonnegative().nullable(),
       expectedLandingsPerHour: number.nonnegative().nullable(),
       landingsPerHour: number.nonnegative().nullable(),
-      deathsPer100Releases: number.min(0).max(100).nullable(),
+      deathsPer100Releases: number.min(0).max(100 + 8 * Number.EPSILON * 100).nullable(),
     })
     .optional(),
 });
@@ -178,6 +179,22 @@ export function parseRunResult(input: unknown): RunResult {
           .join('; '),
     );
   const result = checked.data;
+  for (const year of result.annual) for (const arm of year.arms) {
+    if (!arm.fishery || (arm.fishery.deathsPer100Releases ?? 0) <= 100) continue;
+    // Early writers divided separately rounded means. The population metrics
+    // and completed-pair count allow recovery of their whole event counts.
+    const totals = [arm.metrics.landings, arm.metrics.retained, arm.metrics.releaseDeaths].map(metric => {
+      if (!metric) return NaN;
+      const value = metric.mean * result.completedPairs, nearest = Math.round(value);
+      const tolerance = Math.min(0.25, 4 * Number.EPSILON * Math.max(1, value));
+      return Number.isSafeInteger(nearest) && nearest >= 0 && Math.abs(value - nearest) <= tolerance ? nearest : NaN;
+    });
+    const [landed, retained, deaths] = totals;
+    if (!usedLegacyWindowRules(result.identity.preparation) ||
+        deaths <= 0 || !Number.isFinite(deaths) || landed - retained !== deaths)
+      throw new Error('Result file: deathsPer100Releases above 100 without a supported legacy all-releases-died count.');
+    arm.fishery.deathsPer100Releases = 100;
+  }
   // Preserve missing historical evidence identities when viewing a saved analysis.
   const envelope = z
     .object({

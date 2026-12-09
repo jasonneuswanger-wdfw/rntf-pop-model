@@ -87,6 +87,12 @@ export default function App() {
       JSON.stringify(cached.population.lengthEdges) === JSON.stringify(restored.population.lengthEdges);
     if (cached && sameCells) {
       restored.biology.emigration = [...cached.biology.emigration];
+      if (!cached.reaches && !restored.reaches) {
+        restored.population.sourceSharesPulse = cached.population.sourceSharesPulse;
+        restored.policies.forEach((p, arm) => {
+          p.sourceArrivalFraction = cached.policies[arm].sourceArrivalFraction;
+        });
+      }
       restored.biology.arrivals = [...cached.biology.arrivals];
       if (cached.age.arrivals.length === restored.age.arrivals.length)
         restored.age.arrivals = [...cached.age.arrivals];

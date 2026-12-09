@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { policyOpening, selectiveGearOnly } from './seasons.ts';
 import type { Scenario } from './types.ts';
+import { defaultAccess } from './fishing.ts';
 
 const text = z.string().trim().min(1);
 const value = z.number().finite();
@@ -26,6 +28,7 @@ const gear = rec({
   retainLegal: probabilityRow,
   retainProtected: probabilityRow,
   releaseMortality: probabilityRow,
+  daypartCatchability: z.tuple([nonnegative, nonnegative]).optional(),
 });
 const reachWindow = rec({
   firstHazardShare: probability,
@@ -41,6 +44,7 @@ const reaches = rec({
 });
 const policy = rec({
   name: text,
+  sourceArrivalFraction: probability.optional(),
   concentration: probability.optional(),
   kind: z.enum(['closed', 'standard-wa-season', 'year-round', 'selective-gear']).optional(),
   opening: z.enum(['closed', 'standard-wa-season', 'year-round']).optional(),
@@ -67,6 +71,7 @@ const shape = rec({
     taxon: text,
     habitatKm: value.positive(),
     boundary: z.enum(['open', 'closed']),
+    sourceSharesPulse: z.boolean().optional(),
     censusDate: calendarDay,
     spawningDate: calendarDay,
     lengthUnit: z.literal('mm fork length'),
@@ -94,6 +99,8 @@ const shape = rec({
         .length(2),
       releaseTemperatureReferenceC: value,
       releaseTemperatureSlope: value,
+      recoveryTemperatureC: value.optional(),
+      recoveryTemperatureSlope: nonnegative.optional(),
       spawningExposureRate: nonnegative.optional(),
       depositionLossPerExposure: probability.optional(),
     }).optional(),
@@ -154,6 +161,14 @@ const shape = rec({
     structure: z.enum(['length', 'age']),
     feedback: z.enum(['recruitment', 'growth', 'juvenile-survival']),
     exposure: z.enum(['proportional', 'saturating']),
+    reddCorrelation: probability.optional(),
+    olderGrowth: rec({
+      sourceBands: z.array(integer).min(1),
+      competitorBands: z.array(integer).min(1),
+      competitorWeights: z.array(nonnegative).min(1),
+      referenceDensity: nonnegative,
+      slope: nonnegative,
+    }).optional(),
     recruitmentShape: z.enum(['beverton-holt', 'ricker']).optional(),
     access: rec({ highUseFraction: value.gt(0).lt(1), fidelity: probability }).optional(),
   }),
@@ -236,6 +251,11 @@ export function prepareScenario(input: unknown, options?: { savedResult?: boolea
     );
   }
   const s: Scenario = parsed.data;
+  if (!options?.savedResult) {
+    if (!s.model.access) s.model.access = { ...defaultAccess };
+    if (s.population.season)
+      for (const policy of s.policies) policy.afternoonShare ??= 0.5;
+  }
   if (s.run.years > 100 && !options?.savedResult)
     fail('run.years', 'an integer from 1 through 100 for a new simulation', s.run.years);
   const { population: p, biology: b, age, environment: e, run } = s;
@@ -261,15 +281,22 @@ export function prepareScenario(input: unknown, options?: { savedResult?: boolea
         'two disjoint ordered fishing periods on the same local day',
         am.start + '–' + am.end + ' and ' + pm.start + '–' + pm.end,
       );
-    s.policies.forEach((pol, i) => {
-      if (pol.selectiveOnly && pol.windows.flat().some((g) => g.selectiveCompliant === undefined))
-        fail(
-          'policies.' + i + '.windows',
-          'each gear classified for selective-gear compliance',
-          'an unclassified gear',
-        );
-    });
+    if ((season.recoveryTemperatureSlope ?? 0) > 0 && season.recoveryTemperatureC === undefined)
+      fail('population.season.recoveryTemperatureC', 'recovery water temperature in °C for a positive recovery slope', 'missing');
   }
+  s.policies.forEach((pol, i) => {
+    const path = 'policies[' + i + ']';
+    const gears = pol.windows.flat();
+    if (!p.season && options?.savedResult) return; // Older engines accepted and ignored these flags.
+    if (selectiveGearOnly(pol) && policyOpening(p.season, pol) !== 'closed'
+        && gears.some(g => g.selectiveCompliant === undefined && (g.annualHours ?? [g.hours]).some(h => h > 0)))
+      fail(path + '.windows', 'each gear classified for selective-gear compliance', 'an unclassified gear');
+    if (p.season) return;
+    const opening = policyOpening(undefined, pol);
+    if (opening && opening !== 'closed') fail(path + '.opening', 'population.season for dated fishing rules', opening);
+    if (pol.advisory || pol.afternoonShare !== undefined || gears.some(g => g.daypartCatchability !== undefined))
+      fail(path, 'population.season for advice, daypart effort or warm-day catchability', 'daypart or advisory inputs');
+  });
   const bands = p.lengthEdges.length,
     cells = bands * 2;
   if (p.lengthEdges[0] !== 0 || p.lengthEdges.some((edge, i) => i > 0 && edge <= p.lengthEdges[i - 1])) {
@@ -305,6 +332,32 @@ export function prepareScenario(input: unknown, options?: { savedResult?: boolea
   });
   if (s.model.feedback !== 'recruitment' && !b.juvenileBands.some(Boolean))
     fail('biology.juvenileBands', 'at least one juvenile band for this alternative', b.juvenileBands);
+  const older = s.model.olderGrowth;
+  if (older) {
+    if (s.model.structure !== 'length')
+      fail('model.olderGrowth', 'unset for annual-age structure', older);
+    if (older.competitorBands.length !== older.competitorWeights.length)
+      fail('model.olderGrowth', 'competitorBands and competitorWeights with equal lengths', older);
+    if (s.model.feedback !== 'recruitment')
+      fail('model.olderGrowth', 'recruitment feedback for the older-growth comparator', s.model.feedback);
+    older.sourceBands.forEach((band, i) => {
+      if (band >= bands) fail('model.olderGrowth.sourceBands[' + i + ']', 'a length-band index below ' + bands, band);
+    });
+    older.competitorBands.forEach((band, i) => {
+      if (band >= bands) fail('model.olderGrowth.competitorBands[' + i + ']', 'a length-band index below ' + bands, band);
+    });
+    if (new Set(older.sourceBands).size !== older.sourceBands.length)
+      fail('model.olderGrowth.sourceBands', 'unique affected length bands', older.sourceBands);
+    if (new Set(older.competitorBands).size !== older.competitorBands.length)
+      fail('model.olderGrowth.competitorBands', 'unique competitor band indices', older.competitorBands);
+    if (older.competitorWeights.every((weight) => weight === 0))
+      fail('model.olderGrowth.competitorWeights', 'at least one positive competitor weight', older.competitorWeights);
+    older.sourceBands.forEach((band, i) => {
+      const rows = b.growth.slice(2 * band, 2 * band + 2);
+      if (!rows.some(row => row[band] > 0 && row.slice(band + 1).some(x => x > 0)))
+        fail('model.olderGrowth.sourceBands[' + i + ']', 'an affected class with positive stasis and upward growth for at least one sex', band);
+    });
+  }
   if (p.boundary === 'closed' && [...b.emigration, ...b.arrivals].some((x) => x !== 0))
     fail('biology.emigration / arrivals', 'all zero for a closed population', 'positive exchange');
   if (s.model.structure === 'age') {
@@ -397,6 +450,15 @@ export function prepareScenario(input: unknown, options?: { savedResult?: boolea
       length(row, means.length, 'arrivalHistory[' + t + ']');
       if (p.boundary === 'closed' && row.some((v) => v !== 0))
         fail('arrivalHistory', 'no arrivals in a closed population', row);
+    });
+  }
+  if (p.boundary === 'closed' || s.reaches) {
+    const boundary = s.reaches ? 'named reaches with supplied seasonal arrivals' : 'closed population';
+    if (p.sourceSharesPulse)
+      fail('population.sourceSharesPulse', 'an open single unit with annual external supply', boundary);
+    s.policies.forEach((pol, i) => {
+      if (pol.sourceArrivalFraction !== undefined)
+        fail('policies[' + i + '].sourceArrivalFraction', 'an open single unit with annual external supply', boundary);
     });
   }
   if (s.reaches) {

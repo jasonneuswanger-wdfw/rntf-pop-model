@@ -2,6 +2,29 @@
 
 Each group follows one displayed equation of the [projection law](projection-specification.tex). The last group covers additional symbols introduced in the text. A letter can have different meanings in different parts of the law.
 
+## Correlated survival of eggs in the same redd {#terms-redd-survival}
+
+- $A_{j}$ — **Favorable redd count.** Number of females in the group that draw a favorable redd effect in this brood.
+- $n_{j}$ — **Contributing females.** Number in this group with a male present and a positive mean contribution after any egg-deposition loss.
+- $p$ — **Mean egg survival.** Probability that a fertilized egg reaches first autumn conditional on the egg count and environment, before drawing redd effects.
+- $\tilde{p}$ — **Brood survival probability after redd effects.** Fecundity-weighted chance of surviving for an egg from this realized set of redds.
+- $\rho$ — **Within-redd survival correlation.** Correlation of two egg-survival indicators from the same effective redd, conditional on the brood and its environment.
+- $w_{j}$ — **Egg weight per female.** Expected fertilized eggs per contributing female in the group after seasonal deposition loss.
+- $R$ — **Local recruits.** Number of fertilized eggs that survive to the autumn population.
+- $b$ — **Realized egg count.** Total fertilized eggs in this brood.
+- $j$ — **Group of females.** Index of females with the same egg contribution and spawning-disturbance status.
+- $\operatorname{Binomial}$ — **Binomial draw.** Number of successes in the stated number of conditionally independent trials at the supplied probability.
+
+## Outside supply under a policy {#terms-donor-supply}
+
+- $J_{k x}$ — **Prospective immigrants.** Outside fish of this destination class per modeled reach and autumn under the supplied reference source conditions.
+- $\nu_{k x}$ — **Mean prospective supply.** Expected outside candidates in this class per whole modeled unit and year.
+- $I_{k x}^{c}$ — **Delivered immigrants.** Fish entering the modeled unit in this policy and destination class after outside survival and delivery.
+- $s_{c}$ — **Policy delivery fraction.** Fraction of prospective immigrants that would enter under this policy in the absence of a shared source pulse.
+- $\gamma_{k x}^{D}$ — **External pulse survival.** Chance a potential entrant of this class survives the disturbance in supplying habitat, equal to one for a focal-only pulse.
+- $\operatorname{Poisson}$ — **Poisson draw.** Nonnegative integer candidate count with the stated conditional mean.
+- $\operatorname{Binomial}$ — **Binomial delivery.** Number of candidates entering, with each conditionally retained at the stated probability.
+
 ## Environmental history {#terms-environment}
 
 - $Z_{0}$ — **Initial environmental state.** Vector of shared stream conditions at the beginning of a replicate.
@@ -29,6 +52,19 @@ Each group follows one displayed equation of the [projection law](projection-spe
 - $d_{0}$ — **Reference release mortality.** Fishing-attributable death probability per release for this gear and fish class at the reference temperature.
 - $\beta_{T}$ — **Thermal slope.** Change in log odds of death per release for each one-degree Celsius change in water temperature.
 - $T_{0}$ — **Reference temperature.** Water temperature in degrees Celsius at which the specified baseline release mortality applies.
+
+- $\beta_{R}$ — **Recovery-warming slope.** Additional change in log odds of death per degree Celsius of warming after a morning release during the warm dates.
+- $T_{R}$ — **Recovery temperature.** Scenario water temperature after a warm-morning release, set to capture temperature for other releases.
+
+## Catchability and mortality across fishing hours {#terms-daypart-catch}
+
+- $\bar{q}$ — **Effective gear catchability.** Landings per reference fish per unit of effort density (angler-hours per fished kilometre), averaged across actual fishing hours.
+- $q_{0}$ — **Cool-hour catchability.** Reference gear landing rate per fish per unit of effort density in cool water.
+- $h_{j}$ — **Daypart effort.** Angler-hours actually fished in this warm or cool morning or afternoon for the given gear and window.
+- $k_{j}$ — **Relative catchability.** Multiplier on cool-hour gear catchability at the same vulnerable density.
+- $d_{j}$ — **Daypart release mortality.** Fishing-attributable probability of death per release of a fish of this class under this exposure.
+- $\bar{d}$ — **Encounter-weighted release mortality.** Mean probability of death per release, weighting by relative catchability times hours.
+- $j$ — **Fishing daypart.** One warm or cool morning or afternoon stratum in the window.
 
 ## Landing intensity {#terms-encounter}
 
@@ -234,14 +270,18 @@ Each group follows one displayed equation of the [projection law](projection-spe
 
 ## Density and growth {#terms-growth-density}
 
-- $G_{i k x}^{\ast}$ — **Adjusted growth probability.** Probability of this size transition after applying juvenile density feedback and normalizing the row.
+- $G_{i k x}^{\ast}$ — **Adjusted growth probability.** Probability of this size transition after adjusting its odds for the designated competitor density and normalizing the row.
 - $G_{i k x}^{0}$, $G_{i h x}^{0}$ — **Baseline growth weight.** Reference transition weight used before density-dependent upward growth is applied.
-- $\beta$ — **Growth sensitivity to density.** Coefficient in kilometres per fish controlling how juvenile crowding changes the weights on upward growth.
-- $D_{J}$ — **Juvenile density after fishing.** Post-spawn survivors in the designated juvenile bands per kilometre of accessible habitat.
+- $\beta$ — **Growth sensitivity to density.** Coefficient in kilometres per weighted competing fish controlling the effect of crowding on upward transition odds.
+- $W_{i k}$, $W_{i h}$ — **Growth weight multiplier.** Factor applied to a supported destination from this source band, equal to one for stasis and for unaffected source bands.
 - $i$ — **Source size class.** The sum or product runs over the indicated starting size classes.
-- $\mathcal{J}$ — **Juvenile size classes.** The set of fork-length bands designated as juveniles for this density response.
+- $\mathcal{J}$ — **Juvenile size classes.** The fork-length bands whose upward transitions respond to competitor density.
 - $k$ — **Destination size class.** This index identifies a fork-length band after recruitment or growth.
 - $h$ — **Possible destination size.** Summation index covering every size destination in the growth row.
+
+- $F$ — **Upward-growth odds multiplier.** Ratio of upward versus stasis weights at the supplied density relative to their reference odds.
+- $D$ — **Post-fishing competitor density.** Juvenile fish or the weighted sum of designated competitor classes surviving summer fishing, per kilometre of resident habitat.
+- $D_{\mathrm{r} \mathrm{e} \mathrm{f}}$ — **Reference competitor density.** Density in the same weighted fish per habitat kilometre at which the supplied transition row applies.
 
 ## Density and juvenile survival {#terms-survival-density}
 
@@ -325,6 +365,7 @@ Each group follows one displayed equation of the [projection law](projection-spe
 - $e^{-H}$ — **Survival through the entire window.** Probability of escaping all competing causes of death over the complete fishing window.
 - $c_{kx}$ — **Survival during a population disturbance.** Probability that a locally surviving or newly recruited fish in this destination class lives through an environmental mortality event.
 - $\alpha_\ast$ — **Reference egg survival in a juvenile alternative.** Egg-to-entry probability obtained at the reference egg count when compensation is assigned to later juvenile growth or survival.
+- $D_{J}$ — **Juvenile density after fishing.** Post-spawn survivors in the designated juvenile bands per kilometre of accessible habitat.
 - $G^0$ — **Growth matrix at reference density.** Conditional growth probabilities among supported length destinations at the supplied reference density.
 - $\mathbb R$ — **Real-valued coefficient support.** All finite real values are admissible for the juvenile-density coefficient of the log mortality hazard.
 - $b_{\rm ref}$ — **Reference egg count.** Fixed egg count at which early survival is evaluated in the alternative that places density feedback after recruitment.

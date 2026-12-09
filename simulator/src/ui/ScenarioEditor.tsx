@@ -393,7 +393,7 @@ export default function ScenarioEditor({ scenario: s, onChange, onBoundary }: Pr
             }
           >
             <option value="length">Length stages</option>
-            <option value="age" disabled={Boolean(network) || s.model.feedback !== 'recruitment'}>
+            <option value="age" disabled={Boolean(network) || Boolean(s.model.olderGrowth) || s.model.feedback !== 'recruitment'}>
               Annual ages
             </option>
           </select>
@@ -410,10 +410,10 @@ export default function ScenarioEditor({ scenario: s, onChange, onBoundary }: Pr
             }
           >
             <option value="recruitment">Egg-to-autumn recruitment</option>
-            <option value="growth" disabled={age}>
+            <option value="growth" disabled={age || Boolean(s.model.olderGrowth)}>
               Juvenile growth
             </option>
-            <option value="juvenile-survival" disabled={age}>
+            <option value="juvenile-survival" disabled={age || Boolean(s.model.olderGrowth)}>
               Juvenile survival
             </option>
           </select>

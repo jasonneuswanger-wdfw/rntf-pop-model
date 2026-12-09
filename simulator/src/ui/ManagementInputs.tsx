@@ -2,6 +2,9 @@ import { useState, type ReactNode } from 'react';
 import {
   applyManagementPreset,
   calendarWindows,
+  daypartHours,
+  selectiveGearOnly,
+  warmRecoveryRisk,
   policyOpening,
   standardOpening,
   thermalReleaseRisk,
@@ -393,7 +396,27 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
       n.policies[arm].name = arm ? 'Custom alternative' : 'Custom reference';
     });
   if (!season)
-    return <p>Fishing effort for this scenario is supplied in the detailed fishing windows below.</p>;
+    return (
+      <section className="management-inputs" aria-label="Legacy fishing policy controls">
+        <div className="policy-pickers">
+          <h3>Fishing policies</h3>
+          {s.policies.map((q, i) => (
+            <fieldset key={i} className="parameter-card">
+              <legend>{i ? 'Alternative policy' : 'Reference policy'}</legend>
+              <label>
+                <input type="checkbox" checked={policyOpening(undefined, q) === 'closed'} onChange={() => edit((n) => { const next = n.policies[i]; const wasClosed = policyOpening(undefined, next) === 'closed'; next.opening = wasClosed ? undefined : 'closed'; if (wasClosed && next.kind === 'closed') { delete next.kind; next.name = 'Supplied fishing windows'; } })} />
+                Closed to fishing
+              </label>
+              <label>
+                <input type="checkbox" checked={q.releaseOnly ?? false} onChange={(e) => edit((n) => { n.policies[i].releaseOnly = e.currentTarget.checked; })} />
+                Release every landed fish
+              </label>
+              <p>These rules apply to both supplied fishing windows in each projection year.</p>
+            </fieldset>
+          ))}
+        </div>
+      </section>
+    );
   const gear = p.windows.flat()[0],
     base = gear?.releaseMortality[s.run.largeBand * 2] ?? 0;
   const temps = season.dayparts,
@@ -406,6 +429,8 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
       | 'releaseTemperatureSlope'
       | 'releaseTemperatureReferenceC'
       | 'coolTemperatureC'
+      | 'recoveryTemperatureC'
+      | 'recoveryTemperatureSlope'
       | 'spawningExposureRate'
       | 'depositionLossPerExposure',
     value: number,
@@ -426,6 +451,16 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
   }));
   const loss = season.depositionLossPerExposure ?? 0;
   const firstWindows = calendarWindows(s, p, 0);
+  const warmWindow = firstWindows[1].warmOpenDays > 0 ? 1 : 0;
+  const window = firstWindows[warmWindow];
+  const warmGear = p.windows[warmWindow].find(g => !selectiveGearOnly(p) || g.selectiveCompliant);
+  const dayHours = warmGear && window.warmOpenDays > 0
+    ? (warmGear.annualHours?.[0] ?? warmGear.hours) / window.days : 0;
+  const [morning, afternoon] = daypartHours(dayHours, [temps[0].temperatureC, temps[1].temperatureC], p);
+  const [morningRate, afternoonRate] = warmGear?.daypartCatchability ?? [1, 1];
+  const weightedMorning = morning * morningRate, weightedAfternoon = afternoon * afternoonRate;
+  const hasEncounters = warmGear && warmGear.catchability > 0 && weightedMorning + weightedAfternoon > 0;
+  const morningRisk = thermalReleaseRisk(base, temps[0].temperatureC, ref, slope);
   const pressureRows = ([0, 1] as const).flatMap((w) =>
     p.windows[w].map((g, j) => {
       const hours = g.annualHours?.[0] ?? g.hours;
@@ -525,6 +560,29 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
               )}
             />
           </Figure>
+          <Figure
+            title="Warm morning capture and recovery"
+            caption={"Deaths attributable to fishing per 100 releases · " + refLabel + ". Both bars describe the eventual risk per release."}
+          >
+            <Bars
+              items={[
+                {
+                  label: 'Capture temperature only',
+                  value: 100 * morningRisk,
+                },
+                {
+                  label: 'Including recovery warming',
+                  value: 100 * warmRecoveryRisk(
+                    morningRisk,
+                    temps[0].temperatureC,
+                    season.recoveryTemperatureC ?? temps[0].temperatureC,
+                    season.recoveryTemperatureSlope ?? 0,
+                  ),
+                },
+              ]}
+              unit="%"
+            />
+          </Figure>
           {gear && (
             <Slider
               label="Reference death probability per release"
@@ -564,6 +622,21 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
             starts the comparison.
             <Cite n={3} />
           </p>
+          <Figure title="Who fishes in the morning, and when are fish caught?"
+            caption={warmGear
+              ? warmGear.name + ' · one open warm day in the first ' + (warmWindow ? 'post-spawning' : 'pre-spawning') +
+                ' window, at the reference effort multiplier and constant vulnerable density.'
+              : 'The policy supplies no eligible gear in this window.'}>
+            {morning + afternoon > 0 ? <>
+              <Bars items={[
+                { label: 'Morning share of angler-hours', value: 100 * morning / (morning + afternoon) },
+                ...(hasEncounters ? [{label: 'Morning share of expected encounters',
+                  value: 100 * weightedMorning / (weightedMorning + weightedAfternoon)}] : []),
+              ]} unit="%" />
+              <p>{morning.toFixed(2)} morning and {afternoon.toFixed(2)} afternoon angler-hours per open warm day.
+                {!hasEncounters && ' This gear produces zero expected encounters.'}</p>
+            </> : <p>No hours fished on warm dates in this window.</p>}
+          </Figure>
         </section>
         <section className="parameter-card">
           <h3>Afternoon fishing advice</h3>
@@ -603,6 +676,17 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
             step={0.5}
             change={(v) => setSeason('coolTemperatureC', v)}
           />
+          <Slider label="Recovery water after a warm-morning release · both policies"
+            value={season.recoveryTemperatureC ?? temps[0].temperatureC} min={0} max={38} factor={1}
+            unit="°C" step={0.5} change={v => setSeason('recoveryTemperatureC', v)} />
+          <Slider label="Additional log odds of death per degree of warming after morning capture"
+            value={season.recoveryTemperatureSlope ?? 0} min={0} max={1} factor={1} unit="per °C"
+            step={0.01} change={v => edit(n => {
+              n.population.season!.recoveryTemperatureC ??= temps[0].temperatureC;
+              n.population.season!.recoveryTemperatureSlope = v;
+            })} />
+          <p>Only morning releases during the warm dates receive this extra exposure. Zero slope gives
+            the capture-temperature result. A recovery temperature at or below capture adds no heat.</p>
           <Slider
             label="Advise stopping at or above"
             value={advice.thresholdC}
@@ -879,6 +963,14 @@ export function ManagementInputs({ scenario: s, onChange }: Props) {
                     }
                   />
                 )}
+                <div className="daypart-catchability">
+                  <small>Warm-day landings per available fish per angler-hour, relative to this gear's cool-date rate.
+                    One gives equal catchability. Fishing hours are recorded in actual angler-hours.</small>
+                  {(['morning', 'afternoon'] as const).map((label, d) => (
+                    <Slider key={label} label={g.name + ' · ' + label + ' warm-day catchability'} value={(g.daypartCatchability ?? [1, 1])[d]} min={0} max={Math.max(6, ...(g.daypartCatchability ?? [1, 1]))} factor={1} unit="× cool-date rate" step={0.05}
+                      change={(v) => edit((n) => { const q = n.policies[arm].windows[w][j]; q.daypartCatchability = [...(q.daypartCatchability ?? [1, 1])] as [number, number]; q.daypartCatchability[d] = v; })} />
+                  ))}
+                </div>
                 <label>
                   <input
                     type="checkbox"

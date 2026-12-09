@@ -40,9 +40,11 @@ export function MovementSummary({ scenario: s }: { scenario: Scenario }) {
         100,
       ) + '% per fish at each exchange, by reach and length–sex class';
   } else {
+    const affectedSource = s.policies.some(p => p.sourceArrivalFraction !== undefined) || s.population.sourceSharesPulse;
     inward = s.arrivalHistory
       ? range(s.arrivalHistory.map(sum)) + ' resident fish/year · specified annual counts'
       : fmt(sum(meanArrivals(s))) + ' resident fish/year expected across the whole focal unit';
+    if (affectedSource) inward += ' before effects in the source habitat';
     outward =
       range(s.biology.emigration, 100) + '% per post-fishing survivor per year, by fork length and sex';
   }
@@ -56,6 +58,14 @@ export function MovementSummary({ scenario: s }: { scenario: Scenario }) {
         <dt>Live emigration</dt>
         <dd>{outward}</dd>
       </div>
+      {s.population.boundary === 'open' && !s.reaches && (
+        <div><dt>Autumn disturbance footprint</dt><dd>{s.population.sourceSharesPulse
+          ? 'Focal residents and prospective immigrants in source habitat'
+          : 'Focal residents before outside fish enter'}</dd></div>
+      )}
+      {s.reaches && (
+        <div><dt>Spawning access</dt><dd>One mating population across {s.reaches.names.join(', ')}</dd></div>
+      )}
     </dl>
   );
 }
@@ -169,8 +179,8 @@ export default function BoundaryControls({ scenario: s, onChange, onBoundary, sh
         <div>
           <h2 id="boundary-controls-title">Resident movement</h2>
           <p>
-            Both fishing scenarios use the same {fmt(s.population.habitatKm)} km of resident habitat and the
-            same outside supply.
+            Both fishing scenarios follow the same {fmt(s.population.habitatKm)} km of resident habitat.
+            {s.reaches && ' All named reaches must share spawning access. Model barrier-separated breeding populations in separate runs.'}
           </p>
         </div>
         <label>
@@ -199,7 +209,7 @@ export default function BoundaryControls({ scenario: s, onChange, onBoundary, sh
               </button>
             </p>
           ) : (
-            <details className="exchange-assumptions">
+            <><details className="exchange-assumptions">
               <summary>Adjust immigration and emigration</summary>
               <div className="exchange-grid">
                 <section>
@@ -276,6 +286,51 @@ export default function BoundaryControls({ scenario: s, onChange, onBoundary, sh
                 </a>
               </p>
             </details>
+            <details className="exchange-assumptions">
+              <summary>Fishing and disturbance in the habitat supplying immigrants</summary>
+              <p>The arrival counts above describe the potential outside supply before either rule.
+                The source can send fish when the focal reach is empty. Set the share delivered under
+                each policy using evidence or an explicit scenario assumption.</p>
+              <div className="exchange-grid">
+                {s.policies.map((p, arm) => {
+                  const supplied = p.sourceArrivalFraction;
+                  const update = (fraction?: number) => {
+                    const next = structuredClone(s);
+                    if (fraction === undefined) delete next.policies[arm].sourceArrivalFraction;
+                    else next.policies[arm].sourceArrivalFraction = fraction;
+                    onChange(next);
+                  };
+                  return <section key={arm}><h3>{p.name}</h3>
+                    <label>Waters covered by the fishing rule
+                      <select aria-label={p.name + ' fishing rule footprint'} value={supplied === undefined ? 'focal' : 'source'}
+                        onChange={e => update(e.currentTarget.value === 'focal' ? undefined : 1)}>
+                        <option value="focal">Focal waters only · shared outside supply</option>
+                        <option value="source">Focal waters and the source of immigrants</option>
+                      </select>
+                    </label>
+                    {supplied !== undefined && <label>Share of potential arrivals supplied under this rule
+                      <output>{fmt(100 * supplied)}% per class per year</output>
+                      <input type="range" min={0} max={100} step={1} value={100 * supplied}
+                        aria-label={p.name + ' share of potential immigrants'} aria-valuetext={fmt(100 * supplied) + '%'}
+                        onChange={e => update(e.currentTarget.valueAsNumber / 100)} />
+                    </label>}
+                  </section>;
+                })}
+              </div>
+              <label>Where does an autumn disturbance act?
+                <select aria-label="Autumn disturbance footprint" value={s.population.sourceSharesPulse ? 'source' : 'focal'}
+                  onChange={e => {
+                    const next = structuredClone(s);
+                    next.population.sourceSharesPulse = e.currentTarget.value === 'source';
+                    onChange(next);
+                  }}>
+                  <option value="focal">Focal residents, then outside fish enter</option>
+                  <option value="source">Focal residents and the source before immigration</option>
+                </select>
+              </label>
+              <p>With a shared disturbance, the same year's event and class survival probabilities also apply to prospective entrants.
+                To compare improved delivery, set a pool large enough for both rules and reduce the fraction under the more restrictive source conditions. Only arrivals reaching the focal unit count as immigrants. The matched unfished comparison uses the reference policy's outside supply.</p>
+            </details></>
           )}
         </>
       ) : (

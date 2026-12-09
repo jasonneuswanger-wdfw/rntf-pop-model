@@ -89,6 +89,9 @@
         "eq:contrast": "definition",
         "eq:season-effort": "process",
         "eq:thermal-release": "process",
+        "eq:daypart-catch": "computation",
+        "eq:redd-survival": "process",
+        "eq:donor-supply": "process",
         "eq:realized-fecundity": "process",
         "eq:resident-outcomes": "definition"
       },

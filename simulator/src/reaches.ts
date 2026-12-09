@@ -52,7 +52,8 @@ export function reachWindow(
         const g = gears[i];
         if (g.firstEffortShare === undefined)
           throw new Error('A reach gear needs its effort split at the exchange boundary.');
-        return { ...g, hours: g.hours * (second ? 1 - g.firstEffortShare : g.firstEffortShare) };
+        const share = second ? 1 - g.firstEffortShare : g.firstEffortShare;
+        return { ...g, hours: g.hours * share };
       });
       const localCounts = access
         ? n

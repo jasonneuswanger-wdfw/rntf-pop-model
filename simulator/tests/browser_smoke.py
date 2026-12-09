@@ -216,6 +216,13 @@ def check_mechanisms(page, work):
     stage.select_option("juvenile-survival")
     expect(page.locator(".life-active")).to_contain_text("Juvenile survival")
     expect(page.locator(".recruit-card")).to_contain_text("Early survival is fixed")
+    competition = page.get_by_label("Enable older-fish growth competition")
+    competition.check()
+    expect(stage.locator("option[value=growth]")).to_be_disabled()
+    page.get_by_label("Growth competition slope").press("ArrowRight")
+    expect(page.get_by_label("Inspect competitor density (weighted fish/km)", exact=True)).to_be_visible()
+    assert download(page, "Save scenario", work / "joint-growth.json")["model"]["olderGrowth"]["slope"] > 0
+    competition.uncheck()
     stage.select_option("growth")
     expect(page.locator(".life-active")).to_contain_text("Juvenile growth")
     stage.select_option("recruitment")
@@ -250,7 +257,7 @@ def check_sensitivity(page, work, workers):
     assert saved["axis"] == "effort" and len(saved["points"]) > 1
     before = len(workers)
     plot = page.locator(".sweep-figure .js-plotly-plot")
-    for metric in ("catchRate", "loss", "releaseDeaths", "catchable"):
+    for metric in ("catchRate", "loss", "thresholdRisk", "releaseDeaths", "catchable"):
         response.select_option(metric)
         for arm in (0, 1):
             ys = []
@@ -259,6 +266,8 @@ def check_sensitivity(page, work, workers):
                 last = r["annual"][-1]["arms"][arm]
                 if metric == "loss":
                     ys.append(100 * r["endpoints"]["persistence"]["firstLoss"][arm]["estimate"])
+                elif metric == "thresholdRisk":
+                    ys.append(100 * r["endpoints"]["risks"][arm]["estimate"])
                 elif metric == "releaseDeaths":
                     ys.append(last["metrics"]["releaseDeaths"]["mean"])
                 else:

@@ -30,6 +30,28 @@ function finite(value: number, process: string) {
 function dot(x: number[], y: number[]) {
   return x.reduce((v, a, i) => v + a * y[i], 0);
 }
+/** Females sharing the same expected egg contribution and disturbance class. */
+interface SpawningGroup {
+  females: number;
+  eggsPerFemale: number;
+  cell: number;
+  exposed: number;
+}
+
+/** Conditional egg survival after averaging the independent maternal effects over egg allocations. */
+export function reddSurvivalProbability(
+  groups: SpawningGroup[], p: number, correlation: number, drawGood: (g: SpawningGroup) => number,
+) {
+  if (correlation === 0 || p === 0 || p === 1) return p;
+  let goodEggWeight = 0, totalEggWeight = 0;
+  for (const group of groups) {
+    totalEggWeight += group.eggsPerFemale * group.females;
+    goodEggWeight += group.eggsPerFemale * drawGood(group);
+  }
+  if (!(totalEggWeight > 0)) throw new Error('Positive egg count requires a contributing female.');
+  const strength = Math.sqrt(correlation);
+  return (1 - strength) * p + strength * (goodEggWeight / totalEggWeight);
+}
 function shiftProbability(p: number, offset: number) {
   if (p === 0 || p === 1) return p;
   const z = Math.log(p) - Math.log1p(-p) + offset;
@@ -130,9 +152,15 @@ function countsByBand(cells: number[]): number[] {
 }
 export function adjustedGrowth(row: number[], sourceBand: number, s: Scenario, density: number) {
   const b = s.biology;
-  if (s.model.feedback !== 'growth' || !b.juvenileBands[sourceBand] || b.growthSlope === 0) return row;
+  const older = s.model.olderGrowth;
+  const applies = older ? older.sourceBands.includes(sourceBand)
+    : s.model.feedback === 'growth' && b.juvenileBands[sourceBand];
+  if (!applies) return row;
+  const slope = older?.slope ?? b.growthSlope;
+  const reference = older?.referenceDensity ?? b.referenceDensity;
+  if (slope === 0 || density === reference) return row;
   const factor = finite(
-    (1 + b.growthSlope * b.referenceDensity) / (1 + b.growthSlope * density),
+    (1 + slope * reference) / (1 + slope * density),
     'Density-dependent growth',
   );
   const weights = row.map((v, k) => (k > sourceBand ? v * factor : v));
@@ -271,6 +299,8 @@ function one(
       eggMean = 0,
       undisturbedEggMean = 0,
       exposedFemales = 0;
+    const correlation = s.model.reddCorrelation ?? 0;
+    const reddGroups: SpawningGroup[] = [];
     pre.survivors.forEach((n, c) => {
       if (n === 0) return;
       const cell = c % cells,
@@ -292,6 +322,12 @@ function one(
       exposedFemales += exposed;
       undisturbedEggMean += spawning * contribution;
       eggMean += (spawning - exposed + exposed * (1 - loss)) * contribution;
+      if (correlation > 0 && contribution > 0 && spawning > 0) {
+        const unaffected = loss === 0 ? spawning : spawning - exposed;
+        if (unaffected > 0) reddGroups.push({ females: unaffected, eggsPerFemale: contribution, cell: c, exposed: 0 });
+        if (loss > 0 && loss < 1 && exposed > 0)
+          reddGroups.push({ females: exposed, eggsPerFemale: contribution * (1 - loss), cell: c, exposed: 1 });
+      }
     });
     const spawners = males > 0 ? females : 0;
     const eggs =
@@ -318,9 +354,18 @@ function one(
       capacity,
       s.model.feedback === 'recruitment' ? s.model.recruitmentShape : 'beverton-holt',
     );
-    const recruits = annualRng(22).binomial(eggs, recruitmentP);
+    const broodSurvival = eggs > 0 && correlation > 0
+      ? reddSurvivalProbability(reddGroups, recruitmentP, correlation,
+          g => annualRng(212, g.cell, g.exposed).binomial(g.females, recruitmentP))
+      : recruitmentP;
+    const recruits = annualRng(22).binomial(eggs, broodSurvival);
     const post = fish(1, pre.survivors);
-    const postDensity = smallDensity(post.survivors);
+    const older = s.model.olderGrowth;
+    const postByBand = older ? countsByBand(collapse(post.survivors, cells)) : [];
+    const postDensity = older
+      ? older.competitorBands.reduce((total, band, i) =>
+          total + older.competitorWeights[i] * postByBand[band], 0) / p.habitatKm
+      : smallDensity(post.survivors);
     const ages = s.age.initialAgeLength.length;
     const nextWidth = ageModel ? ages * 2 : width;
     const nextRng = addressed(2, nextWidth);
@@ -372,11 +417,19 @@ function one(
       });
     }
     const pulse = ageModel ? s.age.disturbanceSurvival : b.disturbanceSurvival;
+    const supply = schedule.sourceArrivalFraction ?? 1;
+    // The common outside pool exists even when no fish remain inside the focal reach.
+    const immigrants = !network && (supply !== 1 || (p.sourceSharesPulse && f.event))
+      ? f.incoming.map((n, c) => {
+          const delivery = supply * (p.sourceSharesPulse && f.event ? pulse[c] : 1);
+          return stream(s.run.seed, outer, inner, t, 0, 5, c, 0, 2).binomial(n, delivery);
+        })
+      : f.incoming;
     const arrivals = network
       ? null
       : grouped
-        ? allocateAccess(f.incoming, highUseFraction, nextRng, 72)
-        : f.incoming;
+        ? allocateAccess(immigrants, highUseFraction, nextRng, 72)
+        : immigrants;
     next = next.map((n, c) => {
       count(n, 'Local autumn transition');
       const survivors = f.event ? nextRng(40, c).binomial(n, pulse[network ? c % cells : c % nextWidth]) : n;
@@ -430,7 +483,7 @@ function one(
       retained: pre.retained + post.retained,
       releaseDeaths: pre.releaseDeaths + post.releaseDeaths,
       backgroundDeaths: pre.backgroundDeaths + post.backgroundDeaths,
-      immigrants: sum(f.incoming) + pre.immigrants + post.immigrants,
+      immigrants: sum(immigrants) + pre.immigrants + post.immigrants,
       emigrants,
       pulseDeaths,
       expectedLandings: pre.expectedLandings + post.expectedLandings,
@@ -463,7 +516,7 @@ function one(
   return records;
 }
 
-/** Both policy arms see the same initial fish, external arrivals, environment and indexed draws. */
+/** Paired policies share starting fish, potential outside supply, environment and indexed draws. */
 export function projectPair(scenario: Scenario, outerIndex: number, innerIndex: number): Pair<YearRecord[]> {
   const history = forcing(scenario, outerIndex, innerIndex);
   return [

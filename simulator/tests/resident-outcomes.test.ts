@@ -150,3 +150,23 @@ test('zero effort leaves per-hour fishery outcomes unavailable', async () => {
   assert.equal(result.annual[0].arms[0].fishery?.landingsPerHour, null);
   assert.equal(result.annual[0].arms[0].fishery?.expectedLandingsPerHour, null);
 });
+
+test('redd and donor sensitivity points record the exact requested input and scope', () => {
+  const s = exampleScenario();
+  assert.deepEqual(sweepPoints(s, 'redd-correlation', [0,0.1,1]).map(p => p.scenario.model.reddCorrelation), [0,0.1,1]);
+  const points = sweepPoints(s, 'arrival-source', [0,0.5,1]);
+  assert.deepEqual(points.map(p => p.scenario.policies[1].sourceArrivalFraction), [0,0.5,1]);
+  assert.ok(points.every(p => p.scenario.policies[0].sourceArrivalFraction === undefined));
+  assert.deepEqual(sweepPoints(s, 'source-pulse').map(p => p.scenario.population.sourceSharesPulse), [false,true]);
+  assert.throws(() => sweepPoints(preset('isolated'), 'arrival-source'), /open reach/);
+  assert.throws(() => sweepPoints(s, 'redd-correlation', [NaN]), /between zero and one/);
+});
+
+test('pooled release-rate rounding remains importable at the 100 percent boundary', async () => {
+  const s = preset('length-limit');
+  s.run = { ...s.run, years: 1, outer: 3, inner: 1, drawLandings: true };
+  for (const policy of s.policies) for (const gear of policy.windows.flat()) gear.releaseMortality.fill(1);
+  const result = await runScenario(prepareScenario(s));
+  assert.equal(result.annual[0].arms[0].fishery?.deathsPer100Releases, 100);
+  assert.doesNotThrow(() => parseRunResult(JSON.parse(JSON.stringify(result))));
+});

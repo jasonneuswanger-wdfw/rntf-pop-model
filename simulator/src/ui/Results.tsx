@@ -293,6 +293,7 @@ export default function Results({ result }: { result: RunResult | null }) {
   const hasPersistence = e.persistence !== undefined;
   const hasOccupiedPairs = (e.persistence?.occupiedPairs ?? 0) > 0;
   const primaryRisk = hasPersistence ? (hasOccupiedPairs ? e.persistence!.firstLoss : null) : e.risks;
+  const intervalMethod = scenario.run.inner === 1 ? 'Wilson score' : 'empirical Bernstein, independent outer blocks';
   const primaryDifference = hasPersistence
     ? hasOccupiedPairs
       ? e.persistence!.difference
@@ -360,7 +361,7 @@ export default function Results({ result }: { result: RunResult | null }) {
             <span className="risk-ci">
               {!primaryRisk
                 ? 'Unavailable: no initially occupied pairs'
-                : '95% simulation-error interval · ' + ci(primaryRisk[i], 100) + '%'}
+                : '95% simulation-error interval · ' + ci(primaryRisk[i], 100) + '% (' + intervalMethod + ')'}
             </span>
             {scenario.population.boundary === 'open' && e.persistence && (
               <dl className="occupancy-risks" title="Both percentages use all trajectories, including those that started empty. A return requires an occupied autumn after an empty one.">
@@ -381,7 +382,7 @@ export default function Results({ result }: { result: RunResult | null }) {
           <span className="risk-ci">
             {!primaryDifference
               ? 'Unavailable: no initially occupied pairs'
-              : '95% simulation-error interval · ' + ci(primaryDifference, 100) + ' percentage points'}
+              : '95% simulation-error interval · ' + ci(primaryDifference, 100) + ' percentage points (paired empirical Bernstein)'}
           </span>
         </article>
       </div>
@@ -633,9 +634,11 @@ export default function Results({ result }: { result: RunResult | null }) {
               {fmt(e.absenceRisk[1] * 100)}% under {policies[1].name}.
             </p>
             <p>
-              Monte Carlo intervals describe sampling error at a fixed number of independent outer blocks. The
-              paired interval uses an empirical Bernstein bound. Compare it with the spread of individual
-              trajectories in the plot.
+              These 95% intervals describe simulation error at a fixed run size. With one trajectory per
+              independent block, each policy's risk uses a two-sided Wilson score interval. With multiple
+              trajectories in a block, risks use empirical Bernstein bounds on the independent block averages.
+              The paired difference uses empirical Bernstein bounds in both cases. The trajectory bands show
+              the spread across simulated populations.
             </p>
           </details>
         </section>

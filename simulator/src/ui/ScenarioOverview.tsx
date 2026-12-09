@@ -1,7 +1,8 @@
-import { fishingSchedule, policyOpening } from '../seasons';
+import { fishingSchedule, policyOpening, selectiveGearOnly } from '../seasons';
 import { defaultAccess, accessAllocation } from '../fishing';
 import type { Policy, RunResult, Scenario } from '../types';
 import { MovementSummary } from './BoundaryControls';
+import { usedLegacyWindowRules } from '../version';
 
 const sum = (values: readonly number[]) => values.reduce((a, v) => a + v, 0);
 const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -10,8 +11,8 @@ function span(values: number[]) {
     hi = Math.max(...values);
   return lo === hi ? fmt(lo) : fmt(lo) + '–' + fmt(hi);
 }
-function rules(s: Scenario, p: Policy) {
-  const opening = s.population.season ? policyOpening(s.population.season, p) : undefined;
+function rules(s: Scenario, p: Policy, legacyNoCalendar = false) {
+  const opening = legacyNoCalendar ? undefined : policyOpening(s.population.season, p);
   if (opening === 'closed') return 'Closed to fishing';
   const season =
     opening === 'standard-wa-season'
@@ -19,11 +20,11 @@ function rules(s: Scenario, p: Policy) {
       : opening === 'year-round'
         ? 'Open year-round'
         : 'Supplied pre- and post-spawn windows';
-  const releaseAll = Boolean(s.population.season && p.releaseOnly) || p.windows.flat().every(
-    g => g.retainLegal.every(v => v === 0) && g.retainProtected.every(v => v === 0),
-  );
+  const releaseAll = (!legacyNoCalendar && p.releaseOnly) || p.windows.flat().every(g =>
+    g.retainLegal.every((v, c) => (g.legal[c >> 1] ? v : g.retainProtected[c]) === 0));
   const retention = releaseAll ? 'catch and release' : 'retention by fork length and gear';
-  return [season, p.selectiveOnly ? 'Washington selective gear' : '', retention].filter(Boolean).join(' · ');
+  return [season, !legacyNoCalendar && selectiveGearOnly(p) ? 'Washington selective gear' : '', retention,
+    legacyNoCalendar ? 'archived two-window rules' : ''].filter(Boolean).join(' · ');
 }
 export default function ScenarioOverview({
   scenario: s,
@@ -40,6 +41,7 @@ export default function ScenarioOverview({
   const cutoff = p.lengthEdges[s.run.largeBand];
   const catchable = starts.map((counts) => sum(counts.slice(2 * s.run.largeBand)));
   const fraction = (s.model.access ?? defaultAccess).highUseFraction;
+  const legacyNoCalendar = !p.season && !!result && usedLegacyWindowRules(result.identity.preparation);
   return (
     <section className="scenario-overview" aria-labelledby="population-summary-title">
       <div className="population-heading">
@@ -90,9 +92,9 @@ export default function ScenarioOverview({
       <MovementSummary scenario={s} />
       <div className="comparison-policies">
         {s.policies.map((policy, arm) => {
-          const schedule = fishingSchedule(s, policy, 0).policy;
+          const schedule = legacyNoCalendar ? policy : fishingSchedule(s, policy, 0).policy;
           const would = policy.windows.flat().reduce((v, g) => v + (g.annualHours?.[0] ?? g.hours), 0);
-          const fished = sum(schedule.windows.flat().map((g) => g.hours));
+          const fished = legacyNoCalendar ? would : sum(schedule.windows.flat().map(g => g.hours));
           const gears = policy.windows.flat();
           const kms = gears.map((g) => g.fishedKm);
           const names = [
@@ -114,12 +116,19 @@ export default function ScenarioOverview({
               <span className="policy-role">{arm ? 'Alternative scenario' : 'Reference scenario'}</span>
               <dl>
                 <dt>Fishing rules</dt>
-                <dd>{rules(s, policy)}</dd>
+                <dd>{rules(s, policy, legacyNoCalendar)}</dd>
+                {p.boundary === 'open' && !s.reaches && <>
+                  <dt>Rule footprint and outside supply</dt>
+                  <dd>{policy.sourceArrivalFraction === undefined ? 'Focal waters only · shared external supply'
+                    : 'Includes contributing waters · ' + fmt(100 * policy.sourceArrivalFraction) + '% of potential immigrants supplied'}</dd>
+                </>}
                 <dt>Year 1 effort</dt>
                 <dd>
-                  {fmt(would)} would-be angler-hours across all fishing windows before scaling ·{' '}
-                  <b>{span(bank.map((d) => fished * d.effortMultiplier))} angler-hours fished</b> after
-                  openings and advice
+                  {legacyNoCalendar
+                    ? <b>{fmt(fished)} angler-hours per year</b>
+                    : <>{fmt(would)} would-be angler-hours across all fishing windows before scaling ·{' '}
+                      <b>{span(bank.map((d) => fished * d.effortMultiplier))} angler-hours fished</b> after
+                      openings and advice</>}
                 </dd>
                 <dt>Gear footprint</dt>
                 <dd>
