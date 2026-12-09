@@ -70,18 +70,37 @@ def main():
         assert all(pair["arms"][0] == pair["arms"][1] for pair in equal["sample"])
         assert page.get_by_text(re.compile("Local extinction risk|First local absence")).count() > 0
         assert page.get_by_text(re.compile("catchable|angler-hour", re.I)).count() > 0
+        page.get_by_role("navigation", name="Workspace views").get_by_role("button", name="All inputs").click()
         advice = page.get_by_label("Affected afternoon hours following advice slider")
-        if advice.count():
-            advice.fill("0.75")
-            expect(page.locator(".stale")).to_be_visible()
+        advice.focus()
+        advice.press("Home")
+        advice.press("ArrowRight")
+        loss = page.get_by_label("Seasonal egg loss per exposed female slider", exact=True)
+        loss.focus()
+        loss.press("End")
+        changed = download(page, "Save scenario", work / "inputs.json")
+        assert changed["population"]["season"]["depositionLossPerExposure"] == 1
+        assert 0 < changed["policies"][1]["advisory"]["adherence"] < 1
+        assert page.locator("#parameter-references li").count() >= 9
+        page.locator("sup a").first.click()
+        assert page.url.split("#")[-1].startswith("reference-")
         before = len(workers)
         page.locator("input[type=file]").set_input_files(work / "browser.json")
         expect(page.get_by_text("Opened the saved result.", exact=True)).to_be_visible()
         assert len(workers) == before
         page.get_by_label("Result view").select_option("table")
         assert page.locator(".chart-card tbody tr").count() == baseline["scenario"]["run"]["years"]
+        page.get_by_label("Result metric").select_option("landingsPerHour")
+        expect(page.locator(".chart-card caption")).to_contain_text("pooled")
+        page.get_by_label("Result view").select_option("size")
+        page.get_by_label("Composition year").select_option("3")
+        page.get_by_label("Percent of resident fish").check()
+        expect(page.locator(".chart-heading h2")).to_contain_text("year 3")
+        page.wait_for_function("document.querySelector('.js-plotly-plot')?.layout.yaxis.title.text === 'Percent of resident fish'")
+        values = page.locator(".js-plotly-plot").evaluate("(plot) => plot.data[0].y")
+        assert math.isclose(sum(values), 100)
         assert not errors, errors
-        print(f"Browser {browser.version}: paired outputs, policy edit, result reopen and annual table passed.")
+        print(f"Browser {browser.version}: browser/Node parity, policy edits, sliders, footnotes, saved results, annual rates and size composition passed.")
         browser.close()
 
 

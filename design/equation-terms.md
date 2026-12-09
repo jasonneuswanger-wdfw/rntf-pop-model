@@ -68,7 +68,7 @@ Each group describes the symbols in one displayed equation of the [projection la
 - $n$ — **Fish initially at risk.** The number of living fish in the indexed cell at the beginning of this fishing window.
 - $\lambda_{i x g}$ — **Landing intensity.** Expected landing events for one continuously available fish in this size, sex and gear class during the window, including repeat landings.
 - $\psi$ — **Mean time alive per fish.** At integrated hazard H, this factor is the expected fraction of the window lived by a starting fish.
-- $H$ — **Total exit hazard.** Sum of the competing hazards that end a fish's exposure to fishing.
+- $H$ — **Total exit hazard.** Sum of the competing hazards that end a fish’s exposure to fishing.
 
 ## Landing events {#terms-catch-events}
 
@@ -140,7 +140,7 @@ Each group describes the symbols in one displayed equation of the [projection la
 - $i$ — **Source size class.** The sum or product runs over the indicated starting size classes.
 - $r$ — **Spawning reach.** This index locates the breeding females and the angler-hours they experience.
 - $f_{i}$ — **Egg contribution per breeder.** Expected fertilized eggs from one participating female of the specified size when a mate is available and spawning is undisturbed.
-- $\delta$ — **Loss of seasonal fecundity.** Fraction of the whole season's egg contribution forgone by an exposed female after any later compensation.
+- $\delta$ — **Loss of seasonal fecundity.** Fraction of the whole season’s egg contribution forgone by an exposed female after any later compensation.
 
 ## Recruit entry {#terms-entry}
 
@@ -226,7 +226,7 @@ Each group describes the symbols in one displayed equation of the [projection la
 - $\mathcal{J}$ — **Juvenile size classes.** The set of fork-length bands defined as juveniles for survival feedback.
 - $x$ — **Sex.** The model follows females and males separately through survival, growth and spawning.
 - $N_{p t j x}^{c}$ — **Starting resident abundance.** Number of living residents in the specified size, sex, population and year, summed over indices that are omitted.
-- $H_{i x}^{B , -}$ — **Pre-spawn background hazard.** Background death hazard after adjusting for the scenario's juvenile density.
+- $H_{i x}^{B , -}$ — **Pre-spawn background hazard.** Background death hazard after adjusting for the scenario’s juvenile density.
 - $H_{i x , \mathrm{r} \mathrm{e} \mathrm{f}}^{B , -}$ — **Reference background hazard.** Pre-spawn background death hazard at the stated reference density.
 - $D_{\mathrm{r} \mathrm{e} \mathrm{f}}$ — **Reference juvenile density.** Juveniles per habitat kilometre at which the baseline survival hazard applies.
 
