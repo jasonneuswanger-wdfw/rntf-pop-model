@@ -12,7 +12,7 @@ const panels = [
   {
     title: 'Catchable trout',
     axis: 'Catchable fish / habitat km',
-    caption: 'Mean autumn density above the fork-length threshold, including empty populations.',
+    caption: 'Mean autumn density at or above the fork-length threshold, including empty populations.',
     value: (a: AnnualArm, s: Scenario) =>
       a.fishery?.catchablePerKm ?? (a.metrics.large ? a.metrics.large.mean / s.population.habitatKm : null),
   },
