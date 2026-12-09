@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,hyperref}
+\hypersetup{hidelinks,pdftitle={A conditional projection law for resident trout}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Bin}{\operatorname{Binomial}}
+\newcommand{\Pois}{\operatorname{Poisson}}
+\newcommand{\Mult}{\operatorname{Multinomial}}
+\title{A conditional projection law for resident trout}
+\author{Washington resident native trout population model}
+\date{Draft for scientific review}
+\begin{document}
+\maketitle
+\noindent
+Given a resident population, its accessible habitat and two fishing scenarios,
+this law projects integer populations from one autumn census to the next.
+The proposed state is length band by sex. Section~\ref{sec:rivals} defines an
+annual-age comparison and two alternative mechanisms for design experiments.
+The \href{biological-intent.md}{biological intent} defines the population and
+the \href{implementation-guidelines.md}{implementation guidelines} identify
+the numerical checks. An analysis supplies the demographic coefficients and
+any design weights.
+
+\section{Unit, calendar and conditional inputs}\label{sec:inputs}
+For population $p$, let $L_p>0$ be the kilometres of accessible resident
+habitat. Index autumns by $t=0,\ldots,T$, and intervals by $t=0,\ldots,T-1$.
+The spring in interval $t$ follows autumn $t$. A superscript $-$ denotes the
+window from autumn to spawning and $+$ the window from spawning to the next
+autumn.
+Supply dates for the focal resident taxon. Gear or fishing-area strata are
+indexed by $g$. Each angler-hour is assigned to one stratum and window.
+Management scenarios are indexed by $c$, fish sex by $x\in\{F,M\}$, and
+fork-length bands in millimetres by $i,k=1,\ldots,J$. Bands cover all lengths
+from zero, include their lower edge and exclude their upper edge. The last is
+unbounded. The initial candidate has $J=3$. $N_{ptix}^{c}$ is the number
+alive at the autumn census, in $\{0,1,\ldots\}$. Counts for a given sex keep
+that sex at every transition. Omit $p,t,c$ where the same rule applies to
+each. Rates below are conditional on the population, year and scenario.
+
+An outer draw selects shared biology $\theta$ once, then persistent local traits
+$u_p$ and the entire initial count array $N_{p0}$ jointly conditional on
+$\theta$ and measured archetype $h_p$. Their laws, or their fixed values in
+a design cell, are inputs. For an unobserved creek the local draw includes
+residual between-stream variation. A set of documented joint draws can
+represent dependencies among growth, maturity, fecundity, sex composition, and
+initial density. Multiplying independent marginal ranges would introduce a
+biological assumption. For every inner trajectory of an outer draw, reuse that
+draw in all scenarios. Across years retain $u_p$.
+
+One conditional option for environmental variation is a vector $Z_t$ stacking
+conditions for all populations, with a supplied positive semidefinite
+covariance matrix $\Sigma$. Draw one stationary path per inner replicate,
+shared across management scenarios.
+\begin{equation}
+ Z_0\sim\mathcal{N}(0,\Sigma),\qquad
+ Z_t=\phi Z_{t-1}+\sqrt{1-\phi^2}\,\eta_t,\qquad
+ \eta_t\overset{\rm iid}{\sim}\mathcal{N}(0,\Sigma),\quad |\phi|<1,\quad t\ge1 .
+ \label{eq:environment}
+\end{equation}
+A supplied historical or artificial path can instead condition the whole pair.
+The input specifies the response of each enabled rate to $(\theta,u_p,h_p,Z_t)$.
+For a positive baseline rate $v_0$ one allowed response is $v_0\exp(b^\top Z_t)$.
+For a probability use a shift $b^\top Z_t$ on its log odds, preserving declared
+structural endpoints 0 and 1. A growth row can similarly multiply supported
+weights by $\exp(b_k^\top Z_t)$ and normalize over that row. Zero loadings
+give constant rates. Use a background hazard and exposure for the actual
+duration of each window. An annual apparent survival estimate alone supplies
+neither seasonal hazard.
+
+\section{Fishing and other deaths within a window}\label{sec:fishing}
+For each stratum supply $E_g\ge0$ angler-hours over the window, $L_g^f>0$
+fished kilometres when active, overlap $a_{ixg}\in[0,1]$ (fraction of fish time
+available), and relative capture vulnerability $v_{ixg}\in[0,1]$.
+Anchor $v=1$ to a declared reference class for each gear.
+$q_g\ge0$ is landed captures per reference fish per unit effort density
+(angler-hours per fished kilometre). A capture is a landing, including a
+recapture. Under the starting exposure law the integrated landing intensity
+while alive is
+\begin{equation}
+ \lambda_{ixg}=
+ \begin{cases}
+ q_g\,a_{ixg}v_{ixg} E_g/L_g^f,&E_g>0,\\
+ 0,&E_g=0 .
+ \end{cases}                                                     \label{eq:encounter}
+\end{equation}
+The overlap approximation assumes mixing during fishing. Persistent individual
+refuges may require separate locations. Fix intensities within a window. A
+Poisson encounter process while alive allows repeated nonlethal releases.
+Let $\ell_{ig}\in\{0,1\}$ denote legal retention for that fish and stratum.
+Require a common legal status within each band, including the rule at an
+edge and the measured length convention. A conversion with appreciable
+classification error requires a measured joint length/legality allocation
+or a state in the legal length convention before using this equation. Supply
+$b^L_{ixg}$ and $b^U_{ixg}$, probabilities of retaining a legally retainable
+or protected fish conditional on landing, and $d_{ixg}$, the probability
+of a fishing-attributable lethal outcome conditional on release. All are in
+$[0,1]$. The rule and behavior determine $r$, the probability of retention.
+\begin{equation}
+ r_{ixg}=\ell_{ig} b^L_{ixg}+(1-\ell_{ig})b^U_{ixg},\quad
+ H^K_{ix}=\sum_g\lambda_{ixg}r_{ixg},\quad
+ H^D_{ix}=\sum_g\lambda_{ixg}(1-r_{ixg})d_{ixg}.
+ \label{eq:lethal}
+\end{equation}
+Release deaths are assigned at capture in the applicable pre- or post-spawn
+window. This approximation requires that delays across a biological boundary
+and injury carryover be negligible. $H^B_{ix}\ge0$ is the integrated background
+death hazard on a fish alive in the window, excluding angling and emigration.
+For finite hazards with constant relative intensities through the window,
+let $H=H^K+H^D+H^B$, $s=\exp(-H)$ and
+$\psi(H)=(1-\exp(-H))/H$ for $H>0$, with $\psi(0)=1$.
+Given $n$ live fish in a cell at the start of a window, draw its survivors
+$U$, retained fish $K$, release deaths $D$, and background deaths $B$ jointly.
+\begin{equation}
+ (U,K,D,B)\mid n \sim
+ \Mult\!\left(n;\ s,\ H^K\psi(H),\ H^D\psi(H),\ H^B\psi(H)\right).
+ \label{eq:fates}
+\end{equation}
+Each starting fish has exactly one category for that window. For matching
+creel data, the \emph{expected} number of landings of gear $g$ in this cell is
+\begin{equation}
+ \E[C_g\mid n]=n\lambda_{ixg}\psi(H).
+ \label{eq:catch-mean}
+\end{equation}
+This mean counts repeat events and integrates time alive before any death.
+For a matched creel window, actual landings can be drawn conditionally on the
+same fates. In each fish class apportion $K$ to gear counts $K_g$ by a
+multinomial with weights $\lambda_g r_g/H^K$. Apportion $D$ to $D_g$ with
+weights $\lambda_g(1-r_g)d_g/H^D$. A zero cause total has zero counts of
+every gear. Under constant window intensities, each of the $n-U$ terminal
+events occurs at a fraction $T_j$ of the window elapsed. Conditional on an
+exit, the times are independent of its cause and have distribution
+$\Prob(T_j\le u)=(1-e^{-Hu})/(1-e^{-H})$ for $0\le u\le1$. Survivors each
+contribute a whole window. Given total time alive in fish-windows $\mathcal A$,
+draw harmless release counts $C_g^0$ independently by gear.
+\begin{equation}
+ \mathcal A=U+\sum_{j=1}^{n-U}T_j,\qquad
+ C_g^0\mid\mathcal A\sim\Pois\!\left(\lambda_g(1-r_g)(1-d_g)\mathcal A\right),
+ \qquad C_g=K_g+D_g+C_g^0 .
+ \label{eq:catch-events}
+\end{equation}
+At $H=0$ there are no exit times to draw and $\mathcal A=n$. Released
+landings are $D_g+C_g^0$. A fish released alive can be landed again before
+exit. These fishery events are latent. A creel survey still needs its own
+sampling and reporting process.
+
+\section{Spawning and the first autumn of a cohort}\label{sec:spawn}
+Apply (\ref{eq:fates}) to $N_{tix}$ in the pre-spawn window, yielding
+$U^-_{ix}$. Let $m_{ix}\in[0,1]$ be the probability of participating this
+spring, including maturity and skipped spawning. Draw the number $P_{ix}$
+of participants. Define $S_i$ to count female spawners with a participating
+male present, and $S_t$ their total.
+\begin{equation}
+ P_{ix}\mid U^-_{ix}\sim\Bin(U^-_{ix},m_{ix}),\qquad
+ S_i=P_{iF}\ind\{\textstyle\sum_jP_{jM}>0\},\qquad S_t=\sum_i S_i .
+ \label{eq:spawn}
+\end{equation}
+Participation is conditionally independent across fish given the supplied
+rates and shared environment. One participating male can fertilize the
+contributions of all participating females in the unit. Sex-specific survival
+and the counts of both sexes therefore matter at low abundance.
+At fixed starting counts and rates the spring mean is available in closed form.
+\begin{equation}
+ \E[S_t\mid N_t,\mathrm{rates}]=
+ \left(\sum_i N_{tiF}s^-_{iF}m_{iF}\right)
+ \left[1-\prod_i(1-s^-_{iM}m_{iM})^{N_{tiM}}\right].
+ \label{eq:spawner-mean}
+\end{equation}
+A length band containing no males contributes a factor of one in the product.
+The post-spawn
+window applies (\ref{eq:fates}) to \emph{all} $U^-_{ix}$, giving $U^+_{ix}$.
+The proposed post-spawn rates apply to participants and nonparticipants in
+the same cell. Eggs survive or die independently of subsequent parental death
+conditional on their number and the environment.
+
+Let $f_i\ge0$ be mean fertilized eggs per spawning female, $B_e$ the resulting
+integer egg count, $\alpha\in[0,1]$ the low-density egg-to-autumn survival,
+and $\kappa>0$ the saturating mean number of recruits per habitat kilometre
+for a cohort. An ovarian egg count measures fecundity before deposition and
+fertilization. Using it for $f_i$ requires evidence about these losses or an
+explicit assumption. A Beverton--Holt form for conditional mean recruitment follows
+from these draws.
+\begin{align}
+ B_e\mid S &\sim\Pois\!\left(\textstyle\sum_i f_i S_i\right),&
+ p_R(b)&=\frac{\alpha}{1+\alpha b/(\kappa L_p)},\nonumber\\
+ R\mid B_e=b &\sim\Bin(b,p_R(b)),&
+ \mu_R(b)&=\E[R\mid b]=b\,p_R(b).                         \label{eq:recruit}
+\end{align}
+In a given realization $R\le B_e$ and $\mu_R(0)=0$. The product $\kappa L_p$
+bounds the \emph{mean} for that habitat. The egg and survival draws permit
+demographic failures at small counts. Annual changes in egg production or
+early survival can also occur together through (\ref{eq:environment}).
+Allocate the $R$ locally produced recruits to sex and autumn entry band using
+the supplied joint probabilities $\pi_{kx}\ge0$, $\sum_{kx}\pi_{kx}=1$.
+\begin{equation}
+ (R_{kx})_{kx}\mid R\sim\Mult(R;(\pi_{kx})_{kx}).
+ \label{eq:entry}
+\end{equation}
+Early survival covers the interval from fertilized egg to local recruit.
+There is no second application of older-fish mortality to that cohort before
+its first autumn. Fishable young of the year would require an earlier entry
+and the corresponding fishing window.
+
+\section{Older fish, exchange and the next census}\label{sec:transition}
+$G_{ikx}$ is the conditional probability of destination length band $k$ for
+a surviving resident in band $i$ of sex $x$ who remains in the unit.
+$G_{ikx}\ge0$, $\sum_kG_{ikx}=1$, and $G_{ikx}=0$ for $k<i$ in the
+proposed growth model. Stasis and jumps are possible, and the largest class
+retains its surviving residents. Given post-spawn survivors of each cell, let
+$e_{ix}\in[0,1]$ be the probability of leaving the unit. Allocate older fish
+among within-unit destinations $A_{ikx}$ and live emigrants $O_{ix}$.
+\begin{equation}
+ ((A_{ikx})_k,O_{ix})\mid U^+_{ix}
+ \sim \Mult\!\left(U^+_{ix};((1-e_{ix})G_{ikx})_k,\ e_{ix}\right).
+ \label{eq:growth}
+\end{equation}
+A closed unit has $e_{ix}=0$ and no arrivals. In the open comparison,
+$I_{kx}\sim\Pois(\nu_{kx})$ counts external arrivals per interval and
+destination cell with $\nu_{kx}\ge0$. Cells are conditionally independent
+given exogenous source conditions. A specified series of integer arrivals can
+alternatively be conditioned on directly. Couple realized external supply
+across rules while the source is assumed unaffected by them. Local production
+and external arrivals retain their identities in interval summaries.
+
+A disturbance option supplies a Bernoulli probability per interval and
+cell-specific survival $c_{kx}\in[0,1]$ if the event occurs. Draw one event
+for the whole unit, or supply a joint regional event history when comparing
+streams. Take $\gamma_{kx}=c_{kx}$ in an event and $\gamma_{kx}=1$ otherwise.
+The base case has $\gamma_{kx}=1$ for every cell. Given local older fish and
+recruits, apply any pulse before immigration.
+\begin{equation}
+ V_{kx}=\sum_i A_{ikx}+R_{kx},\qquad
+ W_{kx}\mid V_{kx},\gamma_{kx}\sim\Bin(V_{kx},\gamma_{kx}),\qquad
+ N_{t+1,kx}=W_{kx}+I_{kx}.
+ \label{eq:census}
+\end{equation}
+Use a pulse only for mortality additional to background and early survival
+already applied. A complete pulse with closed boundaries empties the unit.
+At zero in a closed autumn census, every subsequent count stays zero. With
+external arrivals, the next count can be positive even if both resident
+spawners and local recruits are zero.
+
+For fixed rates in the starting law, fixed environment and pulse, and Poisson
+arrivals (zero mean in a closed unit), iterated expectation gives a reference
+for one full interval.
+\begin{equation}
+ \E[N_{t+1,kx}\mid N_t,\mathrm{rates},\gamma]
+ =\gamma_{kx}\!\left[
+ \sum_i N_{tix}s^-_{ix}s^+_{ix}(1-e_{ix})G_{ikx}
+ +\pi_{kx}\E[\mu_R(B_e)\mid N_t,\mathrm{rates}]\right]+\nu_{kx}.
+ \label{eq:step-mean}
+\end{equation}
+For conditioned arrival counts, replace the last mean by that count.
+Average over realized parent and egg states in the recruitment term.
+Evaluating the nonlinear law at the mean egg count changes this expectation.
+Conditional draws across cells or operations use independent innovations
+except for the explicitly shared environment, event, external supply and
+conditioning on earlier counts.
+
+\section{Comparison kernels}\label{sec:rivals}
+\paragraph{Annual ages.}
+A Leslie-style comparator uses counts by sex and autumn age
+$a=0,\ldots,A$, where $A$ includes all ages at least $A$. Age zero denotes
+the cohort produced the preceding spring. At each autumn, split each age--sex
+count into auxiliary length bands with a supplied autumn length-at-age
+distribution $K_{i\mid ax}$.
+\begin{equation}
+ (n_{aix})_i\mid N_{tax}\sim\Mult(N_{tax};(K_{i\mid ax})_i),\qquad
+ a_{\rm dest}=\min(a+1,A).
+ \label{eq:age}
+\end{equation}
+For a matched comparison with a supplied age--length--sex census, condition
+on that initial allocation. Age-zero lengths at entry must be consistent
+with the local entry distribution and any age-zero immigrants.
+Use one length assignment through both fishing windows and spawning.
+Apply (\ref{eq:fates})--(\ref{eq:recruit}) within the temporary cells, allowing
+$m$, $f$ and background survival to depend on age where supported. Sum male
+participation across all cells in (\ref{eq:spawn}). In (\ref{eq:growth}) send
+each resident survivor to $a_{\rm dest}$ with probability one after emigration.
+Assign local recruits to age zero with sex probabilities $\sum_k\pi_{kx}$.
+Use age--sex inputs for arrivals and pulse survival in this comparator.
+Draw the next autumn's auxiliary lengths once, including at the terminal
+census for a size output. The age-only variant assumes that age, sex and local
+conditions suffice to describe length among survivors of a size-selective
+rule. Persistent selection within age calls for keeping size in the affected
+cohorts. Conversely the length-stage candidate needs measured, transferable
+age-given-stage data to produce an age distribution.
+
+\paragraph{Catch limited by fishing time.}
+For $E_g>0$, a rival to (\ref{eq:encounter}) uses available vulnerable fish
+per fished kilometre $V_g^f$ and a half-saturation density $K_g^f>0$ in the
+same units. With window-start counts $n_{ix}$, substitute
+\begin{equation}
+ V_g^f=\frac{\sum_{ix} a_{ixg}v_{ixg}n_{ix}}{L_g^f},\qquad
+ \lambda^{\rm sat}_{ixg}=\frac{\lambda_{ixg}}{1+V_g^f/K_g^f}.
+ \label{eq:saturated}
+\end{equation}
+Both laws have zero landings at zero effort. In this rival the expected total
+landings of gear $g$ per hour cannot exceed $q_g K_g^f$. Recompute density at
+the start of each window in each scenario.
+
+\paragraph{Compensation during growth.}
+For a length-stage comparison, replace $p_R(b)$ by a constant
+$\alpha_\ast\in[0,1]$ and let upward growth from the smaller classes decline
+with their crowding. For designated small bands $\mathcal{J}$, set
+$D_J=\sum_{i\in\mathcal{J},x}U^+_{ix}/L_p$ (fish/km) and $\beta\ge0$ (km/fish).
+From a row $G^0$ with positive stasis for these bands define
+\begin{equation}
+ G^\ast_{ikx}=
+ \frac{G^0_{ikx}(1+\beta D_J)^{-\ind\{i\in\mathcal{J},\,k>i\}}}
+ {\sum_h G^0_{ihx}(1+\beta D_J)^{-\ind\{i\in\mathcal{J},\,h>i\}}}.
+ \label{eq:growth-density}
+\end{equation}
+Match the rival rates to the reference egg survival and growth at a declared
+reference density before comparing recovery from removals. Growth-only
+feedback may allow continued population increase for some combinations of
+small-fish fecundity and survival. Retain that result when assessing the
+alternative. Equation~(\ref{eq:step-mean}) uses fixed post-spawn rates and
+growth rows. For state-dependent rates average the conditional laws over the
+intermediate states as well.
+
+\paragraph{Exchange within a fishing season.}
+The annual open-unit comparison accounts for arrivals at the autumn census.
+If fish move between fished and refuge reaches within a window, subdivide
+the window at movement or survey dates and assign effort and background hazard
+to the actual subintervals. At an exchange boundary let $n_{rix}$ be fish
+alive in reach $r$ after the preceding subinterval. Allocate each source
+cell among all reaches $h$ and an external exit $\partial$, with row-stochastic
+transition probabilities $P_{rh,ix}$ from movement evidence.
+\begin{equation}
+ (M_{rh,ix})_{h}\mid n_{rix}\sim
+ \Mult(n_{rix};(P_{rh,ix})_h),\qquad
+ n'_{hix}=\sum_r M_{rh,ix}+I^{\rm ext}_{hix}\quad(h\ne\partial).
+ \label{eq:reach-exchange}
+\end{equation}
+External arrivals are conditioned inputs or draws from an identified source.
+Record transfers to another modeled reach as arrivals there and subtract them
+from the origin once. This operator replaces the annual exchange at any
+boundary it represents. Growth and cohort entry retain their biological dates.
+Define connected spawning units before applying the mate condition. Reapply
+the fishing law to the live occupants of each reach in the next subinterval.
+This variant requires seasonal exchange, residence and survey information.
+
+\section{Field observations, endpoints and probability}\label{sec:outputs}
+For a single dated survey at the autumn census, let $h_{ix}$ be the probability
+that a resident fish occupies the sampled footprint, $p_{ix}$ its detection
+probability there, and $M_{ix,l}$ the probability a detected fish is recorded
+in a common survey category $l$. Rows of $M$ sum to one. Under independent inclusion
+and detection, the survey counts $Y_l$ arise from
+\begin{equation}
+ ((Y_{ix,l})_l,Y_{ix,\rm unseen})\mid N_{tix}\sim
+ \Mult\!\left(N_{tix};(h_{ix}p_{ix}M_{ix,l})_l,1-h_{ix}p_{ix}\right),
+ \qquad Y_l=\sum_{ix}Y_{ix,l}.
+ \label{eq:observation}
+\end{equation}
+$h$ needs reach-selection or habitat-use evidence and $p$ needs protocol
+information. A missed visit supplies no count. Observed length or age errors
+belong in $M$ with the appropriate measurement and ageing protocol.
+Capture histories, removal passes and clustered reach sampling would need
+their joint observation laws. If size composition comes from the same count,
+use the joint categories once or condition composition on the total.
+The projection has no fitted likelihood in this draft.
+
+At a fixed population or justified input distribution, let $b_\star$ be a
+positive integer spawner threshold and $T\ge1$ the number of future spawning
+seasons. Write $\inf\varnothing=\infty$. With current scenario $0$ and
+alternative $1$, the first-passage risk and the last-spring spawner contrast are
+\begin{equation}
+ \begin{aligned}
+ \tau^c&=\inf\{t+1:0\le t<T,\ S_t^c<b_\star\},&
+ r^c_T&=\Prob(\tau^c\le T),\\
+ \Delta r_T&=r^1_T-r^0_T,& \Delta S&=\E[S^1_{T-1}-S^0_{T-1}].
+ \end{aligned}
+ \label{eq:contrast}
+\end{equation}
+The risks and expectations integrate over the named inputs and specified random
+processes. Use $100\Delta r_T$ for percentage points, $\Delta S$ for fish.
+At autumn $T$, report the alternative-minus-current difference in expected
+total count per $L_p$ (fish/km), and in expected count summed over the declared
+large-fish bands (fish). True absence is $\sum_{ix}N_{tix}=0$.
+Reoccupation is a later positive census after absence. Closed-population
+extinction, open-unit absence, and a spring below $b_\star$ are different
+events. Endpoints based on these events retain every trajectory.
+
+A weighted analysis specifies its joint distribution over inputs and any
+population weights. An unweighted sweep reports conditional risks at each
+setting and the range of paired contrasts over settings. Fit data or a
+plausibility screen alone cannot supply weights for that range. The same
+initial fish, persistent traits, environmental history and external forcing
+occur in both members of a pair. Each member recomputes density and state.
+An individual paired path difference depends on how demographic draws are
+coupled. The difference of marginal expectations in (\ref{eq:contrast})
+has the same meaning under any coupling preserving both laws.
+
+Landings per hour combine available abundance, vulnerability and $q$.
+Release deaths combine encounters, release frequency and $d$.
+Recruits per female combine fecundity and early survival. A reach index
+measures available abundance times detection, and mark returns can combine
+survival and site fidelity. The \href{../coordination/model.md}{model handoff}
+links each distinction to field measurements and a focused review of release
+mortality.
+\end{document}
