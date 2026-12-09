@@ -61,3 +61,61 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 | DISC-007 | `Downs White Shepard 1997 age at sexual maturity sex ratio fecundity longevity isolated headwater westslope cutthroat trout Montana length  population headwater populations 19` | The agency abstract distinguishes 19 populations surveyed from the 31 fish in two streams used for fecundity. Capture the relevant study-specific denominators at extraction. |
 
 **Next at handoff.** Verify the WDFW Resident Trout group and its Population Model collection, deduplicate the seeds against the whole group, and record verified item keys. Prioritize isolated-headwater breeder demography and empirical effort-to-capture-to-mortality evidence. Washington coverage of both measurements in the same resident population remains an open search question.
+
+
+### DISC-009
+
+- Date, question, route — 2026-12-08, Q-02/Q-03/Q-08/Q-09. Whole WDFW Resident Trout Zotero group (6693726).
+- Search — Inspected the full collection tree and the contents of top-level Population Model (K9ZGIY7R, initially empty). Searched `Downs`, `Schill`, `Johnson`, `Thurow`, `Peterson`, `Ayll` and `Gresswell`. Matched group records against their DOI and bylines.
+- Screened — Read targeted methods and results from the existing PDFs for Downs et al. (1997), Schill et al. (2007) and Schill et al. (2010). Checked identity and abstracts of the existing Gresswell & Hendricks and Ayllón et al. papers.
+- Outcome — Confirmed group item keys and memberships by reading the records after filing. Below, subject collection names are paths under Population Model. The other names are existing top-level collections.
+
+| Group item | Population Model subject collections | Other memberships |
+| --- | --- | --- |
+| [Downs et al. (1997), 63E3GT54](https://research.fs.usda.gov/treesearch/48760) | Life history and vital rates | Minimize Size for Retention, Age and Size Diversity, Life History Diversity |
+| [Schill et al. (2010), A4IS7ZU2](https://doi.org/10.1577/M10-021.1) | Life history and vital rates | Minimize Size for Retention, Age and Size Diversity, Life History Diversity |
+| [Schill et al. (2007), JXFWVW3F](https://doi.org/10.1577/M06-082.1) | Fishing exposure and fish responses | Abundance, Fishery Type |
+| [Gresswell & Hendricks (2007), NN4NGBQF](https://doi.org/10.1577/T05-196.1) | Movement and population connectivity | Distribution, Seasonal Closure, Life History Diversity |
+| [Ayllón et al. (2018), 8TZZAKFK](https://doi.org/10.1002/ece3.4270) | Fishing exposure and fish responses, Life history and vital rates, Recruitment and density dependence, Projection models and inference methods | Abundance, Minimize Size for Retention, Age and Size Diversity, Fishery Type, Genetic Diversity |
+
+- Next — OBS-001–003 and OBS-006 use the existing PDFs. Extract movement methods and the angling encounter assumptions from the other two papers.
+
+### DISC-010
+
+- Date, question, route — 2026-12-08, Q-02/Q-05/Q-08/Q-10/Q-13. Web scholarly and grey-literature search.
+- Search — `small Washington headwater coastal cutthroat trout density dependent recruitment growth mark recapture Washington stream resident trout adult survival breeder`; `Idaho Johnson Bjornn 1978 evaluation angling regulations cutthroat trout St Joe angler hours population catch rate Idaho PDF`; `resident coastal cutthroat trout stream density dependence recruitment survival growth mark recapture Washington Oregon Kaylor Gresswell density compensation`.
+- Screened — Reviewed the Idaho Documents Johnson & Bjornn job completion report abstract and distinguished the 1975 annual report (F-59-R-6); screened the University of Idaho Thurow & Bjornn bulletin listing, the British Columbia survival abstract and the USDA Trout under drought chapter description (10.1007/978-3-031-44389-3_16). The Washington Department of Natural Resources progress excerpt pointed to a field study at the upper edge of fish distribution.
+- Outcome — Retained [Johnson & Bjornn (1978), F-59-R-7 and F-59-R-8](https://idahodocs.contentdm.oclc.org/digital/api/collection/p16293coll7/id/234540/download) for a joint regulation, effort and size-structure series. Direct file retrieval returned HTTP 403; abstract and other indexed pages are accessible. See DISC-012 for Thurow and DISC-013 for Sheldon. Trout under drought is a chapter lead for testing density and flow effects on growth.
+- Next — Obtain a complete Johnson report and verify the title page, then file it in Fishing exposure and fish responses, Population patterns and field methods, Abundance, Age and Size Diversity, Fishery Type, Minimize Size for Retention and Published Reports. Check support for further memberships against the report.
+
+### DISC-011
+
+- Date, question, route — 2026-12-08, Q-08/Q-09, field study follow-up from DISC-005.
+- Search — `Schill Griffith Gresswell 1986 hooking mortality Yellowstone River 3 percent recapture 48 72 hours exploitation angler hours PDF`; `hooking mortality cutthroat trout wild stream 48 h control no mortality Schill 1996 bait Idaho stream 95% confidence mortality cutthroat Meyer`; Crossref bibliographic query with exact article title. Checked group by title and exact DOI.
+- Screened — Read the seven printed pages of [Schill et al. (1986)](https://static1.squarespace.com/static/5566297de4b09e02d653ecf2/t/66884ce0c8923809f5d62a12/1720208608618/Schill%2Bet%2Bal.%2B.pdf) and matched the title, authors, volume and pages to Crossref. The publisher abstract page did not load in the browser tool. Identified bait and spinner comparisons through publisher abstracts.
+- Outcome — [Schill et al. (1986), MPRNDTPV](https://www.zotero.org/groups/6693726/items/MPRNDTPV) verified in Fishing exposure and fish responses, Population patterns and field methods, Abundance, Fishery Type and Minimize Size for Retention. OBS-004–005 and SYN-002 trace the event denominator, study window and uncertainty. [Schill (1996)](https://academic.oup.com/najfm/article-abstract/16/2/348/7882253) and [DuBois & Dubielzig (2004), 10.1577/M02-171.1](https://doi.org/10.1577/M02-171.1) are leads for contrasting bait and artificial-gear experiments.
+- Next — Find the same-window Yellowstone creel effort and extract bait and spinner control results. Pending Zotero reconciliation for both experiments in Fishing exposure and fish responses, Fishery Type and Gear Type, with further placement after source review.
+
+### DISC-012
+
+- Date, question, route — 2026-12-08, Q-05/Q-07/Q-08/Q-10/Q-11. University of Idaho Library Digital Collections, from DISC-010.
+- Search — Opened `fwres160` and its Download PDF link; followed the study's own references from the Big Creek creel section to its methods, abundance tables and Figure 17.
+- Screened — Checked the cover and archive citation for Bulletin 25. Read creel design and results and the closure study summary. Used the printed page numbers and result tables for extraction.
+- Outcome — [Thurow & Bjornn (1978), GTR42T38](https://www.zotero.org/groups/6693726/items/GTR42T38) verified in Fishing exposure and fish responses, Movement and population connectivity, Population patterns and field methods, Abundance, Area Closure, Distribution, Fishery Type, Age and Size Diversity, and Published Reports. The university archive establishes public issuance. OBS-007–008.
+- Next — Extract the paired section-by-year size counts, transect coverage and repeat surveys. Compare study overlap with the Johnson & Bjornn reports before treating them as independent evidence.
+
+### DISC-013
+
+- Date, question, route — 2026-12-08, Q-02/Q-04/Q-06/Q-13. British Columbia publisher and thesis archive follow-up plus a Washington agency search.
+- Search — `"Season-specific survival rates and densities" coastal cutthroat trout 10.1111/eff.12616 authors thesis pdf`; `coastal cutthroat headwater fish upper extent distribution no relationship density July October 7.1 percent growth Washington DNR trout study author`.
+- Screened — Publisher abstract and selected national thesis archive pages for methods, results and the backward reference to Gresswell & Hendricks (DISC-009). Checked the Washington agency's 2018 overall findings executive summary for the related field work. The [Washington report](https://dnr.wa.gov/sites/default/files/2025-06/bc_tfw_typenfindings_20180405.pdf) identifies uppermost fish habitat as the sampling footprint.
+- Outcome — [Sheldon & Richardson, 6GGBRUZT](https://doi.org/10.1111/eff.12616) verified in Life history and vital rates, Stream environment and disturbance, Population patterns and field methods, Abundance, Distribution and Age and Size Diversity. OBS-009 uses the article abstract. [Sheldon's thesis](https://www.collectionscanada.ca/obj/thesescanada/vol2/BVAU/TC-BVAU-25573.pdf) documents related field work and may share the same data. Do not count these as independent. The Washington study supplies a local comparator for habitat and growth.
+- Next — Extract permanent-emigration handling and uncertainty from the original study. Verify Washington report citation and study component. Pending group filing for the Washington report in Stream environment and disturbance, Population patterns and field methods, Published Reports, Abundance, Distribution and Age and Size Diversity, subject to full-text review.
+
+### DISC-014
+
+- Date, question, route — 2026-12-08, Q-05/Q-07/Q-12. Backward citation from Peterson et al. (2008), DOI 10.1577/M07-174.1 (DISC-002).
+- Search — `Peterson Fausch 2008 when eradication not option references cutthroat trout recruitment density dependent 2004 field experiment`; `Peterson Fausch White 2004 population ecology invasion brook trout cutthroat full text DOI 2004`.
+- Screened — Read the projection paper's field experiment description and density-dependence subsection, the 2004 publisher abstract, and the [associated thesis landing page](https://hdl.handle.net/10217/242866). The projection explicitly uses the experiment for early-stage survival and sets an age-0 cap as a modeling choice.
+- Outcome — [Peterson et al. (2004), 3M9N2824](https://doi.org/10.1890/02-5395) verified in Recruitment and density dependence, Life history and vital rates, Movement and population connectivity, Abundance and Distribution. OBS-010 uses the field study. The thesis, paper and projection lineage require checking for shared sites and years before any independent evaluation.
+- Next — File the [projection paper](https://doi.org/10.1577/M07-174.1) and [erratum](https://doi.org/10.1002/nafm.10680) as distinguishable group records and connect them. Extract the corrected survival law and keep chosen limits separate from field estimates.
