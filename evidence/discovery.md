@@ -386,3 +386,13 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 | Detar et al. | 94737c10d53f5325eeae97991080bdb237d06cf06f6ac6250996adc49404c07e | 2c7ee64a8213696f297b04d069c1cff662e40eada71df2f19fbede4f53c2f5d6 |
 
 - Outcome — Population Model now has stored PDFs for 30 of 37 references. Schill and Berger & Gresswell have local university-access copies. Vore, Briggs and Schwinghamer have verified local repository copies. Dieterman and Murdoch have readable online articles with unresolved PDF downloads. UGA lists Murdoch's volume in print. [Dieterman full text](https://fwspubs.kglmeridian.com/view/journals/fwma/15/2/article-p519.xml) · [Murdoch university record](https://digitalcommons.cwu.edu/cotsfac/344/)
+
+### DISC-048
+
+- Date, question, route — 2026-12-09, Q-03/Q-05/Q-08/Q-09/Q-10/Q-14. Jason supplied the two PDFs whose prior downloads were unresolved in DISC-047.
+- Outcome — Matched both complete 11-page PDFs to their existing Zotero records and verified the stored bytes against the supplied originals. Population Model now has stored PDFs for 32 of its 37 references.
+
+| Work | Parent and PDF keys | SHA-256 |
+| --- | --- | --- |
+| [Dieterman (2024)](https://www.zotero.org/groups/6693726/items/UZARZQG5) | UZARZQG5 / ANKA7Z4Z | f6046edeb38bbfdda16d8888b30fd6b1a69fb9423b97f2a6aee2a209628a5152 |
+| [Murdoch et al. (2005)](https://www.zotero.org/groups/6693726/items/6W5UQV6C) | 6W5UQV6C / ZF3M64GK | 513dc2338bbaee241f56188bb8e0b1e739f9eebceb96be927f6b723a0746e0ba |
