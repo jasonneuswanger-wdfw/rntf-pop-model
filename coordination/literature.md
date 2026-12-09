@@ -42,3 +42,12 @@ The first sign-in pass has three journal PDFs to try and one thesis catalog sear
 | Rankel (1971), *An appraisal of the cutthroat trout fishery of the St. Joe River* | Creel effort and total encounters alongside reach extent, fish size, and independent abundance, if reported | University of Idaho master's thesis. Search exact title in the library catalog or ProQuest. [Citing bibliography](https://idahodocs.contentdm.oclc.org/digital/api/collection/p16293coll7/id/252486/download#page=163) |
 
 The Yellowstone creel report and Averett's St. Joe work have archive routes. Public copies or precursors also surfaced for other gear, growth and Idaho regulation leads. Keep those outside the first sign-in batch while their public versions are checked. Institutional coverage has yet to be tested.
+
+
+## 2026-12-08 | University library access results
+
+The signed-in session downloaded Daniel Schill's 2009 University of Idaho dissertation through ProQuest. It includes chapters on age validation, maturation, growth, mortality and abundance. Two chapters share data with the existing Idaho exploitation and maturity papers, so they should be traced together. The [dissertation citation](https://www.zotero.org/groups/6693726/items/8FDM4CCK) is filed and the verified subscription copy remains local. The UGA catalog and ProQuest did not return an exact record for Rankel's St. Joe thesis. [Discovery records](../evidence/discovery.md#disc-029)
+
+The full spinner paper supports **3.4% of 696 landed rainbow trout** assessed through 48 hours. Across studied species, most deaths occurred by the end of fishing or within the first day. Most rainbow trout in the sample were juvenile fish of an anadromous life history. Electrofished control groups were used before the fishing trials to test holding conditions. The study is useful for distinguishing strikes, hookups and landings, and for short-window release scenarios. OBS-020 extends OBS-014. [Table 1 and methods](https://doi.org/10.1577/M02-171.1)
+
+The journal access check for the Schill bait-mortality study and the Zydlewski lower Columbia study remains unresolved. [Discovery records](../evidence/discovery.md#disc-030)
