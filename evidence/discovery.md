@@ -119,3 +119,85 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 - Screened — Read the projection paper's field experiment description and density-dependence subsection, the 2004 publisher abstract, and the [associated thesis landing page](https://hdl.handle.net/10217/242866). The projection explicitly uses the experiment for early-stage survival and sets an age-0 cap as a modeling choice.
 - Outcome — [Peterson et al. (2004), 3M9N2824](https://doi.org/10.1890/02-5395) verified in Recruitment and density dependence, Life history and vital rates, Movement and population connectivity, Abundance and Distribution. OBS-010 uses the field study. The thesis, paper and projection lineage require checking for shared sites and years before any independent evaluation.
 - Next — File the [projection paper](https://doi.org/10.1577/M07-174.1) and [erratum](https://doi.org/10.1002/nafm.10680) as distinguishable group records and connect them. Extract the corrected survival law and keep chosen limits separate from field estimates.
+
+
+### DISC-015
+
+- Date, question, route — 2026-12-08, Q-08/Q-09/Q-10. OpenAlex forward citation search.
+- Search — Located Schill et al. (2007) by DOI 10.1577/M06-082.1, then queried `filter=cites:W2094874792`, `search=angler exploitation`, `per-page=10`.
+- Screened — Five returned titles. White sturgeon, Bear Lake and rainbow tagging physiology address different questions. The Nova Scotia brook trout item had no DOI in OpenAlex. The Pennsylvania catch-and-release evaluation directly matched the regulation question.
+- Outcome — Retained [Evaluation of catch-and-release regulations on brook trout in Pennsylvania streams](https://doi.org/10.1080/02755947.2013.848251) as a counterexample candidate. The initial DOI open failed.
+- Next — Check group identity, retrieve the publisher or agency copy, assess geographic and life-history transfer, and file the same record in Fishing exposure and fish responses and Population patterns and field methods. Review Abundance, Age and Size Diversity and Fishery Type against the full study.
+
+### DISC-016
+
+- Date, question, route — 2026-12-08, Q-01/Q-08/Q-09/Q-10/Q-11. Indexed Idaho Documents report, follow-up to DISC-010.
+- Search — `creel survey angler hours total catch cutthroat trout population estimates St Joe River Johnson Bjornn Kelly Creek 1975 1978`; opened the page-indexed PDF text and searched `HOURS FISHED`, `creel rate` and `Kelly Forks to Moose Creek`.
+- Screened — Verified the September 1978 cover, then read creel methods, Tables 14, 17, 45–46 and the comparison in the discussion. The September 1978 report and 1975 F-59-R-6 are separate works from the same research program. Direct file access remains unsuccessful, but the indexed text includes the report's tables.
+- Outcome — [Johnson & Bjornn (1978), KR9VXX8K](https://www.zotero.org/groups/6693726/items/KR9VXX8K), filed in Fishing exposure and fish responses and Population patterns and field methods, plus Published Reports, Abundance, Age and Size Diversity, Fishery Type, Minimize Size for Retention and Supplementation. The report assesses changes in stocked rainbow trout and their participation in the fishery. OBS-012 and SYN-006 retain the historical comparison and the competing 1975 effort expansion.
+- Next — Reconcile creel dates and extent with independent snorkeling and length samples. Search the sponsoring agency archive for a retrievable version and related full program reports before estimating a relation with vulnerable density.
+
+### DISC-017
+
+- Date, question, route — 2026-12-08, Q-02/Q-07/Q-11/Q-13. Publisher search and open-access download.
+- Search — `resident trout population density dependence growth compensatory cutthroat Kaylor coastal cutthroat mark recapture experimental thinning trout`; opened Hanson et al. and searched the full text for `Abstract` and `density`.
+- Screened — Reviewed methods, per-site sampling, individual growth models and recapture results, and checked the title, byline, publication citation and end page of the 12-page PDF. Full text carries the Creative Commons Attribution license.
+- Outcome — [Hanson et al. (2026), 4D884X5K](https://www.zotero.org/groups/6693726/items/4D884X5K) filed in Life history and vital rates, Stream environment and disturbance, and Population patterns and field methods, plus Abundance, Life History Diversity and Age and Size Diversity. Full Text PDF KMWTRMVC was verified by matching the downloaded and synced-file SHA-256. See OBS-011 and SYN-005.
+- Next — Seek resident-only tagged growth and maturity histories and determine whether this comparison provides an independent check.
+
+### DISC-018
+
+- Date, question, route — 2026-12-08, Q-08/Q-09. Gear-study verification from DISC-011.
+- Search — `"10.1577/M02-171.1" authors spinner hook Dubois` and `site:research.fs.usda.gov "hooking mortality" stream trout spinner DuBois author pdf 609`. Matched both citations to publisher metadata and searched group by DOI.
+- Screened — Reviewed the two publisher abstracts. The USDA query did not return a usable copy for the spinner paper.
+- Outcome — [Schill (1996), BCF6725T](https://www.zotero.org/groups/6693726/items/BCF6725T) and [DuBois & Dubielzig (2004), NSCJB544](https://www.zotero.org/groups/6693726/items/NSCJB544) are filed in Fishing exposure and fish responses, Gear Type and Fishery Type. Schill is also in Minimize Size for Retention because it addresses bait-related compatibility with special size regulations. OBS-013–014 use abstract-supported quantities.
+- Next — Retrieve full text for per-treatment counts, control conditions and outcome intervals. The library-access route remains available when needed.
+
+### DISC-019
+
+- Date, question, route — 2026-12-08, Q-04/Q-09. Zotero discovery and exact study follow-up.
+- Search — Returned by the group query `Schill` in DISC-009. Follow-up search `McCarrick Roth Schill High Quist 2019 salmonids follow-up days electrofishing 161 fall creek recapture survival`.
+- Screened — Checked agency abstract and primary paper methods and results for arm sizes, water temperature, tackle and recapture timing. The query also returned [Roth et al. (2018), 10.1002/nafm.10184](https://pubs.usgs.gov/publication/70198759), an earlier multistream handling comparison.
+- Outcome — [McCarrick et al. (2019), WRB4X7QN](https://www.zotero.org/groups/6693726/items/WRB4X7QN) added in Fishing exposure and fish responses and Stream environment and disturbance, retaining Seasonal Closure and Fishery Type. Existing attachment retained. OBS-015 and SYN-007.
+- Next — Reconcile Roth et al. with existing group item XBHPAF6N from DISC-009. Check the full text for overlap with thesis and related angling studies and cross-file it into the same applicable model collections.
+
+### DISC-020
+
+- Date, question, route — 2026-12-08, Q-08/Q-09/Q-10. Follow-up of the two earlier Ayllón et al. leads (DISC-005 and DISC-007).
+- Search — `Ayllón Railsback 10.1002/ece3.4270 angler hours fish caught hooking mortality 0.05 equation`.
+- Screened — Read the Wiley fishing module and scenario design. The open repository mirror confirmed the relevant pages after the PubMed Central link returned a browser challenge. The earlier technical appendix was retained as a provenance lead.
+- Outcome — [Ayllón et al. (2018), 8TZZAKFK](https://doi.org/10.1002/ece3.4270), filed in DISC-009. OBS-016 gives the modeled encounter and outcome assumptions. The 20% release mortality was selected using bait studies and is a scenario input.
+- Next — Follow Appendix S2/S3 and empirical inputs for the modeled fishery only if the capture or bioenergetic assumptions become consequential.
+
+### DISC-021
+
+- Date, question, route — 2026-12-08, Q-05/Q-07/Q-12. Published correction follow-up from DISC-014.
+- Search — `"10.1002/nafm.10680" correction survival equation erratum Peterson`; compared the original p. 1853 and erratum p. 1225.
+- Screened — Verified that the denominator is the sum of the weights, with the numerator unchanged. Verified that the original stage matrix describes the early recruitment ceiling as a modeling assumption. Checked the group by both DOIs before filing.
+- Outcome — [Peterson et al. (2008), HRS9Z4T3](https://www.zotero.org/groups/6693726/items/HRS9Z4T3) and [erratum, UUHJ9WUC](https://www.zotero.org/groups/6693726/items/UUHJ9WUC) are separate, cross-referenced records. Both are in Recruitment and density dependence, Projection models and inference methods and Abundance. The original also belongs to Life history and vital rates and Distribution. See OBS-017.
+- Next — If the model thread tests invader effects, reconstruct the original parameter table, mark empirical inputs reused from OBS-010 and locate data outside the fitted experiment.
+
+### DISC-022
+
+- Date, question, route — 2026-12-08, Q-02/Q-05/Q-08. Exploratory scholarly search.
+- Search — `Meyer Schill angler exploitation redband trout eight Idaho desert streams effort harvest`; `coastal cutthroat trout mark recapture small stream Washington density growth survival recruitment headwater upstream extent`; `redband trout Idaho length sexual maturity Meyer Schill Downs headwater westslope citation`.
+- Screened — The first scholarly-index results principally addressed other taxa, invasion modeling and general mark–recapture methodology. The Zotero lookup in DISC-009 supplied the relevant resident redband papers. A web query `Gresswell Hendricks 2007 population scale movement cited by population trout residency 2019 coastal cutthroat movement` independently re-found the Gresswell paper and the Sheldon thesis.
+- Outcome — No additional parameter evidence used from this exploratory pass. The survival and movement leads are recorded in DISC-013.
+- Next — Use exact citation seeds and constrain follow-up to resident populations, shared catch and abundance denominators, and paired cohort histories.
+
+
+### DISC-023
+
+- Date, question, route — 2026-12-08, Q-08/Q-10/Q-11. OpenAlex citing work followed to primary copy, from DISC-015.
+- Search — `"Evaluation of Catch-and-Release Regulations on Brook Trout in Pennsylvania Streams" 10.1080/02755947.2013.848251 brook trout Pennsylvania authors density results`.
+- Screened — Checked publisher and author-institution citation, then read the primary research-unit copy for design, Table 2, Figure 3 and discussion of effort and retention. The accessible copy includes a personal download wrapper and restrictive redistribution terms.
+- Outcome — [Detar et al. (2014), 9SSITS77](https://www.zotero.org/groups/6693726/items/9SSITS77) filed in Fishing exposure and fish responses, Population patterns and field methods, Abundance, Age and Size Diversity, and Fishery Type. Citation filed with no PDF attachment from the reviewed copy. OBS-018 and SYN-008.
+- Next — Trace the separate creel reports if using Pennsylvania effort and retention to construct a comparison scenario.
+
+### DISC-024
+
+- Date, question, route — 2026-12-08, Q-04/Q-09. Prior-study citation follow-up from the Fall Creek methods and DISC-019.
+- Search — Reconciled DOI `10.1002/nafm.10184` against the group and checked the United States Geological Survey abstract for sites, dates and treatment denominators.
+- Screened — Verified the existing journal record, reviewed the agency and publisher abstracts and compared its creek names and dates with the Fall Creek study.
+- Outcome — [Roth et al. (2018), XBHPAF6N](https://www.zotero.org/groups/6693726/items/XBHPAF6N) added to Fishing exposure and fish responses, Stream environment and disturbance, and Seasonal Closure, retaining Fishery Type and the existing attachment. OBS-019.
+- Next — Extract marked-fish outcomes and precise time at liberty. Keep the experimental contrast conditional on being angled and released.
