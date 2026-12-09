@@ -1,6 +1,8 @@
 # Resident native trout population model
 
-This project asks how fishing exposure changes the demography and persistence of resident native trout in Washington streams across a range of stream settings. The proposed tool is a fast stochastic projection model for scenario analysis. The first work is a literature synthesis and a biological and software design.
+This project asks how fishing exposure changes the demography and persistence of resident native trout in Washington streams. The working prototype projects one population under two user-supplied fishing policies. The browser explorer and Node.js batch command run the same TypeScript model. The starting populations are artificial examples for testing assumptions.
+
+To change a fishing rule, inspect a trajectory, or save a comparison, start with the [population explorer](simulator/README.md). Its scientific sources are the [biological intent](design/biological-intent.md), [projection law](design/projection-specification.tex), [engineering guidelines](design/implementation-guidelines.md) and [parameter evidence](design/parameter-evidence.md).
 
 ## Start a local Codex thread
 

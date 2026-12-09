@@ -1,0 +1,38 @@
+{
+  "name": "rntf-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#engine-source": {
+      "browser": "./src/source-browser.ts",
+      "default": "./src/source-node.ts"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "simulate": "tsx src/cli.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "plotly.js-basic-dist-min": "^3.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.0.0"
+  }
+}

@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import type { RunResult } from '../types';
+
+const display = (n: number | null | undefined) =>
+  n == null ? '—' : n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+export default function FisheryTable({ result }: { result: RunResult }) {
+  const [year, setYear] = useState<number | null>(null),
+    [window, setWindow] = useState<0 | 1>(0);
+  const t = Math.min(year ?? result.annual.length, result.annual.length),
+    row = result.annual[t - 1];
+  const { population, policies } = result.scenario,
+    edges = population.lengthEdges;
+  const bands = edges.map((v, i) => v + (i + 1 < edges.length ? '–<' + edges[i + 1] : '+') + ' mm');
+  if (!row || row.arms.some((arm) => !arm.meanCatchByWindow))
+    return <p className="chart-caption">Gear and length summaries are unavailable in this saved result.</p>;
+  return (
+    <div className="fishery-table">
+      <div className="cell-grid">
+        <label className="compact-label">
+          Projection year
+          <select aria-label="Projection year" value={t} onChange={(e) => setYear(Number(e.target.value))}>
+            {result.annual.map((y) => (
+              <option key={y.year} value={y.year}>
+                {y.year}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="compact-label">
+          Fishing window
+          <select
+            aria-label="Fishing window"
+            value={window}
+            onChange={(e) => setWindow(Number(e.target.value) as 0 | 1)}
+          >
+            <option value="0">Autumn to spawning</option>
+            <option value="1">Spawning to autumn</option>
+          </select>
+        </label>
+      </div>
+      <div className="table-scroll">
+        <table>
+          <caption>Mean fishing events across all completed trajectories in the selected window.</caption>
+          <thead>
+            <tr>
+              {[
+                'Policy',
+                'Gear',
+                'Fork length',
+                'Expected landings',
+                'Realized landings',
+                'Retained',
+                'Deaths after release',
+              ].map((label) => (
+                <th scope="col" key={label}>
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {row.arms.map((arm, i) => {
+              const group = arm.meanCatchByWindow![window];
+              if (!group.length)
+                return (
+                  <tr key={i}>
+                    <th scope="row">{policies[i].name}</th>
+                    <td colSpan={6}>No gear in this window</td>
+                  </tr>
+                );
+              return group.flatMap((gear, g) =>
+                bands.map((band, j) => (
+                  <tr key={[i, g, j].join('/')}>
+                    <th scope="row">{policies[i].name}</th>
+                    <td>{gear.name}</td>
+                    <td>{band}</td>
+                    <td>{display(gear.byBand?.expectedLandings[j])}</td>
+                    <td>{display(gear.byBand?.landings?.[j])}</td>
+                    <td>{display(gear.byBand?.retained?.[j])}</td>
+                    <td>{display(gear.byBand?.releaseDeaths?.[j])}</td>
+                  </tr>
+                )),
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {!result.scenario.run.drawLandings && (
+        <p className="chart-caption">
+          Enable Draw landing events in Run settings to see realized landings, retained fish and release
+          deaths by gear and length.
+        </p>
+      )}
+    </div>
+  );
+}

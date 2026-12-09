@@ -1,0 +1,94 @@
+import { accumulateGearCatch, emptyGearCatch, fishWindow } from './fishing.ts';
+import type { FishingResult } from './fishing.ts';
+import type { CounterStream } from './rng.ts';
+import type { Policy, Scenario } from './types.ts';
+
+/** Fish, redistribute survivors simultaneously, then fish the receiving reaches. */
+export function reachWindow(
+  s: Scenario,
+  policy: Policy,
+  window: 0 | 1,
+  state: number[],
+  background: number[],
+  effort: number,
+  random: (segment: number, process: number, cell: number, sub?: number) => CounterStream,
+): FishingResult & { immigrants: number; emigrants: number } {
+  const network = s.reaches;
+  if (!network) throw new Error('A reach window requires reach-specific inputs.');
+  const reaches = network.names.length,
+    cells = s.population.initial.length,
+    w = network.windows[window],
+    gears = policy.windows[window];
+  if (state.length !== reaches * cells || background.length !== state.length)
+    throw new Error('Reach-major states and hazards must have equal lengths.');
+  const draw = s.run.drawLandings;
+  const byGear = gears.map((g) => emptyGearCatch(g.name, cells / 2, draw));
+  const result = {
+    survivors: [] as number[],
+    retained: 0,
+    releaseDeaths: 0,
+    backgroundDeaths: 0,
+    expectedLandings: 0,
+    expectedDistinct: 0,
+    landings: draw ? (0 as number | null) : null,
+    immigrants: 0,
+    emigrants: 0,
+    byGear,
+  };
+  function segment(n: number[], second: boolean) {
+    const output: number[] = [],
+      share = second ? 1 - w.firstHazardShare : w.firstHazardShare;
+    for (let r = 0; r < reaches; r++) {
+      const offset = r * cells,
+        indices = gears.flatMap((g, i) => (g.reach === r ? [i] : []));
+      const local: Policy = { name: policy.name, windows: [[], []] };
+      local.windows[window] = indices.map((i) => {
+        const g = gears[i];
+        if (g.firstEffortShare === undefined)
+          throw new Error('A reach gear needs its effort split at the exchange boundary.');
+        return { ...g, hours: g.hours * (second ? 1 - g.firstEffortShare : g.firstEffortShare) };
+      });
+      const fate = fishWindow(
+        s,
+        local,
+        window,
+        n.slice(offset, offset + cells),
+        background.slice(offset, offset + cells).map((h) => h * share),
+        effort,
+        (p, c, sub) => random(second ? 2 : 0, p, offset + c, sub),
+      );
+      output.push(...fate.survivors);
+      for (const k of [
+        'retained',
+        'releaseDeaths',
+        'backgroundDeaths',
+        'expectedLandings',
+        'expectedDistinct',
+      ] as const)
+        result[k] += fate[k];
+      if (draw) result.landings! += fate.landings!;
+      fate.byGear.forEach((localCatch, i) => {
+        accumulateGearCatch(byGear[indices[i]], localCatch);
+      });
+    }
+    return output;
+  }
+  const before = segment(state, false),
+    after = Array<number>(state.length).fill(0);
+  before.forEach((n, source) => {
+    if (!n) return;
+    const c = source % cells,
+      r = Math.floor(source / cells);
+    const allocated = random(1, 60, source).multinomial(n, w.transition[r][c]);
+    for (let h = 0; h < reaches; h++) after[h * cells + c] += allocated[h];
+    result.emigrants += allocated[reaches];
+  });
+  w.arrivals.forEach((row, r) =>
+    row.forEach((v, c) => {
+      after[r * cells + c] += v;
+      result.immigrants += v;
+    }),
+  );
+  result.survivors = segment(after, true);
+  return result;
+}

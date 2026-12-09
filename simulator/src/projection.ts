@@ -1,0 +1,354 @@
+import { fishWindow } from './fishing.ts';
+import { reachWindow } from './reaches.ts';
+import { stream } from './rng.ts';
+import { covarianceFactor } from './validation.ts';
+import type { Environment, OuterDraw, Pair, Policy, Scenario, YearRecord } from './types.ts';
+
+const sum = (row: readonly number[]) => row.reduce((a, b) => a + b, 0);
+const zeros = (n: number) => Array<number>(n).fill(0);
+function count(n: number, process: string) {
+  if (!Number.isSafeInteger(n) || n < 0)
+    throw new Error(process + ' produced a count outside the exact integer range: ' + n);
+  return n;
+}
+function finite(value: number, process: string) {
+  if (!Number.isFinite(value))
+    throw new Error(
+      process + ' exceeds the supported numerical range. Inspect the scenario rates and density feedback.',
+    );
+  return value;
+}
+function dot(x: number[], y: number[]) {
+  return x.reduce((v, a, i) => v + a * y[i], 0);
+}
+function shiftProbability(p: number, offset: number) {
+  if (p === 0 || p === 1) return p;
+  const z = Math.log(p) - Math.log1p(-p) + offset;
+  return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+}
+export function eggSurvival(alpha: number, eggs: number, capacity: number) {
+  if (alpha === 0 || eggs === 0) return alpha;
+  return alpha / (1 + alpha * (eggs / capacity));
+}
+function rateMultiplier(loadings: number[], z: number[]) {
+  return finite(Math.exp(dot(loadings, z)), 'Environmental response');
+}
+
+const factors = new WeakMap<Environment, number[][]>();
+export function outerInputs(s: Scenario, outer: number): OuterDraw {
+  if (s.outerBank.length === 1) return s.outerBank[0];
+  const u = stream(s.run.seed, outer, 0, 0, 0, 1, 0, 0, 1).uniform();
+  let mass = 0,
+    choice = s.outerBank[0];
+  for (const item of s.outerBank) {
+    if (item.weight > 0) choice = item;
+    mass += item.weight;
+    if (u < mass) break;
+  }
+  return choice;
+}
+function forcing(s: Scenario, outer: number, inner: number) {
+  const { environment: e } = s;
+  let factor = factors.get(e);
+  if (!factor) {
+    factor = covarianceFactor(e.covariance);
+    factors.set(e, factor);
+  }
+  const choice = outerInputs(s, outer);
+  let previous = zeros(factor.length);
+  return Array.from({ length: s.run.years }, (_, t) => {
+    let z: number[];
+    if (e.history) z = e.history[t];
+    else {
+      const noise = stream(s.run.seed, outer, inner, t, 0, 2, 0, 0, 2);
+      const independent = factor!.map(() => noise.normal());
+      z = factor!.map((row, i) => {
+        const innovation = dot(row, independent);
+        return t === 0 ? innovation : e.phi * previous[i] + Math.sqrt(1 - e.phi ** 2) * innovation;
+      });
+    }
+    previous = z;
+    const q = s.biology.disturbanceProbability;
+    const event = q === 1 || (q > 0 && stream(s.run.seed, outer, inner, t, 0, 3, 0, 0, 2).uniform() < q);
+    const arrivals = s.model.structure === 'age' ? s.age.arrivals : s.biology.arrivals;
+    const incoming =
+      s.arrivalHistory?.[t] ??
+      arrivals.map((v, c) => (v === 0 ? 0 : stream(s.run.seed, outer, inner, t, 0, 4, c, 0, 2).poisson(v)));
+    return { z, choice, event, incoming };
+  });
+}
+interface AnnualForcing {
+  z: number[];
+  choice: OuterDraw;
+  event: boolean;
+  incoming: number[];
+}
+type RngAt = (process: number, cell?: number, sub?: number) => ReturnType<typeof stream>;
+
+function lengthsFromAge(ageSex: number[], s: Scenario, rng: RngAt): number[] {
+  const cells = s.population.initial.length;
+  const out = zeros((ageSex.length / 2) * cells);
+  for (let a = 0; a < ageSex.length / 2; a++)
+    for (let x = 0; x < 2; x++) {
+      const n = ageSex[a * 2 + x];
+      if (n === 0) continue;
+      const lengths = rng(41, a * 2 + x).multinomial(n, s.age.lengthAtAge[a][x]);
+      lengths.forEach((v, i) => {
+        out[a * cells + 2 * i + x] = v;
+      });
+    }
+  return out;
+}
+function collapse(state: number[], cells: number): number[] {
+  const r = zeros(cells);
+  state.forEach((n, c) => {
+    r[c % cells] += n;
+  });
+  return r;
+}
+function countsByBand(cells: number[]): number[] {
+  return cells.filter((_, i) => i % 2 === 0).map((n, b) => n + cells[b * 2 + 1]);
+}
+function adjustedGrowth(row: number[], sourceBand: number, s: Scenario, density: number) {
+  const b = s.biology;
+  if (s.model.feedback !== 'growth' || !b.juvenileBands[sourceBand] || b.growthSlope === 0) return row;
+  const factor = finite(
+    (1 + b.growthSlope * b.referenceDensity) / (1 + b.growthSlope * density),
+    'Density-dependent growth',
+  );
+  const weights = row.map((v, k) => (k > sourceBand ? v * factor : v));
+  const total = sum(weights);
+  if (!(total > 0)) throw new Error('Density-adjusted growth row has no supported destination.');
+  return weights.map((v) => v / total);
+}
+
+function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: AnnualForcing[]): YearRecord[] {
+  const p = s.population,
+    b = s.biology,
+    cells = p.initial.length;
+  const ageModel = s.model.structure === 'age',
+    network = s.reaches,
+    schedule = s.policies[arm];
+  const variableHours = schedule.windows.some((w) => w.some((g) => g.annualHours));
+  const draw = years[0].choice;
+  let state = ageModel
+    ? (draw.initialAgeLength ?? s.age.initialAgeLength).flat()
+    : network
+      ? (draw.initialByReach ?? network.initial).flat()
+      : (draw.initial ?? p.initial).slice();
+  const records: YearRecord[] = [];
+  for (let t = 0; t < s.run.years; t++) {
+    const f = years[t];
+    const addressed =
+      (w: number): RngAt =>
+      (process, cell = 0, sub = 0) =>
+        stream(s.run.seed, outer, inner, t, w, process, cell, sub, 3);
+    const annualRng = addressed(2);
+    const policy: Policy = variableHours
+      ? {
+          ...schedule,
+          windows: schedule.windows.map((w) =>
+            w.map((g) => (g.annualHours ? { ...g, hours: g.annualHours[t] } : g)),
+          ) as Policy['windows'],
+        }
+      : schedule;
+    const starting = collapse(state, cells);
+    const smallDensity = (values: number[]) =>
+      sum(values.filter((_, c) => b.juvenileBands[Math.floor((c % cells) / 2)])) / p.habitatKm;
+    const density = smallDensity(starting);
+    const backgroundScale = f.choice.hazardMultiplier * rateMultiplier(s.environment.hazardLoading, f.z);
+    const hazards = (w: 0 | 1) =>
+      state.map((_, c) => {
+        const cell = c % cells;
+        const hazard =
+          ageModel && s.age.backgroundHazard
+            ? s.age.backgroundHazard[w][Math.floor(c / cells)][cell]
+            : b.backgroundHazard[w][cell];
+        const base = hazard * backgroundScale;
+        if (base === 0) return 0;
+        const effect =
+          s.model.feedback === 'juvenile-survival' && w === 0 && b.juvenileBands[cell >> 1]
+            ? b.survivalSlope * (density - b.referenceDensity)
+            : 0;
+        return finite(base * Math.exp(effect), 'Background hazard');
+      });
+    const fish = (window: 0 | 1, startingState: number[]) => {
+      if (network)
+        return reachWindow(
+          s,
+          policy,
+          window,
+          startingState,
+          hazards(window),
+          f.choice.effortMultiplier,
+          (segment, process, cell, sub = 0) => addressed(3 + window * 3 + segment)(process, cell, sub),
+        );
+      return {
+        ...fishWindow(
+          s,
+          policy,
+          window,
+          startingState,
+          hazards(window),
+          f.choice.effortMultiplier,
+          addressed(window),
+        ),
+        immigrants: 0,
+        emigrants: 0,
+      };
+    };
+    const pre = fish(0, state);
+    let males = 0,
+      females = 0,
+      eggMean = 0;
+    pre.survivors.forEach((n, c) => {
+      if (n === 0) return;
+      const cell = c % cells;
+      const m =
+        ageModel && s.age.participation
+          ? s.age.participation[Math.floor(c / cells)][cell]
+          : b.participation[cell];
+      const spawning = annualRng(20, c).binomial(n, m);
+      if (cell % 2 === 1) males += spawning;
+      else {
+        females += spawning;
+        const eggs =
+          ageModel && s.age.fecundity
+            ? s.age.fecundity[Math.floor(c / cells)][cell >> 1]
+            : b.fecundity[cell >> 1];
+        eggMean += spawning * eggs;
+      }
+    });
+    const spawners = males > 0 ? females : 0;
+    const eggs =
+      spawners === 0
+        ? 0
+        : annualRng(21).poisson(
+            finite(
+              eggMean * f.choice.fecundityMultiplier * rateMultiplier(s.environment.fecundityLoading, f.z),
+              'Egg production',
+            ),
+          );
+    const alpha = shiftProbability(b.eggSurvival, dot(s.environment.earlySurvivalLoading, f.z));
+    const capacity = finite(
+      b.capacityPerKm * f.choice.capacityMultiplier * p.habitatKm,
+      'Recruitment capacity',
+    );
+    if (!(capacity > 0))
+      throw new Error('Recruitment capacity must be positive at the selected design point.');
+    const recruitmentP = eggSurvival(
+      alpha,
+      s.model.feedback === 'recruitment' ? eggs : b.referenceEggs,
+      capacity,
+    );
+    const recruits = annualRng(22).binomial(eggs, recruitmentP);
+    const post = fish(1, pre.survivors);
+    const postDensity = smallDensity(post.survivors);
+    const ages = s.age.initialAgeLength.length;
+    let next = zeros(ageModel ? ages * 2 : state.length);
+    let emigrants = pre.emigrants + post.emigrants,
+      pulseDeaths = 0;
+    post.survivors.forEach((n, c) => {
+      if (n === 0) return;
+      const cell = c % cells,
+        x = cell % 2,
+        band = cell >> 1;
+      const departing = annualRng(30, c).binomial(n, b.emigration[cell]);
+      emigrants += departing;
+      if (ageModel) {
+        const dest = Math.min(Math.floor(c / cells) + 1, ages - 1);
+        next[2 * dest + x] += n - departing;
+      } else {
+        const destinations = annualRng(31, c).multinomial(
+          n - departing,
+          adjustedGrowth(b.growth[cell], band, s, postDensity),
+        );
+        destinations.forEach((v, k) => {
+          next[(network ? c - cell : 0) + 2 * k + x] += v;
+        });
+      }
+    });
+    if (recruits > 0) {
+      if (ageModel) {
+        const nFemale = annualRng(23).binomial(recruits, sum(b.entry.filter((_, c) => c % 2 === 0)));
+        next[0] += nFemale;
+        next[1] += recruits - nFemale;
+      } else {
+        const entry = annualRng(23).multinomial(recruits, b.entry);
+        entry.forEach((v, c) => {
+          if (network)
+            annualRng(24, c)
+              .multinomial(v, network.recruitmentShare[c])
+              .forEach((n, r) => {
+                next[r * cells + c] += n;
+              });
+          else next[c] += v;
+        });
+      }
+    }
+    const pulse = ageModel ? s.age.disturbanceSurvival : b.disturbanceSurvival;
+    next = next.map((n, c) => {
+      count(n, 'Local autumn transition');
+      const survivors = f.event ? annualRng(40, c).binomial(n, pulse[network ? c % cells : c]) : n;
+      pulseDeaths += n - survivors;
+      return count(survivors + (network ? 0 : f.incoming[c]), 'Autumn census');
+    });
+    const byAge = ageModel ? countsByBand(next) : null;
+    state = ageModel ? lengthsFromAge(next, s, annualRng) : next;
+    const endCells = collapse(state, cells),
+      byBand = countsByBand(endCells);
+    const byReach = network
+      ? network.names.map((_, r) => sum(state.slice(r * cells, (r + 1) * cells)))
+      : null;
+    const total = count(sum(byBand), 'Autumn population');
+    let observed: number | null = null;
+    let observedByCategory: number[] | null = null;
+    const survey = s.survey;
+    if (survey?.visits[t]) {
+      observed = 0;
+      const categories = zeros(survey.classification[0].length);
+      endCells.forEach((n, c) => {
+        const seen = annualRng(50, c).binomial(n, survey.coverage[c] * survey.detection[c]);
+        annualRng(51, c)
+          .multinomial(seen, survey.classification[c])
+          .forEach((v, k) => {
+            categories[k] += v;
+          });
+      });
+      observed = sum(categories);
+      observedByCategory = categories;
+    }
+    records.push({
+      year: t + 1,
+      spawners,
+      total,
+      large: sum(byBand.slice(s.run.largeBand)),
+      recruits,
+      byBand,
+      byAge,
+      byReach,
+      gearCatches: [pre.byGear, post.byGear],
+      retained: pre.retained + post.retained,
+      releaseDeaths: pre.releaseDeaths + post.releaseDeaths,
+      backgroundDeaths: pre.backgroundDeaths + post.backgroundDeaths,
+      immigrants: sum(f.incoming) + pre.immigrants + post.immigrants,
+      emigrants,
+      pulseDeaths,
+      expectedLandings: pre.expectedLandings + post.expectedLandings,
+      expectedDistinct: pre.expectedDistinct + post.expectedDistinct,
+      landings: pre.landings !== null && post.landings !== null ? pre.landings + post.landings : null,
+      observed,
+      observedByCategory,
+    });
+  }
+  return records;
+}
+
+/** Both policy arms see the same initial fish, external arrivals, environment and indexed draws. */
+export function projectPair(scenario: Scenario, outerIndex: number, innerIndex: number): Pair<YearRecord[]> {
+  const history = forcing(scenario, outerIndex, innerIndex);
+  return [
+    one(scenario, 0, outerIndex, innerIndex, history),
+    one(scenario, 1, outerIndex, innerIndex, history),
+  ];
+}
