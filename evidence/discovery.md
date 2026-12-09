@@ -299,3 +299,18 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 | [Peterson et al. (2004), 3M9N2824](https://doi.org/10.1890/02-5395) | Wiley returned a browser check through the available UGA route. An author dissertation and shared data are leads, with the journal PDF still unresolved. |
 
 - Next — For the two publisher access gaps, try another authorized holdings route or interlibrary loan after user authorization. Look for shareable editions of the dissertation and Detar article. The [Zydlewski paper](#disc-031) and [Rankel thesis](#disc-025) remain separate retrieval leads outside this existing-record audit.
+
+
+### DISC-035
+
+- Date, question, route — 2026-12-08, Q-04/Q-05/Q-07. Resumed the two Wiley targets from DISC-034 after the user completed the publisher browser check in the signed-in Edge session.
+- Search — Used each existing article's Download PDF control after the article landing pages loaded. Public cross-checks used `"Season-specific survival rates and densities of coastal cutthroat trout" "Sheldon" repository file archived 102 117 full text -Wiley -Researchgate -Academia`, `"Population Ecology of an Invasion: Effects of Brook Trout on Native Cutthroat Trout" author PDF 2004 repository -Wiley -ResearchGate` and `"Population Ecology of an Invasion: Effects of Brook Trout on Native Cutthroat Trout" JSTOR stable permalink DOI 02-5395`.
+- Screened — Verified [Sheldon & Richardson (2022)](https://doi.org/10.1111/eff.12616), pp. 102–117, and [Peterson et al. (2004)](https://doi.org/10.1890/02-5395), pp. 754–772, against titles, author lists, publication locators and page counts. Removed the institutional download markings from working copies. Preserved the terms notices, body text and page renders outside the marked margins.
+- Outcome — Both are now stored as Full Text PDF in the WDFW Resident Trout group (6693726). The stored files and registered checksums matched the verified working copies. Population Model and its subcollections now have stored PDFs on 17 of 19 parent records. The dissertation and Detar sharing holds in DISC-034 remain.
+
+| Work | Parent and PDF keys | Source SHA-256 | Shared copy SHA-256 |
+| --- | --- | --- | --- |
+| Sheldon & Richardson (2022) | 6GGBRUZT / 432EWWHA | 23b04ae2ba00fa346a6f83d17ef48e11c3af4b094c45a1323eff113e7271b274 | e98c26cb07215f15497dbb5ca84bf4bd4c7d359c0ecd856d7fccfa3a35c8be07 |
+| Peterson et al. (2004) | 3M9N2824 / 5D7JR5UJ | 7c9d87f4944cbf91dbf0aa05f0934b61ea6648f8ce16d6762bb8588d199f36e9 | fbad869cb640eb2d717091940640ca442f799eb58d2975ca4ae7bae94e539cb4 |
+
+- Next — Read the survival observation model and uncertainty in Sheldon & Richardson for OBS-009, and the movement and treatment-specific stage estimates in Peterson et al. for OBS-010. The 2008 matrix analysis uses the Colorado field experiment as an input.
