@@ -48,7 +48,7 @@ npm run simulate -- run headwater.json --resume partial.json --out resumed.json
 
 The axes are `effort`, `release`, `deposition`, `adherence`, `compensation`, `exposure`, `structure`. Effort and release mortality take multipliers. Seasonal deposition loss and advisory adherence take fractions between zero and one. For a fresh run, `run.outer` gives the number of independent draws and `run.inner` the number of paired trajectories per draw. To extend a saved run in Node, increase only `run.outer` in the scenario. Use the result file from the original run with `--resume`. Run `npm test` for the numerical reference cases and file and command checks.
 
-To check a changed interface against the Node engine, serve the current build, then run `python tests/browser_smoke.py` from this directory using a Python environment with Playwright and Chromium. Use `--browser PATH` for an installed Microsoft Edge executable and `--url ADDRESS` for a different local port. This check compares the saved fields, changes one rule, and reopens a saved result without recomputing it.
+To check a changed interface against the Node engine, serve the current build, then run `python tests/browser_smoke.py` from this directory using a Python environment with Playwright and Chromium. Use `--browser PATH` for an installed Microsoft Edge executable and `--url ADDRESS` for a different local port. This check compares saved fields, edits policy sliders and reopens a result without recomputing it. For a build containing the scientific reader, add `--reader` to exercise hover, keyboard and touch on the mathematical notation and check the immutable code links.
 
 ## Using field evidence
 

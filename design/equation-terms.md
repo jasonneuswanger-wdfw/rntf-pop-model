@@ -1,6 +1,6 @@
 # Equation terms
 
-Each group describes the symbols in one displayed equation of the [projection law](projection-specification.tex). The same letter can denote different quantities in different equations.
+Each group follows one displayed equation of the [projection law](projection-specification.tex). The last group covers additional symbols introduced in the text. A letter can have different meanings in different parts of the law.
 
 ## Environmental history {#terms-environment}
 
@@ -280,3 +280,30 @@ Each group describes the symbols in one displayed equation of the [projection la
 - $\Delta$ — **Paired difference.** Alternative minus reference for the quantity that follows.
 - $S$ — **Last-spring spawner contrast operand.** The spawner quantity in the difference of mean female spawner counts between policies.
 - $\mathbb{E}$ — **Expected value.** Average the specified outcome over the random draws named in the conditioning expression.
+
+## Terms introduced in the text {#context-quantities}
+
+- $p$ — **Population index.** The resident stream population or demographic unit being projected.
+- $c$ — **Policy index.** The fishing policy applied to this member of the paired comparison.
+- $F$ — **Female.** The female sex class carried through recruitment, growth and reproduction.
+- $M$ — **Male.** The male sex class carried through recruitment, growth and reproduction.
+- $J$ — **Number of length classes.** Number of fork-length bands in this population model. The largest band has no upper edge.
+- $N_{ptix}^{c}$ — **Resident state for a policy.** Number of living residents of a given sex and fork-length class in a population, at an annual boundary under a specified policy.
+- $\theta$ — **Shared biological parameters.** Set of biological coefficients held in common between policies for an outer draw.
+- $u_p$ — **Persistent population traits.** Traits of the named stream population shared between policies and retained across projected years.
+- $N_{p0}$ — **Starting population.** The entire starting array of resident counts in this stream. Both policies receive the same draw.
+- $h_p$ — **Population archetype.** The supplied stream setting used to condition the distribution of persistent population traits.
+- $v_0$ — **Baseline positive rate.** Rate under the reference environmental conditions, before applying the annual environmental multiplier.
+- $b^\top$ — **Environmental response coefficients.** Row of coefficients multiplying the shared environmental state to give a change in log rate or log odds.
+- $b_k^\top$ — **Environmental response of a growth destination.** Row of coefficients determining how the annual environment changes the relative weight of growth destination k.
+- $u$ — **Elapsed fraction of the fishing window.** Fraction of the fishing window elapsed when evaluating the distribution of exit time.
+- $e^{-Hu}$ — **Survival to the specified time.** Probability of remaining alive through the given fraction of a window with constant competing hazards.
+- $e^{-H}$ — **Survival through the entire window.** Probability of escaping all competing causes of death over the complete fishing window.
+- $c_{kx}$ — **Survival during a population disturbance.** Probability that a locally surviving or newly recruited fish in this destination class lives through an environmental mortality event.
+- $\alpha_\ast$ — **Reference egg survival in a juvenile alternative.** Egg-to-entry probability obtained at the reference egg count when compensation is assigned to later juvenile growth or survival.
+- $G^0$ — **Growth matrix at reference density.** Conditional growth probabilities among supported length destinations at the supplied reference density.
+- $\mathbb R$ — **Real-valued coefficient support.** All finite real values are admissible for the juvenile-density coefficient of the log mortality hazard.
+- $b_{\rm ref}$ — **Reference egg count.** Fixed egg count at which early survival is evaluated in the alternative that places density feedback after recruitment.
+- $M$ — **Survey classification matrix.** For each true size and sex, a row gives the probabilities of recording a detected fish in the possible survey categories.
+- $\varnothing$ — **Empty set of crossings.** No projected spring has yet met the defined crossing condition.
+- $\infty$ — **No finite crossing time.** A trajectory that never crosses the threshold in the projected years has no finite first crossing.
