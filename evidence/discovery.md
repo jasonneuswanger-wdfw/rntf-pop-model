@@ -374,3 +374,15 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 
 - Date, question, route — 2026-12-09, Q-05/Q-06/Q-14. Briggs cited Schwinghamer's dissertation in the background section on stock and recruitment. Searched ResearchRabbit for `brook trout stock recruitment seasonal extreme flows Sweka Wagner Schwinghamer` and screened all three results. The lookup returned Briggs, Schwinghamer and Gallagher. Follow-up primary publisher searching confirmed the separate Sweka and Wagner study.
 - Outcome — Filed [Schwinghamer, Q73IWMU3](https://www.zotero.org/groups/6693726/items/Q73IWMU3) for the Appalachian spawner–recruit analysis and kept the verified 154-page university PDF locally under the same copyright terms as Briggs. Treat the long-term West Virginia stream records in the two dissertations as potentially overlapping until sites, years and samples are matched. Filed [Sweka & Wagner, GMF37QCB](https://www.zotero.org/groups/6693726/items/GMF37QCB) for the Pennsylvania study of seasonal flow and recruitment. Publisher metadata and abstract were available. The library resolver remained in its redirect and the attempted publisher PDF retrieval did not return a file. Population Model now has stored PDFs for 28 of 37 references. [Schwinghamer dissertation](https://researchrepository.wvu.edu/etd/11228/) · [Sweka & Wagner](https://doi.org/10.1002/tafs.10347)
+
+### DISC-047
+
+- Date, question, route — 2026-12-09, Q-05/Q-06/Q-09/Q-10/Q-14. Audited all nine Population Model records without a stored PDF. Retried Sweka & Wagner and Detar through Oxford Academic using the signed-in University of Georgia OpenAthens route. Both publisher PDF links completed.
+- Outcome — Verified and attached [Sweka & Wagner, GMF37QCB](https://www.zotero.org/groups/6693726/items/GMF37QCB) as DCTXXTZ2 and [Detar et al., 9SSITS77](https://www.zotero.org/groups/6693726/items/9SSITS77) as 3XGQ4A45. The Sweka & Wagner article explicitly identifies itself as a U.S. Government work in the U.S. public domain. The Oxford copy of Detar differs from the previously reviewed publisher downloads in DISC-034 and lacks their accompanying redistribution notice. Removed institutional download footers from working copies and verified the article text and stored bytes.
+
+| PDF | Source SHA-256 | Stored SHA-256 |
+| --- | --- | --- |
+| Sweka & Wagner | a704316803a8f1a5b46c07dd895873b87c81812faa64b357df6dc96a814a68a5 | 04a04907e6f9ada4dde3eb6eaadfa22849e48816be930f30f68edd8b1384e323 |
+| Detar et al. | 94737c10d53f5325eeae97991080bdb237d06cf06f6ac6250996adc49404c07e | 2c7ee64a8213696f297b04d069c1cff662e40eada71df2f19fbede4f53c2f5d6 |
+
+- Outcome — Population Model now has stored PDFs for 30 of 37 references. Schill and Berger & Gresswell have local university-access copies. Vore, Briggs and Schwinghamer have verified local repository copies. Dieterman and Murdoch have readable online articles with unresolved PDF downloads. UGA lists Murdoch's volume in print. [Dieterman full text](https://fwspubs.kglmeridian.com/view/journals/fwma/15/2/article-p519.xml) · [Murdoch university record](https://digitalcommons.cwu.edu/cotsfac/344/)
