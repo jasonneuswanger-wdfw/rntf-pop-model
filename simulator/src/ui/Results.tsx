@@ -36,7 +36,7 @@ const options: Record<Metric | string, [string, string]> = {
   expectedReleases: ['Expected released landings', 'releases'],
   fertilizedEggs: ['Fertilized eggs', 'eggs'],
   exposedSpawningFemales: ['Spawning females exposed', 'fish'],
-  depositionLoss: ['Seasonal deposition loss', '%'],
+  depositionLoss: ['Seasonal egg loss among broods with a positive baseline', '%'],
 };
 const fmt = (x: number | null | undefined, d = 1) =>
   x == null ? '—' : x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -322,7 +322,8 @@ export default function Results({ result }: { result: RunResult | null }) {
                   scenario.run.years +
                   ' springs.'}
             <span
-              className="term-help" tabIndex={0}
+              className="term-help"
+              tabIndex={0}
               title="A low spawning-female threshold is an early warning. Resident juveniles can still be present."
             >
               {' '}

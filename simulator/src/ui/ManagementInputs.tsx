@@ -73,11 +73,16 @@ export function ParameterReferences() {
   );
 }
 const explanations: Record<string, string> = {
-  'Thermal change in log odds': 'A one-degree Celsius increase multiplies the odds of a release death by exp(slope). At zero, capture temperature does not change this probability.',
-  'Reference death probability per release': 'Probability that release causes the death of this gear and size-sex class at the stated reference temperature.',
-  'Affected afternoon hours following advice': 'Fraction of would-be afternoon hours that anglers move or cancel after water reaches the advisory temperature.',
-  'Displaced hours moved to morning': 'Fraction of avoided afternoon hours that anglers fish in the same reach that morning. Remaining displaced hours are forgone.',
-  'Egg-to-autumn survival at low density': 'Probability a fertilized egg enters the first autumn population when density dependence is negligible.',
+  'Thermal change in log odds':
+    'A one-degree Celsius increase multiplies the odds of a release death by exp(slope). At zero, capture temperature does not change this probability.',
+  'Reference death probability per release':
+    'Probability that release causes the death of this gear and size-sex class at the stated reference temperature.',
+  'Affected afternoon hours following advice':
+    'Fraction of would-be afternoon hours that anglers move or cancel after water reaches the advisory temperature.',
+  'Displaced hours moved to morning':
+    'Fraction of avoided afternoon hours that anglers fish in the same reach that morning. Remaining displaced hours are forgone.',
+  'Egg-to-autumn survival at low density':
+    'Probability a fertilized egg enters the first autumn population when density dependence is negligible.',
 };
 function Slider({
   label,
@@ -108,7 +113,7 @@ function Slider({
         <input
           aria-label={label + ' slider'}
           aria-description={explanations[label]}
-          aria-valuetext={Number((value * factor).toFixed(3))+' '+unit}
+          aria-valuetext={Number((value * factor).toFixed(3)) + ' ' + unit}
           type="range"
           min={min}
           max={Math.max(max, value)}

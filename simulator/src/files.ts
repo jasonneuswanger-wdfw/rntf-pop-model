@@ -105,7 +105,7 @@ const record = z.object({
   expectedReleases: number.nonnegative().optional(),
   fertilizedEggs: count.optional(),
   exposedSpawningFemales: number.nonnegative().optional(),
-  depositionLoss: number.nonnegative().optional(),
+  depositionLoss: prob.nullable().optional(),
 });
 const missingIdentity = z
   .string()
@@ -210,6 +210,40 @@ export function parseRunResult(input: unknown): RunResult {
   });
   if (Boolean(complete) !== Boolean(result.endpoints) || result.annual.length !== (complete ? years : 0))
     throw new Error('Result file: the annual summaries and endpoints must cover the completed pairs.');
+  const persistence = result.endpoints?.persistence;
+  if (persistence) {
+    const occupied = persistence.occupiedPairs > 0;
+    if (
+      persistence.occupiedBlocks > complete ||
+      persistence.occupiedPairs !== inner * persistence.occupiedBlocks ||
+      occupied !== Boolean(persistence.firstLoss) ||
+      occupied !== Boolean(persistence.difference)
+    ) {
+      throw new Error(
+        'Result file: the first-loss denominator must match the initially occupied complete blocks.',
+      );
+    }
+    for (const arm of [0, 1] as const) {
+      let prior = 0;
+      for (const row of result.annual) {
+        const risk = row.arms[arm].firstLossRisk;
+        if (occupied ? risk == null || risk < prior : risk !== null)
+          throw new Error('Result file: invalid cumulative first-loss probability in year ' + row.year);
+        prior = risk ?? 0;
+      }
+      if (occupied && Math.abs(prior - persistence.firstLoss![arm].estimate) > 1e-10)
+        throw new Error('Result file: annual first-loss risks must reproduce the endpoint.');
+    }
+    if (
+      occupied &&
+      Math.abs(
+        persistence.firstLoss![1].estimate -
+          persistence.firstLoss![0].estimate -
+          persistence.difference!.estimate,
+      ) > 1e-10
+    )
+      throw new Error('Result file: the first-loss difference must be alternative minus reference.');
+  }
   const totals = [0, 0];
   result.blocks.forEach((b) => {
     totals[0] += b.events[0];

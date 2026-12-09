@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { exampleScenario, prepareScenario } from '../src/scenario.ts';
 import { projectPair } from '../src/projection.ts';
 import { sweepPoints } from '../src/comparisons.ts';
+import { parseRunResult } from '../src/files.ts';
 import { runScenario } from '../src/run.ts';
 
 function noCaptureSpawningScenario(loss: number) {
@@ -113,6 +114,11 @@ test('first loss, terminal absence and reoccupation have distinct denominators',
   s.population.initial.fill(0);
   const empty = await runScenario(s);
   assert.equal(empty.endpoints!.persistence!.firstLoss, null);
+  assert.equal(empty.annual[0].arms[0].metrics.depositionLoss, null);
+  assert.doesNotThrow(() => parseRunResult(empty));
+  const bad = structuredClone(run);
+  bad.endpoints!.persistence!.occupiedPairs++;
+  assert.throws(() => parseRunResult(bad), /first-loss denominator/);
   assert.equal(empty.annual[0].arms[0].fishery!.catchablePercent, null);
 });
 test('fecundity and advice sweeps use physical fractions and preserve their paired exposure assumptions', () => {

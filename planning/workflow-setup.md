@@ -1,6 +1,6 @@
 # Set up the model workflows in a local trout checkout
 
-Use the project instructions in [AGENTS.md](../AGENTS.md) together with the shared scientific workflows. The shared toolkit is private. This public project pins revision `08804bfa1661a0636ad848473fdf7fe36b5b10cf`. The installation and its integrity lock stay on each workstation. This is the project's choice about distributing the private material.
+Use the project instructions in [AGENTS.md](../AGENTS.md) together with the shared scientific workflows. The shared toolkit is private. This public project pins revision `8ace610ea4797630f0e77981a32662c3e202a652`. The installation and its integrity lock stay on each workstation. This is the project's choice about distributing the private material.
 
 ## Install and verify the guidance
 
@@ -8,8 +8,8 @@ Run the commands from the **root of your trout checkout** using Git and Python 3
 
 ```sh
 git clone --no-checkout https://github.com/jasonneuswanger-wdfw/complex-model-agent-skills.git ../rntf-skills-literature
-git -C ../rntf-skills-literature switch --detach 08804bfa1661a0636ad848473fdf7fe36b5b10cf
-python ../rntf-skills-literature/tools/adopt.py install . --revision 08804bfa1661a0636ad848473fdf7fe36b5b10cf
+git -C ../rntf-skills-literature switch --detach 8ace610ea4797630f0e77981a32662c3e202a652
+python ../rntf-skills-literature/tools/adopt.py install . --revision 8ace610ea4797630f0e77981a32662c3e202a652
 python .agents/model-workflows/adopt.py check . --source ../rntf-skills-literature
 python .agents/model-workflows/adopt.py check .
 ```

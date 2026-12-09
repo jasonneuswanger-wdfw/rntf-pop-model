@@ -183,7 +183,7 @@ export interface YearRecord {
   expectedReleases?: number;
   fertilizedEggs?: number;
   exposedSpawningFemales?: number;
-  depositionLoss?: number;
+  depositionLoss?: number | null;
 }
 export const metricNames = [
   'spawners',

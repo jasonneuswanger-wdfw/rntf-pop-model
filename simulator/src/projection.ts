@@ -238,7 +238,7 @@ function one(s: Scenario, arm: 0 | 1, outer: number, inner: number, years: Annua
             ),
           );
     const depositionLoss =
-      spawners && undisturbedEggMean ? (undisturbedEggMean - eggMean) / undisturbedEggMean : 0;
+      spawners && undisturbedEggMean ? (undisturbedEggMean - eggMean) / undisturbedEggMean : null;
     const alpha = shiftProbability(b.eggSurvival, dot(s.environment.earlySurvivalLoading, f.z));
     const capacity = finite(
       b.capacityPerKm * f.choice.capacityMultiplier * p.habitatKm,
