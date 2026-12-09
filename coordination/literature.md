@@ -28,3 +28,17 @@ The central unanswered fishing question is whether total catch at a given effort
 
 
 **Additional comparison for Q-10.** A 23-stream Pennsylvania brook trout study with before and after samples and comparison streams found no detectable increase in adult or large fish after harvest was prohibited. The authors point to low angler use and widespread voluntary release, based partly on separate creel surveys. Compare this case with the Idaho joint patterns when designing a low-effort scenario and keep the different detection methods explicit. OBS-018 and SYN-008. [Detar et al.](https://doi.org/10.1080/02755947.2013.848251)
+
+
+## 2026-12-08 | University library retrieval queue
+
+The first sign-in pass has three journal PDFs to try and one thesis catalog search. Start with the journal links to establish the library route. The [discovery log](../evidence/discovery.md#disc-025) records the source PDFs and public checks.
+
+| Target | What to check in the full text | Route |
+| --- | --- | --- |
+| Schill (1996), bait-caught rainbow trout | Wild-treatment denominators, control losses, temperatures and timing over 29–34 days | [Publisher](https://academic.oup.com/najfm/article-abstract/16/2/348/7882253), existing group item BCF6725T |
+| DuBois & Dubielzig (2004), wild trout caught on spinners | 48-hour deaths and controls by species and hook type, with hookups and landed fish kept distinct | [DOI](https://doi.org/10.1577/M02-171.1), existing group item NSCJB544 |
+| Zydlewski et al. (2009), lower Columbia migration and residency | Sampling boundaries, passive integrated transponder detection, and growth by resident or migrant history | [DOI](https://doi.org/10.1111/j.1095-8649.2009.02280.x), [agency abstract](https://www.usgs.gov/publications/patterns-migration-and-residency-coastal-cutthroat-trout-oncorhynchus-clarkii-clarkii) |
+| Rankel (1971), *An appraisal of the cutthroat trout fishery of the St. Joe River* | Creel effort and total encounters alongside reach extent, fish size, and independent abundance, if reported | University of Idaho master's thesis. Search exact title in the library catalog or ProQuest. [Citing bibliography](https://idahodocs.contentdm.oclc.org/digital/api/collection/p16293coll7/id/252486/download#page=163) |
+
+The Yellowstone creel report and Averett's St. Joe work have archive routes. Public copies or precursors also surfaced for other gear, growth and Idaho regulation leads. Keep those outside the first sign-in batch while their public versions are checked. Institutional coverage has yet to be tested.
