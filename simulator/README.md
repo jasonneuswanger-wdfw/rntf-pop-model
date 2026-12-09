@@ -1,6 +1,6 @@
-# Explore a resident trout population
+# Resident Trout Population Simulator
 
-The explorer projects the residents of a stream reach or an entire isolated population under two fishing policies. It pairs the starting fish, biological assumptions and environmental conditions across policies. You supply fishing effort, timing, gear, legal sizes and retention behavior for each policy. The opening example follows 144 fish in a connected 2.4 km reach. The example rates of immigration and live emigration are adjustable assumptions.
+The simulator projects the residents of a stream reach or an entire isolated population under two fishing policies. It pairs the starting fish, biological assumptions and environmental conditions across policies. You supply fishing effort, timing, gear, legal sizes and retention behavior for each policy. The opening example follows 144 fish in a connected 2.4 km reach. The example rates of immigration and live emigration are adjustable assumptions.
 
 ## Open the explorer
 

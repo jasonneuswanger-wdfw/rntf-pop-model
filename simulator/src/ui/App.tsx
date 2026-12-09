@@ -253,7 +253,7 @@ export default function App() {
     <div className="app-shell">
       <header className="masthead">
         <div className="mast-inner">
-          <a className="brand" href="#workspace" aria-label="Resident trout workspace">
+          <a className="brand" href="#workspace" aria-label="Resident Trout Population Simulator workspace">
             <span className="brand-mark" aria-hidden="true">
               ≈
             </span>
@@ -274,7 +274,7 @@ export default function App() {
       <main id="workspace" className="workspace">
         <section className="page-heading">
           <div>
-            <h1>Population explorer</h1>
+            <h1>Resident Trout Population Simulator</h1>
             <p>Compare resident persistence, catchable trout and landings under two fishing policies.</p>
           </div>
           <div className="species-art" aria-hidden="true">
@@ -546,9 +546,9 @@ export default function App() {
       </main>
       <ParameterReferences />
       <footer>
-        <span>Washington resident native trout population model</span>
+        <span>Resident Trout Population Simulator</span>
         <a href={docLink('guide')} target="_blank" rel="noreferrer">
-          Using the explorer ↗
+          Simulator guide ↗
         </a>
         <a href={docLink('plan')} target="_blank" rel="noreferrer">
           Stage plan and field checks

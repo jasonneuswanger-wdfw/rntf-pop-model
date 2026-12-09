@@ -48,7 +48,7 @@ export default defineConfig(({ command }) => {
                 const source = name.endsWith('.html')
                   ? bytes
                       .toString('utf8')
-                      .replace(actions, actions + '<a href="' + home + '">Open explorer</a>')
+                      .replace(actions, actions + '<a href="' + home + '">Open simulator</a>')
                   : bytes;
                 this.emitFile({ type: 'asset', fileName: name, source });
               }

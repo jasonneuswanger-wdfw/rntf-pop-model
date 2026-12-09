@@ -303,6 +303,7 @@ def check_small_screen(browser, base):
         expect(mobile.locator(selector).first).to_be_visible()
         assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), tab
         if tab == "projection":
+            expect(mobile.get_by_role("heading", level=1)).to_have_text("Resident Trout Population Simulator")
             expect(mobile.locator(".risk-card.arm-0 .kicker")).to_be_visible()
     assert not errors, errors
     mobile.close()
@@ -323,6 +324,8 @@ def main():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("worker", lambda worker: workers.append(worker.url))
         page.goto(args.url)
+        expect(page).to_have_title("Resident Trout Population Simulator")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Resident Trout Population Simulator")
         receipt = page.locator(".receipt")
         expect(receipt).to_contain_text("128 completed pairs", timeout=30000)
         scenario = work / "scenario.json"

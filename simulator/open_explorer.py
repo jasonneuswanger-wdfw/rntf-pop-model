@@ -38,7 +38,7 @@ def main():
         webbrowser.open(url)
         return
     with server:
-        print(f"Population explorer at {url}. Press Ctrl+C to stop this server.", flush=True)
+        print(f"Resident Trout Population Simulator at {url}. Press Ctrl+C to stop this server.", flush=True)
         webbrowser.open(url)
         try:
             server.serve_forever()
