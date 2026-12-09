@@ -509,3 +509,12 @@ Entered for the December 9, 2026 kickoff, these entries summarize the preceding 
 ### DISC-072
 
 - Date, question, route — 2026-12-09, Q-26. Reopened the signed-in UGA Oxford article for DuBois and Kuklinski and read the original in-page images for Tables 1–3. A standard PDF click returned no file. The UGA HTML still gave usable numeric cells. Read Meka's existing group PDF (ZV56QP4A/4ZPN7WMZ) and the December 2022 Washington legislative report's prepublication Cowlitz manuscript alongside the related journal item CHWIRACX. The two Cowlitz versions report the same field program. Their versions are kept distinct. OBS-073 and OBS-075–076. [DuBois and Kuklinski](https://doi.org/10.1577/M02-172.1) · [Meka](https://doi.org/10.1577/M03-108.1) · [Cowlitz journal article](https://doi.org/10.1016/j.fishres.2023.106848)
+
+### DISC-073
+
+- Date, question, route — 2026-12-09, Q-27. In the existing signed-in University of Georgia Libraries session, the cutthroat immigration/emigration query returned 115 and the redband movement/recolonization/emigration query returned 39. Screened the first ten displayed in each. Exact Camp Creek title search yielded one record. Ran exact-title and related searches in the signed-in ResearchRabbit WDFW Resident Trout project. Screened the initial ten for the Camp Creek search, and grew from Gresswell and Hendricks, Kanno et al. and Hilderbrand. Candidate records include Krummel, Hodge et al., Campbell et al., Hilderbrand and Kershner, and Kanno et al. Grow results are related-work suggestions. Individual citation directions require a reference-list check.
+- Outcome — Reopened the original Camp Creek trap Methods/Results and Penaluna et al.'s experimental comparison from the group library. OBS-077 and OBS-079 preserve the observed crossing and experimental denominators. [Camp Creek](https://doi.org/10.1577/T05-196.1) · [Cover experiment](https://doi.org/10.1111/eff.12581)
+
+### DISC-074
+
+- Date, question, route — 2026-12-09, Q-27. Found the 1993 Yakima rainbow trout telemetry study by agency-focused discovery and verified the April 1995 title page, Roza passage results and fish-level appendices in the NOAA archive PDF. Reconciled against the focal group before filing the report as GIZF4NSV. OBS-078. [NOAA report](https://www.webapps.nwfsc.noaa.gov/assets/26/7066_06272012_124001_Hockersmith.et.al.1995b.pdf)

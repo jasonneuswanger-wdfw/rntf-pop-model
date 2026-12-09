@@ -179,3 +179,9 @@ Confirmed by SHA-256 that all seven requested Downloads files match existing sto
 - **Q-26.** DuBois and Kuklinski's arm denominators and injury cells are now checked. The overall 72-hour comparison was 7/100 versus 2/99 brook trout for barbed and barbless hooks, respectively. The deeply hooked subset had a different outcome and uses a smaller denominator. The Meka and Cowlitz extracts show why losses before landing must be distinguished from postrelease outcomes. The East Kootenay rule percentages count infractions, and the report gives no count of anglers actually inspected for each particular rule. [Tables and limits, OBS-073–076](../evidence/observations.tsv)
 
 The active-bait full HTML is readable and its PDF remains pending. This pass does not change the outstanding source barriers in the preceding review queue. [Search and download receipts](../evidence/discovery.md#disc-071)
+
+## 2026-12-09 | Resident movement first evidence pass
+
+Camp Creek's downstream trap caught 63 coastal cutthroat over 25 February–19 June 2000, including 26 fish carrying study marks. Six trout experimentally returned above the trap were later found above the barrier. The Yakima telemetry study recorded seven departures past Roza Dam among 52 radio-tagged wild rainbow trout selected at 300 g or more. The paired Oregon low-flow experiment found 3.5 times the exit probability with low cover over the open 28-day period (95% confidence interval 2.22–5.56). These results help specify passage, temporary movement and habitat sensitivity. The annual count of retained entrants and the probability of live departure among post-fishing survivors remain unmeasured in those sources. [Observation table, OBS-077–079](../evidence/observations.tsv) · [Model transfer, SYN-027](../evidence/synthesis.tsv)
+
+The next pass follows the original field papers for two-sided movement, size-conditioned exchange and independent recovery. [Discovery routes](../evidence/discovery.md#disc-073)
