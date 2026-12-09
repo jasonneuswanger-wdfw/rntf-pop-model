@@ -6,7 +6,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:inputs",
         "quote": "For population p, let L_p>0 be the kilometres of accessible resident habitat."
       },
@@ -43,7 +43,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:outputs",
         "quote": "At a fixed population or justified input distribution, let b_\\star be a positive integer spawner threshold and T\\ge1 the number of future spawning seasons."
       },
@@ -81,7 +81,7 @@
       "kind": "index",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:inputs",
         "quote": "Gear or fishing-area strata are indexed by g. Each angler-hour is assigned to one stratum and window."
       },
@@ -101,7 +101,7 @@
       "kind": "index",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:inputs",
         "quote": "Management scenarios are indexed by c, fish sex by x\\in\\{F,M\\}, and fork-length bands in millimetres by i,k=1,\\ldots,J."
       },
@@ -123,7 +123,7 @@
       "kind": "index",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:inputs",
         "quote": "Management scenarios are indexed by c, fish sex by x\\in\\{F,M\\}, and fork-length bands in millimetres by i,k=1,\\ldots,J."
       },
@@ -144,7 +144,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:fishing",
         "quote": "For each stratum supply E_g\\ge0 angler-hours over the window, L_g^f>0 fished kilometres when active, overlap a_{ixg}\\in[0,1] (fraction of fish time available), and relative capture vulnerability v_{ixg}\\in[0,1]."
       },
@@ -176,7 +176,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:fishing",
         "quote": "For each stratum supply E_g\\ge0 angler-hours over the window, L_g^f>0 fished kilometres when active, overlap a_{ixg}\\in[0,1] (fraction of fish time available), and relative capture vulnerability v_{ixg}\\in[0,1]."
       },
@@ -221,7 +221,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:fishing",
         "quote": "q_g\\ge0 is landed captures per reference fish per unit effort density (angler-hours per fished kilometre). A capture is a landing, including a recapture."
       },
@@ -253,7 +253,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:fishing",
         "quote": "Supply b^L_{ixg} and b^U_{ixg}, probabilities of retaining a legally retainable or protected fish conditional on landing, and d_{ixg}, the probability of a fishing-attributable lethal outcome conditional on release."
       },
@@ -295,7 +295,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:spawn",
         "quote": "Let m_{ix}\\in[0,1] be the probability of participating this spring, including maturity and skipped spawning."
       },
@@ -323,7 +323,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:spawn",
         "quote": "Define S_i to count female spawners with a participating male present, and S_t their total."
       },
@@ -362,7 +362,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:spawn",
         "quote": "Let f_i\\ge0 be mean fertilized eggs per spawning female, B_e the resulting integer egg count, \\alpha\\in[0,1] the low-density egg-to-autumn survival, and \\kappa>0 the saturating mean number of recruits per habitat kilometre for a cohort."
       },
@@ -390,7 +390,7 @@
       "kind": "quantity",
       "source": {
         "document": "projection-law",
-        "revision": "c02bbecfdd451569032d20a4f56555967cde2a6a",
+        "revision": "368043e7ea21164d4479a5a417e9c6e6bbc0a36d",
         "section": "sec:rivals",
         "quote": "Density is fish per habitat kilometre and finite b_S\\in\\mathbb R is the change in log hazard per unit density (km/fish) for a positive reference hazard."
       },
@@ -417,5 +417,179 @@
   "exempt_kinds": {
     "operator": "Generic mathematical operators and punctuation.",
     "number": "Numeric literals."
+  },
+  "inline_terms_by_scope": {
+    "canonical-title": {
+      "T": "resident-outcomes/Projection horizon"
+    },
+    "sec:inputs": {
+      "p": "prose/Population index",
+      "t": "environment/Projection year",
+      "T": "resident-outcomes/Projection horizon",
+      "g": "lethal/Fishing gear",
+      "c": "prose/Policy index",
+      "x": "entry/Sex",
+      "F": "prose/Female",
+      "M": "prose/Male",
+      "i": "spawn/Source size class",
+      "k": "entry/Destination size class",
+      "J": "prose/Number of length classes",
+      "N_{ptix}^{c}": "prose/Resident state for a policy",
+      "\\theta": "prose/Shared biological parameters",
+      "u_p": "prose/Persistent population traits",
+      "N_{p0}": "prose/Starting population",
+      "h_p": "prose/Population archetype",
+      "Z_{t}": "environment/Annual environmental state",
+      "\\Sigma": "environment/Environmental covariance",
+      "v_0": "prose/Baseline positive rate",
+      "b^\\top": "prose/Environmental response coefficients",
+      "b_k^\\top": "prose/Environmental response of a growth destination"
+    },
+    "sec:fishing": {
+      "u": "prose/Elapsed fraction of the fishing window",
+      "v": "encounter/Relative capture vulnerability",
+      "E_g": "source/Angler effort",
+      "L_{g}^{f}": "encounter/Fished length",
+      "a_{ixg}": "source/Fishery overlap",
+      "v_{i x g}": "encounter/Relative capture vulnerability",
+      "q_g": "source/Reference-fish catchability",
+      "\\ell_{i g}": "lethal/Legal retention indicator",
+      "b_{i x g}^{L}": "lethal/Retention if legal",
+      "b_{i x g}^{U}": "lethal/Retention if protected",
+      "d_{ixg}": "source/Mortality per release",
+      "r": "lethal/Retention probability",
+      "H_{i x}^{B}": "distinct-landings/Background hazard",
+      "H": "fates/Total exit hazard",
+      "H^{K}": "fates/Retention hazard",
+      "H^{D}": "fates/Release-death hazard",
+      "H^{B}": "fates/Background hazard",
+      "s": "fates/Survival through a fishing window",
+      "\\psi": "fates/Mean time alive per fish",
+      "n": "fates/Fish initially at risk",
+      "U": "fates/Fish surviving the window",
+      "K": "fates/Retained fish",
+      "D": "fates/Deaths following release",
+      "B": "fates/Background deaths",
+      "g": "lethal/Fishing gear",
+      "K_{g}": "catch-events/Retained fish",
+      "\\lambda_{g}": "catch-events/Landing intensity",
+      "r_{g}": "catch-events/Retention probability",
+      "D_{g}": "catch-events/Deaths following release",
+      "d_{g}": "catch-events/Mortality conditional on release",
+      "T_{j}": "catch-events/Time to exit",
+      "\\mathbb{P}": "resident-outcomes/Probability",
+      "e^{-Hu}": "prose/Survival to the specified time",
+      "e^{-H}": "prose/Survival through the entire window",
+      "\\mathcal{A}": "catch-events/Total fish-time",
+      "C_{g}^{0}": "catch-events/Survived release events",
+      "C_{i x}^{\\mathrm{d} \\mathrm{i} \\mathrm{s} \\mathrm{t} \\mathrm{i} \\mathrm{n} \\mathrm{c} \\mathrm{t}}": "distinct-landings/Distinct fish landed"
+    },
+    "sec:spawn": {
+      "N_{t i x}": "step-mean/Starting resident abundance",
+      "U_{i x}^{-}": "spawn/Surviving fish in a class",
+      "m_{ix}": "source/Spawning participation",
+      "P_{i x}": "spawn/Participating fish",
+      "S_i": "source/Spring spawning females",
+      "S_t": "source/Spring spawning females",
+      "U_{i x}^{+}": "growth/Surviving fish in a class",
+      "\\alpha": "source/Low-density egg-to-autumn survival",
+      "\\kappa": "recruit/Recruitment ceiling per kilometre",
+      "R": "recruit/Local recruits",
+      "\\mu_{R}": "recruit/Mean recruitment at an egg count",
+      "r": "realized-fecundity/Spawning reach",
+      "\\pi_{k x}": "entry/Recruit class probability",
+      "k": "entry/Destination size class",
+      "x": "entry/Sex"
+    },
+    "sec:transition": {
+      "G_{i k x}": "growth/Growth transition probability",
+      "k": "growth/Destination size class",
+      "i": "census/Source size class",
+      "x": "entry/Sex",
+      "e_{i x}": "growth/Probability of emigration",
+      "A_{i k x}": "growth/Locally remaining older fish",
+      "O_{i x}": "growth/Live emigrants",
+      "I_{k x}": "census/Arrivals",
+      "\\nu_{k x}": "step-mean/Mean external arrivals",
+      "c_{kx}": "prose/Survival during a population disturbance",
+      "\\gamma_{k x}": "census/Survival of a population disturbance"
+    },
+    "annual-ages.": {
+      "a": "age/Age class",
+      "A": "age/Terminal age class",
+      "K_{i \\mid a x}": "age/Length conditional on age",
+      "m": "source/Spawning participation",
+      "f": "realized-fecundity/Egg contribution per breeder",
+      "a_{\\mathrm{d} \\mathrm{e} \\mathrm{s} \\mathrm{t}}": "age/Destination age",
+      "k": "entry/Destination size class",
+      "\\pi_{k x}": "entry/Recruit class probability"
+    },
+    "catch-limited-by-fishing-time.": {
+      "E_g": "source/Angler effort",
+      "V_{g}^{f}": "saturated/Available fish density",
+      "K_{g}^{f}": "saturated/Half-saturation density",
+      "n_{i x}": "saturated/Starting fish in a class",
+      "g": "lethal/Fishing gear",
+      "q_g": "source/Reference-fish catchability"
+    },
+    "compensation-during-growth.": {
+      "p_{R}": "recruit/Egg-to-entry probability",
+      "b": "recruit/Realized egg count",
+      "\\alpha_\\ast": "prose/Reference egg survival in a juvenile alternative",
+      "\\mathcal{J}": "growth-density/Juvenile size classes",
+      "D_{J}": "growth-density/Juvenile density after fishing",
+      "i": "growth-density/Source size class",
+      "x": "entry/Sex",
+      "U_{i x}^{+}": "growth/Surviving fish in a class",
+      "\\beta": "growth-density/Growth sensitivity to density",
+      "G^0": "prose/Growth matrix at reference density"
+    },
+    "compensation-in-juvenile-survival-after-entry.": {
+      "\\mathcal{J}": "survival-density/Juvenile size classes",
+      "D_{\\mathrm{r} \\mathrm{e} \\mathrm{f}}": "survival-density/Reference juvenile density",
+      "H_{i x , \\mathrm{r} \\mathrm{e} \\mathrm{f}}^{B , -}": "survival-density/Reference background hazard",
+      "i": "spawn/Source size class",
+      "b_S": "source/Effect of juvenile density on pre-spawn mortality",
+      "\\mathbb R": "prose/Real-valued coefficient support",
+      "\\alpha_\\ast": "prose/Reference egg survival in a juvenile alternative",
+      "p_{R}": "recruit/Egg-to-entry probability",
+      "b_{\\rm ref}": "prose/Reference egg count"
+    },
+    "exchange-within-a-fishing-season.": {
+      "n_{r i x}": "reach-exchange/Fish before movement",
+      "r": "reach-exchange/Origin reach",
+      "h": "reach-exchange/Destination reach",
+      "\\partial": "reach-exchange/External exit",
+      "P_{r h , i x}": "reach-exchange/Movement probability"
+    },
+    "sec:outputs": {
+      "t": "resident-outcomes/Projection year",
+      "h_{i x}": "observation/Footprint coverage",
+      "p_{i x}": "observation/Detection given presence",
+      "M_{i x , l}": "observation/Survey classification",
+      "l": "observation/Survey category",
+      "M": "prose/Survey classification matrix",
+      "Y_{l}": "observation/Recorded count",
+      "h": "observation/Footprint coverage",
+      "p": "observation/Detection given presence",
+      "b_\\star": "source/Spawner threshold",
+      "T": "resident-outcomes/Projection horizon",
+      "\\varnothing": "prose/Empty set of crossings",
+      "\\infty": "prose/No finite crossing time",
+      "\\Delta": "contrast/Paired difference",
+      "r_{T}": "contrast/Low-spawner risk",
+      "S": "contrast/Last-spring spawner contrast operand",
+      "i": "observation/Source size class",
+      "x": "observation/Sex",
+      "N_{t i x}": "observation/Starting resident abundance",
+      "q": "source/Reference-fish catchability",
+      "d": "thermal-release/Mortality after release"
+    },
+    "math-0bfe935e70c321c7": {
+      "u": "season-effort/Adherence"
+    },
+    "math-4c94485e0c21ae6c": {
+      "v": "season-effort/Shift to morning"
+    }
   }
 }

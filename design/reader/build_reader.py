@@ -1,6 +1,9 @@
 """Build the portable trout documentation from the revision in manifest.json."""
 
 import argparse
+import html
+import os
+import tempfile
 import json
 import re
 import shutil
@@ -9,6 +12,7 @@ import sys
 from pathlib import Path
 
 from evidence import add_evidence
+from implementation_anchors import refresh, term_catalog
 
 
 HERE = Path(__file__).resolve().parent
@@ -65,13 +69,28 @@ def finish_pages(reader, manifest, toolkit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="New or empty build directory")
+    parser.add_argument("output", nargs="?", type=Path, help="New or empty build directory")
+    parser.add_argument("--refresh-bindings", metavar="COMMIT", help="Record the reviewed equation and code excerpts at this source commit")
     parser.add_argument(
         "--toolkit", type=Path, default=PROJECT.parent / "rntf-skills-design"
     )
     parser.add_argument("--node", help="Path to the Node.js executable")
     parser.add_argument("--pandoc", help="Path to the Pandoc executable")
     args = parser.parse_args()
+
+    manifest_path = HERE / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if args.refresh_bindings:
+        updated = refresh(manifest, args.refresh_bindings, args.pandoc or os.environ.get("PANDOC", "pandoc"))
+        manifest_path.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        glossary_path = HERE / "definitions.json"
+        glossary = json.loads(glossary_path.read_text(encoding="utf-8"))
+        for record in glossary["entries"]:
+            record["source"]["revision"] = updated["source_revision"]
+        glossary_path.write_text(json.dumps(glossary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return
+    if not args.output:
+        parser.error("Supply a new output directory or --refresh-bindings COMMIT")
 
     lock = PROJECT / ".agents/model-workflows/lock.json"
     required = json.loads(lock.read_text(encoding="utf-8"))["revision"]
@@ -84,8 +103,6 @@ def main():
             f"Expected toolkit revision {required} at {toolkit}, found {revision}"
         )
 
-    manifest_path = HERE / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     output = args.output.resolve()
     command = [
         sys.executable,
@@ -98,8 +115,43 @@ def main():
     for option, value in [("--node", args.node), ("--pandoc", args.pandoc)]:
         if value:
             command.extend([option, value])
-    subprocess.run(command, check=True)
+    manifest["source_root"] = str(PROJECT)
+    manifest["definitions"] = term_catalog(manifest)
+    for document in manifest["documents"]:
+        document["source_href"] = manifest["repository_url"] + "/blob/" + manifest["source_revision"] + "/" + document["path"]
+    with tempfile.TemporaryDirectory(prefix="rntf-reader-") as temporary:
+        effective = Path(temporary) / "manifest.json"
+        effective.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        command[3] = str(effective)
+        subprocess.run(command, check=True)
     reader = output / "reader"
+    inventory = json.loads((output / "conversion/symbol-coverage.json").read_text(encoding="utf-8"))
+    unresolved = [symbol for symbol in inventory["occurrences"]
+                  if symbol["document"] == "projection-law" and symbol["status"] in ("undefined", "ambiguous")]
+    if unresolved:
+        first = unresolved[0]
+        raise ValueError(f"Projection-law notation needs a definition at {first['equation']}: {first['notation']}")
+    # Apply the same pinned-equation and excerpt checks to additional implementation sites.
+    sys.path.insert(0, str(toolkit / "tools"))
+    import source_links
+    law = next(d for d in manifest["documents"] if d["id"] == "projection-law")
+    math = json.loads((output / "conversion/math-input.json").read_text(encoding="utf-8"))
+    math = next(d["math"] for d in math["documents"] if d["id"] == law["id"])
+    extra = law["additional_equation_links"]
+    for path in {link["path"] for link in extra.values()}:
+        source_links.check_revision(PROJECT, path, manifest["source_revision"])
+    checked = source_links.checked_links(PROJECT, {**law, "math": math, "equation_links": extra},
+                                         manifest["repository_url"], manifest["source_revision"])
+    page = reader / "docs/projection-law.html"
+    content = page.read_text(encoding="utf-8")
+    for key, (url, _, label) in checked.items():
+        anchor = 'class="math-display"'
+        start = content.index('id="' + key + '" data-equation=')
+        position = content.index('</a></span></span>', start) + len('</a>')
+        if content.find(anchor, start, position) >= 0:
+            raise ValueError(f"Missing source-link bar for {key}")
+        content = content[:position] + ' | <a class="math-source" href="' + html.escape(url, quote=True) + '">' + html.escape(label) + '</a>' + content[position:]
+    page.write_text(content, encoding="utf-8")
     add_evidence(PROJECT, reader, manifest)
     finish_pages(reader, manifest, toolkit)
     print(reader / "index.html")
