@@ -1,8 +1,8 @@
 {
   "source_root": "../..",
-  "project": "Washington resident native trout population model",
-  "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
-  "source_revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
+  "project": "Resident Trout Population Simulator",
+  "revision": "a6c20374c5cc79aac66a1308f8dfa46e54f2d290",
+  "source_revision": "a6c20374c5cc79aac66a1308f8dfa46e54f2d290",
   "repository_url": "https://github.com/jasonneuswanger-wdfw/rntf-pop-model",
   "verify_git_sources": true,
   "definitions": "design/reader/definitions.json",
@@ -579,7 +579,7 @@
     },
     {
       "id": "explorer-guide",
-      "title": "Using the population explorer",
+      "title": "Using the Resident Trout Population Simulator",
       "role": "guide",
       "path": "simulator/README.md",
       "subjects": [
@@ -753,7 +753,7 @@
       "title": "Age or length stages? Choices and field checks",
       "role": "guide",
       "source": "model-plan",
-      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
+      "revision": "a6c20374c5cc79aac66a1308f8dfa46e54f2d290",
       "sections": [
         "which-fish-to-follow",
         "focused-review-of-release-mortality",
@@ -778,7 +778,7 @@
       "title": "Benchmark on an agency laptop",
       "role": "guidance",
       "source": "implementation",
-      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
+      "revision": "a6c20374c5cc79aac66a1308f8dfa46e54f2d290",
       "sections": [
         "benchmark-on-an-agency-laptop"
       ],
@@ -798,7 +798,7 @@
       "title": "Next searches for model parameters",
       "role": "guide",
       "source": "model-plan",
-      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
+      "revision": "a6c20374c5cc79aac66a1308f8dfa46e54f2d290",
       "sections": [
         "next-searches-for-model-parameters"
       ],
@@ -818,7 +818,7 @@
       "title": "Field evidence for the model",
       "role": "guide",
       "source": "literature",
-      "revision": "518493fb23a8aeedb068221a20d979f15c810c6f",
+      "revision": "a6c20374c5cc79aac66a1308f8dfa46e54f2d290",
       "sections": [
         "first-evidence-checkpoint",
         "washington-growth-and-a-matched-reach-creel-series",
@@ -842,8 +842,8 @@
     }
   ],
   "reader": {
-    "brand": "Washington resident native trout",
-    "subtitle": "Population model and explorer",
+    "brand": "Resident Trout Population Simulator",
+    "subtitle": "Model documentation for Washington streams",
     "home": "biological-intent",
     "outline_depth": 4,
     "topics": [
@@ -907,7 +907,7 @@
       "literature"
     ],
     "document_labels": {
-      "explorer-guide": "Using the explorer",
+      "explorer-guide": "Simulator guide",
       "biological-intent": "Biological intent",
       "projection-law": "Projection law",
       "implementation": "Implementation guidelines",

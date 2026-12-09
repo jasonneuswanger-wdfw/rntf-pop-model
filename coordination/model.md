@@ -179,3 +179,7 @@ Using seed 0000000000002026 and 512 independent ten-year pairs for each boundary
 **Explorer verification.** The reader binds its equations to published source 518493f. All 69 engine tests passed. Edge and Node agreed for the opening 128 pairs. The browser check exercised the boundary in both editors, stage-specific arrivals, equal departure across classes, edits retained after reopening, isolated and connected risk labels, 1- and 100-year projections, and the deferred-work page. All 28 displayed equations opened their definitions on hover and had revision-pinned source links (32 links in total). Mobile touch and keyboard definitions also passed. The independent field comparisons and target-machine timing trials remain in the benchmark plan.
 
 **File verification.** All seven supplied Downloads copies are now cleared after matching the stored Zotero files, including the Roberts thesis and Schill dissertation. The ten newly verified movement-study PDFs remain in Zotero. Their temporary search copies were also cleared after a separate byte-for-byte check.
+
+## 2026-12-09 | Resident Trout Population Simulator
+
+The application heading, browser tab and documentation now use the title **Resident Trout Population Simulator**. The reader binds its equations to source a6c2037. The desktop and mobile title checks passed, and Edge reproduced the Node result for the opening 128 pairs.
