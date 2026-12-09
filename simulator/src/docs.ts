@@ -2,6 +2,7 @@ declare const __TROUT_DOCS_REVISION__: string;
 declare const __TROUT_READER__: string;
 const pages = {
   plan: ['resident-fishery-stage-plan', 'design/resident-fishery-stage-plan.md'],
+  deferred: ['deferred-expansions', 'design/deferred-expansions.md'],
   guide: ['explorer-guide', 'simulator/README.md'],
   intent: ['biological-intent', 'design/biological-intent.md'],
   law: ['projection-law', 'design/projection-specification.tex'],

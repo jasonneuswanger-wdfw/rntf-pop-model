@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exampleScenario, prepareScenario } from '../src/scenario.ts';
+import { exampleScenario, prepareScenario, preset } from '../src/scenario.ts';
 import { projectPair } from '../src/projection.ts';
 import { sweepPoints } from '../src/comparisons.ts';
 import { parseRunResult } from '../src/files.ts';
 import { runScenario } from '../src/run.ts';
 
 function noCaptureSpawningScenario(loss: number) {
-  const s = exampleScenario();
+  const s = preset('isolated');
   s.population.initial = [0, 0, 0, 0, 1, 1];
   s.run.outer = 1;
   s.run.inner = 1;

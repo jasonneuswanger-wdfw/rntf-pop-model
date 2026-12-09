@@ -22,6 +22,9 @@ function network(
       { firstHazardShare: 0.5, transition, arrivals },
     ],
   };
+  s.biology.arrivals.fill(0);
+  s.biology.emigration.fill(0);
+  s.age.arrivals.fill(0);
   for (const policy of s.policies)
     for (const window of policy.windows)
       window.forEach((gear, i) => {

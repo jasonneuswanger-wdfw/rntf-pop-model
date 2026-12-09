@@ -2,7 +2,7 @@ import { sourceFingerprint } from '#engine-source';
 
 export const engineIdentity = {
   engine: 'rntf-ts/0.3.0+sha256.' + sourceFingerprint,
-  specification: 'bb5e68085009741599a336371fd663e6582e065e',
+  specification: '76da46d8c9fc66e247027f129495298a8f180d7d',
   preparation: 'rntf-scenario-v1/3',
   rng: 'philox4x32-10/rntf-streams-1',
   sampler: 'rntf-variates/1',

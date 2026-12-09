@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exampleScenario, prepareScenario } from '../src/scenario.ts';
+import { exampleScenario, prepareScenario, preset } from '../src/scenario.ts';
 import { projectPair } from '../src/projection.ts';
 import { stream } from '../src/rng.ts';
 import type { Feedback } from '../src/types.ts';
 
 function juvenileCohort(feedback: Feedback, femaleFish: number) {
-  const s = exampleScenario();
+  const s = preset('isolated');
   s.run.years = 1;
   s.population.habitatKm = 1;
   s.population.initial = [femaleFish, 0, 0, 0, 0, 0];

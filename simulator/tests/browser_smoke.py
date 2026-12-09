@@ -78,6 +78,10 @@ def check_reader(browser, page, base):
     touch.locator('[data-equation="eq:realized-fecundity"] [aria-label="Definition: Loss of seasonal fecundity"]').tap()
     expect(touch.get_by_role("dialog", name="Symbol definition")).to_contain_text("season")
     mobile.close()
+    page.goto(urljoin(base, "model-docs/docs/deferred-expansions.html"))
+    expect(page.locator("article")).to_contain_text("Successive stream segments")
+    page.goto(urljoin(base, "model-docs/docs/parameter-evidence.html#resident-movement-at-a-focal-reach"))
+    expect(page.locator("#resident-movement-at-a-focal-reach")).to_be_attached()
     page.goto(urljoin(base, "stage-plan/"))
     expect(page.locator("article")).to_contain_text("Field measurement to management outcome")
     print(f"Reader: live glyph hover on {count} displays, {glyphs} annotated glyph groups, {links} pinned code links, keyboard, touch, and plan route passed.")
@@ -123,6 +127,80 @@ def check_outcomes(page, result):
             assert trace["x"] == [y["year"] for y in annual]
             assert trace["gaps"] is False
             compare(trace["y"], arrays[i], name)
+
+
+def check_boundary(page, work, baseline):
+    example = page.get_by_label("Starting example")
+    example.select_option("connected")
+    original = baseline["scenario"]
+    assert original["population"]["boundary"] == "open" and original["population"]["habitatKm"] == 2.4
+    movement = page.locator(".movement-summary")
+    expect(movement).to_contain_text("3 resident fish/year expected across the whole focal unit")
+    expect(movement).to_contain_text("2–8% per post-fishing survivor per year")
+    expect(page.get_by_role("heading", name="First local absence risk")).to_be_visible()
+    for card in page.locator(".occupancy-risks").all():
+        expect(card).to_contain_text("Empty at year 10")
+        expect(card).to_contain_text("Reoccupied after an empty autumn")
+        expect(card).to_contain_text("all trajectories")
+    controls = page.locator(".boundary-controls")
+    controls.get_by_text("Adjust immigration and emigration", exact=True).click()
+    arrivals = controls.get_by_label("Annual mean resident immigrants")
+    arrivals.press("ArrowRight")
+    profile = download(page, "Save scenario", work / "open.json")
+    assert math.isclose(sum(profile["biology"]["arrivals"]), 3.1)
+    expected = [v * 3.1 / 3 for v in original["biology"]["arrivals"]]
+    compare(expected, profile["biology"]["arrivals"])
+    expect(controls.locator(".exchange-bars").first.locator("button")).to_have_count(6)
+    boundary = controls.get_by_label("Resident movement boundary")
+    boundary.select_option("closed")
+    closed = download(page, "Save scenario", work / "closed.json")
+    assert closed["population"]["boundary"] == "closed"
+    assert not any(closed["biology"]["arrivals"] + closed["biology"]["emigration"] + closed["age"]["arrivals"])
+    # Open the same control in the detailed editor after editing unrelated biology.
+    switch(page, "All inputs")
+    page.get_by_text("Biology and structure", exact=True).click()
+    survival = page.get_by_role("spinbutton", name="Low-density egg-to-autumn survival probability", exact=True)
+    survival.fill("0.07")
+    page.get_by_text("Population and outcomes", exact=True).click()
+    page.get_by_label("Resident movement boundary (shared focal unit)").select_option("open")
+    reopened = download(page, "Save scenario", work / "reopened.json")
+    assert reopened["biology"]["eggSurvival"] == 0.07
+    assert reopened["biology"]["arrivals"] == profile["biology"]["arrivals"]
+    assert reopened["biology"]["emigration"] == profile["biology"]["emigration"]
+    # An isolated preset retains zero rates until the user supplies them.
+    switch(page, "Projection")
+    if not controls.locator(".exchange-assumptions").evaluate("(d) => d.open"):
+        controls.get_by_text("Adjust immigration and emigration", exact=True).click()
+    controls.get_by_role("button", name="Use 8% for all departure classes").click()
+    homogeneous = download(page, "Save scenario", work / "flat-emigration.json")
+    assert homogeneous["biology"]["emigration"] == [0.08] * 6
+    boundary.select_option("closed")
+    example.select_option("isolated")
+    page.get_by_role("button", name=re.compile("^Run projection")).click()
+    expect(page.get_by_role("heading", name="Local extinction risk")).to_be_visible(timeout=30000)
+    expect(page.locator(".occupancy-risks")).to_have_count(0)
+    boundary.select_option("open")
+    controls.get_by_text("Adjust immigration and emigration", exact=True).click()
+    expect(controls.get_by_label("Annual mean resident immigrants")).to_be_disabled()
+    controls.get_by_label("Mean immigrants for selected class").press("ArrowRight")
+    fresh = download(page, "Save scenario", work / "isolated-reopened.json")
+    assert fresh["biology"]["arrivals"] == [0.05, 0, 0, 0, 0, 0]
+    assert not any(fresh["biology"]["emigration"])
+    # Immigration in the age comparator follows age and sex; departure uses fork length and sex.
+    custom = {**original, "model": {**original["model"], "structure": "age"}}
+    target = work / "age-boundary.json"
+    target.write_text(json.dumps(custom), encoding="utf-8")
+    page.locator("input[type=file]").set_input_files(target)
+    expect(page.get_by_text("Scenario opened. Run it to update the results.")).to_be_visible()
+    if not controls.locator(".exchange-assumptions").evaluate("(d) => d.open"):
+        controls.get_by_text("Adjust immigration and emigration", exact=True).click()
+    controls.get_by_label("Arriving fish class").select_option("7")
+    controls.get_by_label("Mean immigrants for selected class").press("ArrowRight")
+    age = download(page, "Save scenario", work / "age-edited.json")
+    assert age["biology"]["arrivals"] == original["biology"]["arrivals"]
+    assert age["age"]["arrivals"][:7] == original["age"]["arrivals"][:7]
+    assert age["age"]["arrivals"][7] > original["age"]["arrivals"][7]
+    example.select_option("connected")
 
 
 def check_mechanisms(page, work):
@@ -268,7 +346,8 @@ def main():
         assert all(pair["arms"][0] == pair["arms"][1] for pair in equal["sample"])
         assert page.get_by_text(re.compile("Local extinction risk|First local absence")).count() > 0
         assert page.get_by_text(re.compile("catchable|angler-hour", re.I)).count() > 0
-        page.get_by_role("navigation", name="Workspace views").get_by_role("button", name="All inputs").click()
+        check_boundary(page, work, baseline)
+        switch(page, "All inputs")
         advice = page.get_by_label("Affected afternoon hours following advice slider")
         advice.focus()
         advice.press("Home")

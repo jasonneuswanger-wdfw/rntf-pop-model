@@ -4,6 +4,31 @@ import { engineIdentity } from './version.ts';
 import { applyManagementPreset } from './seasons.ts';
 export { prepareScenario } from './validation.ts';
 
+/** Closing the outer boundary retains internal transfers and keeps would-be emigrants in their origin. */
+export function withBoundary(s: Scenario, boundary: 'closed' | 'open'): Scenario {
+  const n = structuredClone(s);
+  n.population.boundary = boundary;
+  if (boundary === 'closed') {
+    n.biology.emigration = n.biology.emigration.map(() => 0);
+    n.biology.arrivals = n.biology.arrivals.map(() => 0);
+    n.age.arrivals = n.age.arrivals.map(() => 0);
+    if (n.arrivalHistory) n.arrivalHistory = n.arrivalHistory.map((row) => row.map(() => 0));
+    if (n.reaches) {
+      const outside = n.reaches.names.length;
+      for (const window of n.reaches.windows) {
+        for (const [origin, cells] of window.transition.entries()) {
+          for (const destinations of cells) {
+            destinations[origin] += destinations[outside];
+            destinations[outside] = 0;
+          }
+        }
+        window.arrivals.forEach((cells) => cells.fill(0));
+      }
+    }
+  }
+  return n;
+}
+
 const paired = (values: number[]) => values.flatMap((value) => [value, value]);
 
 function gear(hours: number, legal: boolean[]): Gear {
@@ -143,13 +168,13 @@ export function lengthLimitExample(): Scenario {
   };
 }
 
-export function exampleScenario(): Scenario {
+function seasonalExample(): Scenario {
   const s = lengthLimitExample();
   s.name = 'Headwater fishing seasons';
   s.assumptions =
     'Illustrative resident cutthroat stream. Spring disturbance starts at zero assumed egg loss. Temperatures, fishing effort and biological rates are editable scenarios.';
   s.evidence = {
-    revision: '34e11a3736f00484da9ba27e8d5a64ea0dea6bb1',
+    revision: '4497e26e768c7355f5ea8a22fe2dd050c212f3b9',
     references: [
       'SYN-011',
       'SYN-012',
@@ -159,6 +184,9 @@ export function exampleScenario(): Scenario {
       'SYN-016',
       'SYN-017',
       'SYN-018',
+      'SYN-027',
+      'SYN-028',
+      'OBS-087',
       'OBS-002',
       'OBS-013',
     ],
@@ -199,15 +227,23 @@ export function exampleScenario(): Scenario {
   return s;
 }
 
+export function exampleScenario(): Scenario {
+  const s = seasonalExample();
+  s.name = 'Resident cutthroat study reach';
+  s.assumptions = 'Illustrative resident exchange across the ends of a 2.4 km reach. Incoming fish, departure probabilities, fishing and reproduction are scenario inputs.';
+  s.population.boundary = 'open';
+  s.biology.emigration = paired([0.08, 0.05, 0.02]);
+  s.biology.arrivals = [1, 1, 0.35, 0.35, 0.15, 0.15];
+  s.age.arrivals = [1, 1, 0.25, 0.25, 0.15, 0.15, 0.1, 0.1];
+  return s;
+}
+
 export function preset(which: string): Scenario {
-  const s = which === 'length-limit' ? lengthLimitExample() : exampleScenario();
-  if (which === 'open') {
-    s.name = 'Open tributary';
-    s.population.boundary = 'open';
-    s.biology.emigration = [0.08, 0.08, 0.05, 0.05, 0.02, 0.02];
-    s.biology.arrivals = [1, 1, 0.35, 0.35, 0.15, 0.15];
-    s.age.arrivals = [1, 1, 0.25, 0.25, 0.15, 0.15, 0.1, 0.1];
-  } else if (which === 'dense') {
+  if (which === 'connected' || which === 'open') return exampleScenario();
+  if (which === 'length-limit') return lengthLimitExample();
+  const s = seasonalExample();
+  if (which === 'isolated' || which === 'headwater') s.name = 'Isolated resident trout population';
+  if (which === 'dense') {
     s.name = 'Low effort, high density';
     s.population.initial = s.population.initial.map((n) => n * 3);
     s.age.initialAgeLength = s.age.initialAgeLength.map((row) => row.map((n) => n * 3));

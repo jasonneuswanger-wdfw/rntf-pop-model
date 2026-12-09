@@ -1,6 +1,7 @@
 import { fishingSchedule, policyOpening } from '../seasons';
 import { defaultAccess, accessAllocation } from '../fishing';
 import type { Policy, RunResult, Scenario } from '../types';
+import { MovementSummary } from './BoundaryControls';
 
 const sum = (values: readonly number[]) => values.reduce((a, v) => a + v, 0);
 const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -46,7 +47,7 @@ export default function ScenarioOverview({
           <h2 id="population-summary-title">{p.taxon}</h2>
           <p>
             {s.name} · {s.run.years}-year projection ·{' '}
-            {p.boundary === 'closed' ? 'closed resident population' : 'open population with exchange'}
+            {p.boundary === 'closed' ? 'isolated resident comparison' : 'connected resident unit with exchange'}
           </p>
         </div>
         <span className="population-total">
@@ -86,6 +87,7 @@ export default function ScenarioOverview({
           Starting counts span the supplied population scenarios with positive weight.
         </p>
       )}
+      <MovementSummary scenario={s} />
       <div className="comparison-policies">
         {s.policies.map((policy, arm) => {
           const schedule = fishingSchedule(s, policy, 0).policy;

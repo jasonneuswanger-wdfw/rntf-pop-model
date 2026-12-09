@@ -318,9 +318,12 @@ export default function Results({ result }: { result: RunResult | null }) {
           </h2>
           <p>
             {hasPersistence && hasOccupiedPairs
-              ? 'Probability of reaching zero resident fish by year ' +
+              ? 'Probability that no resident fish remain at an autumn projection date by year ' +
                 scenario.run.years +
-                ', conditional on an occupied start.'
+                ', conditional on an occupied start. ' +
+                (scenario.population.boundary === 'closed'
+                  ? 'An empty reach stays empty under closure. This represents population extinction when the boundary encloses the whole resident population.'
+                  : 'Outside arrivals can bring residents back in a later year.')
               : hasPersistence
                 ? 'The first-loss probability is undefined because every trajectory started empty.'
                 : 'Probability of fewer than ' +
@@ -359,6 +362,13 @@ export default function Results({ result }: { result: RunResult | null }) {
                 ? 'Unavailable: no initially occupied pairs'
                 : '95% simulation-error interval · ' + ci(primaryRisk[i], 100) + '%'}
             </span>
+            {scenario.population.boundary === 'open' && e.persistence && (
+              <dl className="occupancy-risks" title="Both percentages use all trajectories, including those that started empty. A return requires an occupied autumn after an empty one.">
+                <div><dt>Empty at year {scenario.run.years}</dt><dd>{fmt(100 * e.persistence.absentAtHorizon[i])}%</dd></div>
+                <div><dt>Reoccupied after an empty autumn</dt><dd>{fmt(100 * e.reoccupationRisk[i])}%</dd></div>
+                <small>Share of all trajectories</small>
+              </dl>
+            )}
           </article>
         ))}
         <article className="risk-card contrast">
@@ -618,10 +628,9 @@ export default function Results({ result }: { result: RunResult | null }) {
               same spawning unit that spring.
             </p>
             <p>
-              Chance the resident population was ever empty, including at the start:{' '}
-              {fmt(e.absenceRisk[0] * 100)}% reference and {fmt(e.absenceRisk[1] * 100)}% alternative. Chance
-              residents were present again after absence: {fmt(e.reoccupationRisk[0] * 100)}% and{' '}
-              {fmt(e.reoccupationRisk[1] * 100)}%, respectively.
+              Counting initially empty trajectories, an empty autumn occurred at least once in{' '}
+              {fmt(e.absenceRisk[0] * 100)}% of trajectories under {policies[0].name} and{' '}
+              {fmt(e.absenceRisk[1] * 100)}% under {policies[1].name}.
             </p>
             <p>
               Monte Carlo intervals describe sampling error at a fixed number of independent outer blocks. The

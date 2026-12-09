@@ -62,6 +62,9 @@ const sources = [
     'Sweka and Wagner · Density dependence in Pennsylvania brook trout recruitment',
     'https://doi.org/10.1002/tafs.10347',
   ],
+  ['Berger and Gresswell · Coastal cutthroat movements within and out of Hinkle Creek', 'https://doi.org/10.1139/F09-029'],
+  ['Schmetterling and Adams · Summer movements in Chamberlain Creek', 'https://doi.org/10.1577/M03-025.1'],
+  ['Ghere and colleagues · Natal movement of Kootenai redband trout', 'https://pubs.usgs.gov/publication/70273972'],
 ];
 export function Cite({ n }: { n: number }) {
   return (

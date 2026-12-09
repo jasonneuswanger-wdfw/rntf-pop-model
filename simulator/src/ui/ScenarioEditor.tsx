@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import type { Feedback, Gear, Scenario, Structure } from '../types';
 import { ManagementInputs } from './ManagementInputs';
 
-type Props = { scenario: Scenario; onChange: (scenario: Scenario) => void };
-export type ScenarioControlProps = Props;
+export type ScenarioControlProps = { scenario: Scenario; onChange: (scenario: Scenario) => void };
+type Props = ScenarioControlProps & { onBoundary: (next: 'open' | 'closed') => void };
 type FieldProps = {
   label: string;
   value: number;
@@ -85,7 +85,7 @@ function Vector({
     </fieldset>
   );
 }
-export default function ScenarioEditor({ scenario: s, onChange }: Props) {
+export default function ScenarioEditor({ scenario: s, onChange, onBoundary }: Props) {
   const [arm, setArm] = useState<0 | 1>(0),
     [w, setWindow] = useState<0 | 1>(0),
     [gearIndex, setGearIndex] = useState(0);
@@ -332,14 +332,10 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           }
         />
         <label>
-          Boundary
+          Resident movement boundary (shared focal unit)
           <select
             value={s.population.boundary}
-            onChange={(e) =>
-              change((n) => {
-                n.population.boundary = e.target.value as 'open' | 'closed';
-              })
-            }
+            onChange={(e) => onBoundary(e.target.value as 'open' | 'closed')}
           >
             <option value="closed">Closed</option>
             <option value="open">Open</option>
@@ -621,7 +617,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
           s.population.boundary === 'open' && (
             <>
               <Vector
-                label="Probability of annual emigration (per fish per autumn)"
+                label="Live emigration probability (per post-fishing survivor per year, by fork length and sex)"
                 labels={cells}
                 values={b.emigration}
                 max={1}
@@ -635,7 +631,7 @@ export default function ScenarioEditor({ scenario: s, onChange }: Props) {
                 <p>The supplied arrival counts by year are active. Edit them in Edit JSON.</p>
               ) : (
                 <Vector
-                  label="Mean external arrivals per autumn (fish; annual count by stage)"
+                  label="Mean resident immigrants per autumn (fish per whole focal unit per year, by class)"
                   labels={age ? ageCells : cells}
                   values={age ? s.age.arrivals : b.arrivals}
                   change={(i, v) =>

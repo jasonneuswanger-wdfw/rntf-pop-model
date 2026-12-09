@@ -77,7 +77,7 @@ test('100 expected harmless landings can involve 63 different fish or only 20 at
 });
 
 test('uniform pressure exactly preserves the historical projection for lengths, annual ages and reaches', () => {
-  for (const s of [exampleScenario(), preset('refuge'), lengthLimitExample()]) {
+  for (const s of [preset('isolated'), preset('refuge'), lengthLimitExample()]) {
     if (!s.population.season) s.model.structure = 'age';
     const a = projectPair(prepareScenario(s), 1, 0);
     s.model.access = { highUseFraction: 0.33, fidelity: 0.27 };

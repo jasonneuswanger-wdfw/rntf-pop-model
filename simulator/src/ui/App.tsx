@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { exampleScenario, preset, prepareScenario } from '../scenario';
+import { exampleScenario, preset, prepareScenario, withBoundary } from '../scenario';
 import { parseRunResult, parseSweep, type SavedSweep } from '../files';
 import { save } from './download';
 import type { RunResult, Scenario } from '../types';
@@ -10,6 +10,7 @@ import ScenarioOverview from './ScenarioOverview';
 import BiologyPanel, { LifeCycle } from './BiologyPanel';
 import { PressurePanel } from './PressurePanel';
 import ScenarioEditor from './ScenarioEditor';
+import BoundaryControls from './BoundaryControls';
 import { PolicyQuickControls, ParameterReferences } from './ManagementInputs';
 import Sensitivity from './Sensitivity';
 import './styles.css';
@@ -52,7 +53,7 @@ export default function App() {
   }, []);
   const [openedSweep, setOpenedSweep] = useState<SavedSweep | null>(null),
     [sweepSeen, setSweepSeen] = useState(tab === 'Sensitivity');
-  const [presetId, setPresetId] = useState('headwater'),
+  const [presetId, setPresetId] = useState('connected'),
     [result, setResult] = useState<RunResult | null>(null);
   const [active, setActive] = useState(false),
     [cancelling, setCancelling] = useState(false),
@@ -63,11 +64,45 @@ export default function App() {
   const sequence = useRef(0),
     worker = useRef<Worker | null>(null),
     input = useRef<HTMLInputElement>(null);
+  const exchangeCache = useRef<Scenario | null>(null);
+  const clearExchangeCache = () => {
+    exchangeCache.current = null;
+  };
   const changed = (s: Scenario) => {
     setScenario(s);
     setPresetId('custom');
     setError('');
     setNotice('');
+  };
+  const onBoundary = (next: 'open' | 'closed') => {
+    if (next === 'closed') {
+      // Editors replace each draft, so this snapshot keeps the original class definitions.
+      exchangeCache.current = scenario;
+      changed(withBoundary(scenario, 'closed'));
+      return;
+    }
+    const restored = withBoundary(scenario, 'open');
+    const cached = exchangeCache.current;
+    const sameCells = cached &&
+      JSON.stringify(cached.population.lengthEdges) === JSON.stringify(restored.population.lengthEdges);
+    if (cached && sameCells) {
+      restored.biology.emigration = [...cached.biology.emigration];
+      restored.biology.arrivals = [...cached.biology.arrivals];
+      if (cached.age.arrivals.length === restored.age.arrivals.length)
+        restored.age.arrivals = [...cached.age.arrivals];
+      if (cached.model.structure === restored.model.structure && cached.arrivalHistory?.length === restored.run.years)
+        restored.arrivalHistory = structuredClone(cached.arrivalHistory);
+      if (restored.reaches && cached.reaches &&
+          JSON.stringify(restored.reaches.names) === JSON.stringify(cached.reaches.names)) {
+        restored.reaches.windows.forEach((window, w) => {
+          const original = cached.reaches!.windows[w];
+          window.arrivals = structuredClone(original.arrivals);
+          window.transition = structuredClone(original.transition);
+        });
+      }
+    }
+    exchangeCache.current = null;
+    changed(restored);
   };
   const scenarioKey = useMemo(() => {
     try {
@@ -142,7 +177,9 @@ export default function App() {
   };
   const applyJson = () => {
     try {
-      changed(prepareScenario(JSON.parse(json)));
+      const next = prepareScenario(JSON.parse(json));
+      clearExchangeCache();
+      changed(next);
       setJsonOpen(false);
       setNotice('Scenario applied. Run the projection to see its effects.');
     } catch (e) {
@@ -154,6 +191,7 @@ export default function App() {
       const usingJson = tab === 'All inputs' && jsonOpen;
       const next = prepareScenario(usingJson ? JSON.parse(json) : scenario);
       if (usingJson) {
+        clearExchangeCache();
         changed(next);
         setJsonOpen(false);
       }
@@ -167,6 +205,7 @@ export default function App() {
   };
   const showSaved = (saved: RunResult) => {
     stop();
+    clearExchangeCache();
     setScenario(saved.scenario);
     setResult(saved);
     setTab('Projection');
@@ -183,6 +222,7 @@ export default function App() {
       if (data?.format === 'rntf-sweep-v1') {
         const sweep = parseSweep(data);
         stop();
+        clearExchangeCache();
         setScenario(sweep.scenario);
         setOpenedSweep(sweep);
         setSweepSeen(true);
@@ -194,6 +234,7 @@ export default function App() {
       } else {
         const draft = prepareScenario(data);
         stop();
+        clearExchangeCache();
         setScenario(draft);
         setTab('Projection');
         setNotice('Scenario opened. Run it to update the results.');
@@ -311,6 +352,7 @@ export default function App() {
                 onChange={(e) => {
                   const v = e.target.value;
                   setPresetId(v);
+                  clearExchangeCache();
                   setScenario(preset(v));
                   setError('');
                   setJsonOpen(false);
@@ -318,9 +360,9 @@ export default function App() {
                 }}
               >
                 {presetId === 'custom' && <option value="custom">Edited scenario</option>}
-                <option value="headwater">Headwater fishing seasons</option>
+                <option value="connected">Connected reach · fishing seasons</option>
+                <option value="isolated">Isolated population · fishing seasons</option>
                 <option value="length-limit">Length-limit comparison</option>
-                <option value="open">Open tributary</option>
                 <option value="dense">Low effort, high density</option>
                 <option value="zero">No-angling comparison</option>
                 <option value="refuge">Fished reach and refuge</option>
@@ -328,7 +370,7 @@ export default function App() {
             </label>
             <div className="context-line">
               <span>{scenario.population.habitatKm} km habitat</span>
-              <span>{scenario.population.boundary} population</span>
+              <span>{scenario.population.boundary === 'open' ? 'open to resident exchange' : 'closed resident boundary'}</span>
             </div>
             <p className="assumption">{scenario.assumptions}</p>
             <PolicyQuickControls scenario={scenario} onChange={changed} />
@@ -372,6 +414,7 @@ export default function App() {
             {tab === 'Projection' && (
               <>
                 <ScenarioOverview scenario={result?.scenario ?? scenario} result={result} />
+                <BoundaryControls scenario={scenario} onChange={changed} onBoundary={onBoundary} showInputs={() => setTab('All inputs')} />
                 <Results result={result} />
                 <div className="mechanism-peek">
                   <div className="peek-head">
@@ -486,7 +529,7 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <ScenarioEditor scenario={scenario} onChange={changed} />
+                  <ScenarioEditor scenario={scenario} onChange={changed} onBoundary={onBoundary} />
                 )}
                 <div className="docs-row">
                   <a href={docLink('law')} target="_blank" rel="noreferrer">
