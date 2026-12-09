@@ -17,7 +17,7 @@
 Given a resident population, its accessible habitat and two fishing scenarios,
 this law projects integer populations from one autumn census to the next.
 The proposed state is length band by sex. Section~\ref{sec:rivals} defines an
-annual-age comparison and two alternative mechanisms for design experiments.
+annual-age comparison and alternatives for fishing, compensation and movement.
 The \href{biological-intent.md}{biological intent} defines the population and
 the \href{implementation-guidelines.md}{implementation guidelines} identify
 the numerical checks. An analysis supplies the demographic coefficients and
@@ -144,6 +144,23 @@ At $H=0$ there are no exit times to draw and $\mathcal A=n$. Released
 landings are $D_g+C_g^0$. A fish released alive can be landed again before
 exit. These fishery events are latent. A creel survey still needs its own
 sampling and reporting process.
+
+For a tagged-fish comparison, let $C^{\rm distinct}_{ix}$ count members of
+one starting cell landed at least once by any gear during this window.
+Until the first landing, only background death competes with landing.
+Integrating the first-landing intensity over time alive and still unlanded
+gives the following conditional mean under the same fixed window rates.
+\begin{equation}
+ \Lambda_{ix}=\sum_g\lambda_{ixg},\qquad
+ \E[C^{\rm distinct}_{ix}\mid n,\mathrm{rates}]
+ =n\,\Lambda_{ix}\,\psi(\Lambda_{ix}+H^B_{ix}).
+ \label{eq:distinct-landings}
+\end{equation}
+A first landing counts regardless of the fish's subsequent fate. This is
+a marginal expectation for the same fish and events as (\ref{eq:catch-events}).
+Summing it across windows can count the same fish twice. Comparison with
+reported tag returns requires the marking design, time at risk, movement,
+tag retention and reporting.
 
 \section{Spawning and the first autumn of a cohort}\label{sec:spawn}
 Apply (\ref{eq:fates}) to $N_{tix}$ in the pre-spawn window, yielding
@@ -319,6 +336,35 @@ small-fish fecundity and survival. Retain that result when assessing the
 alternative. Equation~(\ref{eq:step-mean}) uses fixed post-spawn rates and
 growth rows. For state-dependent rates average the conditional laws over the
 intermediate states as well.
+
+\paragraph{Compensation in juvenile survival after entry.}
+As a separate length-stage comparison, let crowding affect the background
+death hazard between an autumn census and spawning for fish in designated
+small bands $\mathcal J$. Define juvenile density from the fish already
+alive at that census in each scenario. At a common environment and reference
+density $D_{\rm ref}\ge0$, use the starting model's pre-spawn background
+hazard $H^{B,-}_{ix,\rm ref}$. For $i\in\mathcal J$, replace it by
+\begin{equation}
+ D_t^c=\frac{\sum_{j\in\mathcal J,x}N^c_{ptjx}}{L_p},\qquad
+ H^{B,-}_{ix}(D_t^c)=H^{B,-}_{ix,\rm ref}
+       \exp\!\bigl[b_S(D_t^c-D_{\rm ref})\bigr].
+ \label{eq:survival-density}
+\end{equation}
+Density is fish per habitat kilometre and finite $b_S\in\mathbb R$ is the change in log hazard
+per unit density (km/fish) for a positive reference hazard. A positive
+coefficient reduces survival as density rises. A zero coefficient preserves
+the reference hazard, and a negative value gives the opposite response.
+A structural zero hazard stays zero. Hold the resulting hazard fixed within
+the window and apply it once in (\ref{eq:fates}). Other bands and the
+post-spawn background hazards keep their reference rates.
+
+To compare the location of compensation, hold growth rows fixed and use
+constant egg-to-autumn survival $\alpha_\ast=p_R(b_{\rm ref})$ at a
+declared reference egg count $b_{\rm ref}>0$. The candidates then agree on
+conditional mean recruitment at that egg count and on pre-spawn background
+survival at $D_{\rm ref}$. These matches do not imply equal mean recruitment
+over random egg counts. Estimating $b_S$ requires survival at more than one
+starting density with comparable habitat, exposure, movement, and detection.
 
 \paragraph{Exchange within a fishing season.}
 The annual open-unit comparison accounts for arrivals at the autumn census.
