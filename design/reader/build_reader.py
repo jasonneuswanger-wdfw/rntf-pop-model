@@ -14,6 +14,29 @@ from evidence import add_evidence
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent.parent
 EQUATION_REFERENCE = re.compile(r"<code>(eq:[a-z0-9-]+)</code>")
+PARAMETER_TABLE_STYLE = """<style>
+.scientific-document table td { vertical-align: top; }
+.scientific-document table:first-of-type col:first-child { width: 23% !important; }
+.scientific-document table:first-of-type col:not(:first-child) { width: 38.5% !important; }
+@media (max-width: 700px) {
+  .scientific-document table, .scientific-document tbody,
+  .scientific-document tr, .scientific-document td { display: block; width: 100%; }
+  .scientific-document colgroup { display: none; }
+  .scientific-document thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .scientific-document tbody tr { margin-bottom: 1.4rem; }
+  .scientific-document tbody td { border: 0; padding: .45rem .75rem; }
+  .scientific-document tbody td:first-child { font-weight: 700; border-top: 1px solid currentColor; padding-top: .85rem; }
+  .scientific-document td:not(:first-child)::before { content: attr(data-column); display: block; margin-bottom: .15rem; font-weight: 650; }
+}
+</style>"""
+PARAMETER_TABLE_LABELS = """<script>
+for (const table of document.querySelectorAll('.scientific-document table')) {
+  const headings = Array.from(table.tHead.rows[0].cells, cell => cell.textContent.trim());
+  for (const row of table.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.column = headings[cell.cellIndex];
+  }
+}
+</script>"""
 
 
 def finish_pages(reader, manifest, toolkit):
@@ -31,6 +54,9 @@ def finish_pages(reader, manifest, toolkit):
 
         content = page.read_text(encoding="utf-8")
         updated = EQUATION_REFERENCE.sub(link, content)
+        if page.name == "parameter-evidence.html":
+            updated = updated.replace("</head>", PARAMETER_TABLE_STYLE + "</head>", 1)
+            updated = updated.replace("</body>", PARAMETER_TABLE_LABELS + "</body>", 1)
         icon = f'<link rel="icon" type="image/svg+xml" href="{assets}favicon.svg">'
         page.write_text(
             updated.replace("</head>", icon + "</head>", 1), encoding="utf-8"

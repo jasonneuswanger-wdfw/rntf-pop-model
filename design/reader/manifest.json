@@ -1,8 +1,8 @@
 {
   "source_root": "../..",
   "project": "Washington resident native trout population model",
-  "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
-  "source_revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+  "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
+  "source_revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
   "repository_url": "https://github.com/jasonneuswanger-wdfw/rntf-pop-model",
   "verify_git_sources": true,
   "definitions": "design/reader/definitions.json",
@@ -13,7 +13,7 @@
       "role": "intent",
       "path": "design/biological-intent.md",
       "subjects": ["resident trout", "population boundaries", "fishing effort", "spawning"],
-      "links": ["projection-law", "implementation", "design-review"]
+      "links": ["projection-law", "implementation", "design-review", "parameter-evidence"]
     },
     {
       "id": "projection-law",
@@ -21,7 +21,7 @@
       "role": "mathematics",
       "path": "design/projection-specification.tex",
       "subjects": ["projection", "fishing mortality", "recruitment", "age and length", "first-passage risk"],
-      "links": ["biological-intent", "implementation", "design-review"],
+      "links": ["biological-intent", "implementation", "design-review", "parameter-evidence"],
       "section_numbers": {
         "sec:inputs": "1",
         "sec:fishing": "2",
@@ -40,6 +40,7 @@
         "eq:fates": "process",
         "eq:catch-mean": "computation",
         "eq:catch-events": "process",
+        "eq:distinct-landings": "computation",
         "eq:spawn": [
           "process",
           "definition"
@@ -56,6 +57,7 @@
         "eq:age": "process",
         "eq:saturated": "process",
         "eq:growth-density": "process",
+        "eq:survival-density": "process",
         "eq:reach-exchange": "process",
         "eq:observation": "observation",
         "eq:contrast": "definition"
@@ -68,6 +70,14 @@
       "path": "design/implementation-guidelines.md",
       "subjects": ["TypeScript", "browser", "Node.js", "benchmark", "Monte Carlo precision"],
       "links": ["biological-intent", "projection-law", "benchmark"]
+    },
+    {
+      "id": "parameter-evidence",
+      "title": "Which trout parameters can the literature supply?",
+      "role": "guide",
+      "path": "design/parameter-evidence.md",
+      "subjects": ["parameter estimates", "growth", "density dependence", "catchability", "literature search"],
+      "links": ["projection-law", "parameter-searches", "evidence-review"]
     },
     {
       "id": "model-plan",
@@ -116,7 +126,7 @@
       "title": "Age or length stages? Choices and field checks",
       "role": "guide",
       "source": "model-plan",
-      "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
       "sections": ["which-fish-to-follow", "focused-review-of-release-mortality", "priorities-after-review", "response-to-the-washington-growth-and-kelly-creek-evidence"],
       "subjects": ["age or stage", "release mortality", "recommendation", "field comparison"],
       "links": ["projection-law", "biological-intent", "benchmark"]
@@ -126,18 +136,28 @@
       "title": "Benchmark on an agency laptop",
       "role": "guidance",
       "source": "implementation",
-      "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
+      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
       "sections": ["benchmark-on-an-agency-laptop"],
       "subjects": ["benchmark", "precision", "browser", "Node.js"],
       "links": ["design-review", "implementation"]
+    },
+    {
+      "id": "parameter-searches",
+      "title": "Next searches for model parameters",
+      "role": "guide",
+      "source": "model-plan",
+      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
+      "sections": ["next-searches-for-model-parameters"],
+      "subjects": ["literature search", "field evidence", "parameter estimates"],
+      "links": ["parameter-evidence", "evidence-review", "model-plan"]
     },
     {
       "id": "evidence-review",
       "title": "Field evidence for the model",
       "role": "guide",
       "source": "literature",
-      "revision": "5f84c792e7906ef448552bc87deafb539cfb15c8",
-      "sections": ["first-evidence-checkpoint", "washington-growth-and-a-matched-reach-creel-series", "university-library-access-results"],
+      "revision": "ef50784c56b7288b43c4abc67e6920521ef82d16",
+      "sections": ["first-evidence-checkpoint", "washington-growth-and-a-matched-reach-creel-series", "university-library-access-results", "researchrabbit-evidence-for-exposure-and-local-movement", "university-library-follow-up-on-the-researchrabbit-pass"],
       "subjects": ["field observations", "fishing exposure", "growth", "literature"],
       "links": ["design-review", "literature", "evidence-methods"]
     }
@@ -159,6 +179,12 @@
         "label": "Design review",
         "entry": "design-review",
         "documents": ["design-review", "benchmark", "project-brief"]
+      },
+      {
+        "id": "parameters",
+        "label": "Parameter evidence",
+        "entry": "parameter-evidence",
+        "documents": ["parameter-evidence", "parameter-searches"]
       },
       {
         "id": "evidence",
@@ -184,6 +210,8 @@
       "biological-intent": "Biological intent",
       "projection-law": "Projection law",
       "implementation": "Implementation guidelines",
+      "parameter-evidence": "Parameter estimates and gaps",
+      "parameter-searches": "Search requests",
       "model-plan": "Model handoff",
       "design-review": "Age versus length stages",
       "project-brief": "Project brief",

@@ -103,7 +103,8 @@ def evidence_page(title, body):
 <title>{html.escape(title)} · Washington resident native trout</title>
 <style>{CSS}</style><script>{THEME}</script></head><body><main>
 <nav aria-label="Model documentation"><a href="../index.html">Population model</a>
-<a href="design-review.html">Design review</a><a href="evidence-review.html">Field evidence</a>
+<a href="design-review.html">Design review</a><a href="parameter-evidence.html">Parameter evidence</a>
+<a href="evidence-review.html">Field evidence</a>
 <a href="evidence.html">Evidence index</a></nav>
 <h1>{html.escape(title)}</h1>{body}</main></body></html>"""
 
